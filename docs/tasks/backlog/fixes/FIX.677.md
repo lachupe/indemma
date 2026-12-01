@@ -1,13 +1,11 @@
 ---
 id: "FIX.677"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "ui/input"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed 2026-11-29; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.677 — Dialogs in first and third person keep the pointer held; no key frees it but Escape

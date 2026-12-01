@@ -104,10 +104,33 @@ def seat_ups(f, place, storey):
                 under["at"] = anchor["at"]
 
 
+# FIX.779/780 (the Caves session's pictures of FEAT.453, 2026-12-01: a way's opening was a straight-edged box of missing triangles, the
+# void or the room below's flat top showing through it): an opening is a rounded, wobbled outline round the way's box (opening_field()),
+# and a lining of rock runs down from a way down's opening (up from a way up's) to a dark lid, so no void shows through it.
+OPENING_ROUND = 0.9     # the opening's corners: this share of its shorter half side
+OPENING_WOBBLE = 0.22   # how far its edge wanders off the rounded box, in units (no straight line in nature)
+LINING_OUT = 1.5        # the lining stands this far out past the opening: past the edge of any triangle the cut leaves (the grid's 1 unit)
+LINING_RING = 32        # points round a lining
+LINING_DOWN = 4.6       # a way down's lining runs this far under the floor: a storey, to the room below's ceiling
+LINING_UP = 3.0         # a way up's runs this far over the ceiling, to the rock's top
+LINING_ROWS = 4
+
+
+def opening_field(px, py, box):
+    """Units from a way's opening at plan points, negative inside: a rounded box on `box` (x0, y0, x1, y1), its edge wandering by
+    OPENING_WOBBLE."""
+    from bake.cave_shell.field import rounded_rect
+    from bake.noise import value_noise
+    x0, y0, x1, y1 = box
+    hx, hy = (x1 - x0) / 2.0, (y1 - y0) / 2.0
+    d = rounded_rect(px, py, (x0 + x1) / 2.0, (y0 + y1) / 2.0, hx, hy, min(hx, hy) * OPENING_ROUND)
+    return d + (value_noise(px / 0.9 + 3.1, py / 0.9 + 8.3) - 0.5) * 2.0 * OPENING_WOBBLE
+
+
 def cut_shafts(parts, rects, cut=CUT_PARTS):
-    """`parts` with every triangle of `cut` (CUT_PARTS: a way down's) that meets one of `rects` (plan units) left out: the shaft a way down leaves
-    open through the storey's ground and lid, so that its opening and its arrow stand clear; a way up's opening through the ceiling
-    (CEILING_PARTS). A triangle's whole box is tested, so the point at the middle of a rectangle is always bare."""
+    """`parts` with every triangle of `cut` (CUT_PARTS: a way down's) that has a point inside one of `rects`' openings (opening_field())
+    left out: the shaft a way down leaves open through the storey's ground and lid, so that its opening and its arrow stand clear; a way
+    up's opening through the ceiling (CEILING_PARTS). A triangle over the opening's middle goes too, so the middle is always bare."""
     if not rects:
         return parts
     out = {}
@@ -115,11 +138,64 @@ def cut_shafts(parts, rects, cut=CUT_PARTS):
         if name in cut and len(tri):
             px, py = v[tri][:, :, 0], -v[tri][:, :, 2]
             hit = np.zeros(len(tri), bool)
-            for x0, y0, x1, y1 in rects:
-                hit |= (px.max(axis=1) > x0) & (px.min(axis=1) < x1) & (py.max(axis=1) > y0) & (py.min(axis=1) < y1)
+            for box in rects:
+                x0, y0, x1, y1 = box
+                mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+                hit |= (opening_field(px, py, box) < 0).any(axis=1)
+                hit |= (px.max(axis=1) > mx) & (px.min(axis=1) < mx) & (py.max(axis=1) > my) & (py.min(axis=1) < my)
             tri = tri[~hit]
         if len(tri):
             out[name] = (v, n, tri)
+    return out
+
+
+def lining(f, box, direction):
+    """{"walls": (v, tri), "lid": (v, tri)} of one opening's lining: a ring LINING_OUT outside its opening, from just under the floor down
+    LINING_DOWN (a way down) or from just over the ceiling up LINING_UP (a way up), facing in, closed at its far end by a dark lid that
+    faces back toward the room."""
+    from bake.cave_shell import mesh
+    x0, y0, x1, y1 = box
+    mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+    angle = np.linspace(0.0, 2.0 * np.pi, LINING_RING, endpoint=False)
+    dx, dy = np.cos(angle), np.sin(angle)
+    lo, hi = np.zeros(LINING_RING), np.full(LINING_RING, max(x1 - x0, y1 - y0) + 2.0 * LINING_OUT + 2.0)
+    for _ in range(24):      # the radius along each ray where the opening's field reaches LINING_OUT
+        mid = (lo + hi) / 2.0
+        inside = opening_field(mx + dx * mid, my + dy * mid, box) < LINING_OUT
+        lo, hi = np.where(inside, mid, lo), np.where(inside, hi, mid)
+    px, py = mx + dx * lo, my + dy * lo
+    fl, ce = mesh.heights(f, px, py)
+    if direction == "down":
+        near, far = fl - 0.05, fl - LINING_DOWN
+    else:
+        near, far = ce + 0.05, ce + LINING_UP
+    rows = [np.stack([px, near + (far - near) * r / LINING_ROWS, -py], axis=1) for r in range(LINING_ROWS + 1)]
+    v = np.concatenate(rows)
+    tri = mesh.quads(0, LINING_ROWS, LINING_RING)
+    # The ring runs counter-clockwise in plan (east, north), its inside on its left, as a cave wall's loop runs (mesh.build()): a way up's
+    # rows run upward, a way down's downward, so the down lining's triangles turn the other way to face in too.
+    if direction == "down":
+        tri = tri[:, ::-1]
+    centre = np.array([[mx, float(np.mean(far)), -my]])
+    lid_v = np.concatenate([np.stack([px, far, -py], axis=1), centre])
+    k = np.arange(LINING_RING)
+    lid = np.stack([np.full(LINING_RING, LINING_RING), (k + 1) % LINING_RING, k], axis=1)
+    if direction == "up":
+        lid = lid[:, ::-1]
+    return {"walls": (v, tri), "lid": (lid_v, lid)}
+
+
+def lined(f, parts, rects, direction):
+    """`parts` with the linings (lining()) of the openings `rects` added to its walls, their far ends a part of their own ("lid", drawn as
+    the dark sheet: packing.BATCHES)."""
+    from bake.cave_shell import mesh
+    out = dict(parts)
+    for box in rects:
+        for name, (v, tri) in lining(f, box, direction).items():
+            if name in out:
+                ov, _on, ot = out[name]
+                v, tri = np.concatenate([ov, v]), np.concatenate([ot, tri + len(ov)])
+            out[name] = (v, mesh.normals(v, tri), tri)
     return out
 
 

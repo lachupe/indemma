@@ -1,14 +1,11 @@
 ---
 id: "FEAT.368"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "gameplay/input"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "feat/client-actions"
-stage_note: "landed 2026-11-28; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.368 — Client language 3: #action triggers, #gag as their shorthand, lines routed to output zones

@@ -29,6 +29,13 @@ class Members(unittest.TestCase):
         self.assertEqual(rs.members(names, {"kit/a.glb"}),
                          {"kit/a.glb", "kit/a.glb.import", "kit/README.md", "LICENSE.txt"})
 
+    def test_a_model_called_notice_is_not_a_licence_file(self):
+        """Finding 7: Notice_Board.glb and its picture, import and low copies are models; documents stay licences."""
+        for model in ("a/Notice_Board.glb", "a/Notice_Board_Image_0.jpg", "a/Notice_Board.glb.import", "a/Credits_1.2"):
+            self.assertFalse(rs.is_licence(model), model)
+        for doc in ("a/LICENSE.txt", "a/License", "a/README.md", "a/notice.html", "a/Credits.pdf", "a/.gdignore"):
+            self.assertTrue(rs.is_licence(doc), doc)
+
     def test_a_listed_file_the_pack_lacks_is_not_held(self):
         self.assertEqual(rs.members(["a.png"], {"gone.png"}), set())
 
@@ -90,6 +97,21 @@ class PullTakesAway(unittest.TestCase):
         self.assertEqual(left, ["assets/props/kit/c.glb"])
         self.assertTrue(os.path.isfile(os.path.join(self.root, "assets/props/kit/a.glb")))
         self.assertFalse(os.path.exists(os.path.join(self.root, "assets/props/kit/b.glb")))
+
+    def test_park_reports_every_file_outside_the_release_set_that_is_not_the_librarys_copy(self):
+        """s1201a: pull --release makes the checkout exactly the release; the differing file and the one the library does
+        not hold are listed to be parked (the caller keeps a copy first), the library's copy simply goes."""
+        files = {"kit/a.glb": self.put("assets/props/kit/a.glb", b"a"), "kit/b.glb": self.put("assets/props/kit/b.glb", b"b")}
+        files["kit/c.glb"] = {"sha256": "0" * 64, "bytes": 1}
+        self.put("assets/props/kit/c.glb", b"c")       # differs from the library
+        self.put("assets/props/kit/d.glb", b"d")       # the library does not hold it at all
+        outside = {"props": ({"folder": "assets/props"}, files, {"kit/a.glb"})}
+        gone, left = sc.take_away_outside(self.root, outside, sc.Sums(self.root))
+        self.assertEqual((gone, left), (1, ["assets/props/kit/c.glb"]))   # the ordinary pull leaves d unnamed, c named
+        self.put("assets/props/kit/b.glb", b"b")
+        gone, left = sc.take_away_outside(self.root, outside, sc.Sums(self.root), park=True)
+        self.assertEqual((gone, left), (1, ["assets/props/kit/c.glb", "assets/props/kit/d.glb"]))
+        self.assertTrue(os.path.isfile(os.path.join(self.root, "assets/props/kit/d.glb")), "the caller keeps a copy, then removes")
 
 
 class PushKeepsTheLibrary(unittest.TestCase):

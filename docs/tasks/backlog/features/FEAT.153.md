@@ -89,11 +89,16 @@ region, on the live layout. Then the user's walk.
 - FEAT.152: the lore anchors.
 - FEAT.146 and FEAT.137: the instance facts and relief.
 - The preview is `cd ~/mume/indemma-moria-derived && ./run.sh`.
+- 2026-12-01 the user, on the question below (relayed verbatim by the Coordinator): "no idea. needs additional reading, i think. We have
+  layers layout, though it got distorted a lot but enlarged rooms and similar. So i think we need to review an relayout layer per layer.
+  We need to play around spectacular places as well. They might have to be bigger then they used to be on a paper map."
 
 ## Handoff / resume
 
-Updated: 2026-10-29 CET
-Next action: the user walks round 3's preview, then chooses A, B or mixed per region. Items 1-7 can start now.
+Updated: 2026-12-01 CET
+Next action: a reading of Moria's rooms and the layer layout, then a per-layer relayout with the spectacular places larger than on the
+paper map (the user, 2026-12-01, above). Not started: the Caves session sends the Coordinator a short plan with its price (tokens,
+bakes) after FEAT.453 step 6, for the user's go.
 
 ## Question for the user
 

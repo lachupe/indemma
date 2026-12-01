@@ -63,6 +63,45 @@ class PackPush(test_store_check.Packs):
             rep = store_check.report(b.root)
         self.assertTrue(rep['ok'], store_check.show(rep))
 
+    def test_pull_release_parks_what_the_release_set_does_not_hold_and_restore_brings_it_back(self):
+        """s1201a: a landing worktree kept 390 files outside the release set (not the library's copy), and the closure test
+        failed on them. `pull --release` parks them in a kept set and removes them; the ordinary pull leaves them."""
+        self.pushed()
+        b = self.other()
+        b.store_set = 'release'
+        b.write('indemma/data/release/props.txt', b'kit/rock.glb\n')
+        test_store_check.run('git', 'init', '-q', b.root)
+        code, stop, out = b.call(store_check.pull)
+        self.assertEqual((code, stop), (0, ''), out)
+        own = 'indemma/assets/props/kit/own_work.glb'
+        b.write(own, b'my own model')
+        code, stop, out = b.call(store_check.pull)
+        self.assertEqual((code, stop), (0, ''), out)
+        self.assertEqual(b.read(own), b'my own model')            # the ordinary pull leaves it
+        code, stop, out = b.call(store_check.pull, kind='release')
+        self.assertEqual((code, stop), (0, ''), out)
+        self.assertIn('parked   1 files', out)
+        self.assertFalse(os.path.exists(os.path.join(b.root, 'assets/props/kit/own_work.glb')))
+        with b.here():
+            kept = [k for k in store_check.kept_sets() if k['label'] == 'release-leftovers']
+            self.assertEqual(len(kept), 1)
+            store_check.restore(kept[0]['name'])
+        self.assertEqual(b.read(own), b'my own model')
+
+    def test_a_checkout_that_lost_a_file_cannot_shrink_the_store_without_prune(self):
+        """FEAT.440 review finding 4 (ADR 0196: no tool removes a library file): a checkout that is not whole (a pull that
+        stopped) must not send its pack whole; the store keeps the file and the push says why, before anything is copied."""
+        b = self.pulled_machine()
+        os.remove(os.path.join(b.root, IMPORT))
+        code, stop, out = b.call(store_check.push, only=['props'])
+        self.assertEqual(code, 'stop', out)
+        self.assertIn('are not in this checkout', stop)
+        self.assertIn('--prune', stop)
+        self.assertTrue(os.path.exists(os.path.join(b.repo, 'packs/props/kit/rock.glb.import')))
+        out = self.pushed(b, only=['props'], prune=True)
+        self.assertIn('1 removed', out)
+        self.assertFalse(os.path.exists(os.path.join(b.repo, 'packs/props/kit/rock.glb.import')))
+
     def test_a_digest_whose_bytes_are_not_in_the_store_is_refused_and_named(self):
         b = self.pulled_machine()
         f = os.path.join(b.root, IMPORT)

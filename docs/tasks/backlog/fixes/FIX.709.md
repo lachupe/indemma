@@ -1,14 +1,11 @@
 ---
 id: "FIX.709"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/709-containers"
-stage_note: "landed 2026-11-29; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.709 — containers_smoke: chests stand outside their room and the room menu no longer opens on a chest or corpse

@@ -8,7 +8,12 @@ render_mode cull_back, diffuse_burley;
 // about the picture's mean, and its normal map lighting the faces. Smooth vertex colour alone read as a pale lid beside
 // the textured cliffs of the land (the user, 2026-10-23: "pale grey-white rock lids"). Without the pack
 // (`rock_textured` false) it is the palette shader. ALPHA is left alone, as there.
+// FEAT.453: the shell's surfaces. Each point weighs the layers of two texture arrays (stone_maps, stone_normals: a slice a surface, in the
+// order of the file's "layers", CaveShellDraw.stone_arrays()), so one hollow shows rock, ice and hewn stone side by side, the two that weigh
+// most read at each fragment and met by their heights: one fills the other's hollows rather than fading into it. Over them the words' wet
+// and moss (surface_overlays).
 
+#define PALETTE_SURFACES
 #include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
 #include "res://src/runtime/world/shaders/shell_cells.gdshaderinc"
@@ -24,10 +29,25 @@ const float ROCK_HOLLOW = 0.68;
 const float ROCK_CREST = 1.14;
 
 uniform bool rock_textured = false;
-// rgb the rock's colour as authored (sRGB), a its height: the land's own (WorldTerrain's ms_rock_map).
-uniform sampler2D rock_map : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
-// The rock's normal in rg (x and y), z rebuilt: the land's ms_normal_map.
-uniform sampler2D rock_normals : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
+// A slice a surface: rgb its colour as authored (sRGB), a its height (the land's rock first: WorldTerrain's ms_rock_map; RockMass.STONE_MAPS).
+uniform sampler2DArray stone_maps : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
+// Each surface's normal in rg (x and y), z rebuilt.
+uniform sampler2DArray stone_normals : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
+// Over how much of a picture's height two surfaces meet: the higher wins, softly.
+const float STONE_MEET = 0.18;
+// Wet rock: how much darker, and how glossy (ROUGHNESS) at its wettest.
+const float WET_DARK = 0.72;
+const float WET_ROUGH = 0.38;
+// Moss: its colour (linear), on faces turned up and in the picture's hollows.
+const vec3 MOSS = vec3(0.075, 0.105, 0.035);
+// Step 6 (the user, 2026-12-01: "moss, fungus etc, may be some stain and dirt on the floors"), all linear and broken by the world's noise
+// (STAIN_SCALE), never even as paint. Organic: slime dark and a little glossy, fungus pale in its clumps. Mineral: a pale crust, run
+// down the walls in streaks. Dirt: the floor's grime, gathered in the picture's hollows, rougher and flatter.
+const vec3 SLIME = vec3(0.030, 0.036, 0.016);
+const vec3 FUNGUS = vec3(0.30, 0.25, 0.17);
+const vec3 CRUST = vec3(0.42, 0.40, 0.35);
+const vec3 DIRT = vec3(0.075, 0.058, 0.040);
+const float STAIN_SCALE = 0.9;
 
 // How many world units one picture covers: the land's MS_ROCK_TILE (a room is 16).
 const float ROCK_TILE = 13.0;
@@ -40,6 +60,39 @@ const float ROCK_BUMP = 0.8;
 vec3 triplanar_weights(vec3 n) {
 	vec3 w = pow(abs(n), vec3(4.0));
 	return w / max(w.x + w.y + w.z, 0.0001);
+}
+
+// The two layers that weigh most at a fragment (surface_weights_*), as (first, second, its weight, the second's).
+vec4 top_two() {
+	float w[12] = {surface_weights_0.x, surface_weights_0.y, surface_weights_0.z, surface_weights_0.w, surface_weights_1.x, surface_weights_1.y,
+		surface_weights_1.z, surface_weights_1.w, surface_weights_2.x, surface_weights_2.y, surface_weights_2.z, surface_weights_2.w};
+	int a = 0;
+	for (int i = 1; i < 12; i++) {
+		if (w[i] > w[a]) {
+			a = i;
+		}
+	}
+	int b = a == 0 ? 1 : 0;
+	for (int i = 0; i < 12; i++) {
+		if (i != a && w[i] > w[b]) {
+			b = i;
+		}
+	}
+	return vec4(float(a), float(b), w[a], w[b]);
+}
+
+// A surface's colour and height at a world point, three ways (the plain projection of the shell).
+vec4 stone_read(vec3 q, vec3 w, float layer) {
+	return texture(stone_maps, vec3(q.zy / ROCK_TILE, layer)) * w.x + texture(stone_maps, vec3(q.xz / ROCK_TILE, layer)) * w.y
+		+ texture(stone_maps, vec3(q.xy / ROCK_TILE, layer)) * w.z;
+}
+
+// A surface's tilt off the face, in world axes.
+vec3 stone_tilt(vec3 q, vec3 w, float layer) {
+	vec2 nx = texture(stone_normals, vec3(q.zy / ROCK_TILE, layer)).rg * 2.0 - 1.0;
+	vec2 ny = texture(stone_normals, vec3(q.xz / ROCK_TILE, layer)).rg * 2.0 - 1.0;
+	vec2 nz = texture(stone_normals, vec3(q.xy / ROCK_TILE, layer)).rg * 2.0 - 1.0;
+	return vec3(0.0, nx.y, nx.x) * w.x + vec3(ny.x, 0.0, ny.y) * w.y + vec3(nz.x, nz.y, 0.0) * w.z;
 }
 
 uniform vec3 cut_focus = vec3(0.0);
@@ -93,32 +146,58 @@ void fragment() {
 		}
 	}
 	vec3 albedo = palette_albedo(UV).rgb;
+	float wet = surface_overlays.x;
 	if (rock_textured) {
 		// palette.gdshaderinc has the vertex stage: the point and its normal in the world, from the view.
 		vec3 rock_normal = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 		float rock_away = length(eye - world);
-		vec3 rock_world = rock_parallax(world, rock_normal, (eye - world) / max(rock_away, 0.001), rock_map, ROCK_TILE, ROCK_RELIEF, vec2(1.0, 0.0), false,
+		vec4 two = top_two();
+		float share = two.z / max(two.z + two.w, 0.0001);
+		// The relief is marched in the surface that weighs most; the other is read at the same moved point.
+		vec3 rock_world = rock_parallax_layer(world, rock_normal, (eye - world) / max(rock_away, 0.001), stone_maps, two.x, ROCK_TILE, ROCK_RELIEF,
 			ground_fine ? rock_parallax_share(rock_away) : 0.0, ground_fine ? rock_parallax_steps(rock_away) : 0);
 		vec3 w = triplanar_weights(rock_normal);
-		vec2 ux = rock_world.zy / ROCK_TILE;
-		vec2 uy = rock_world.xz / ROCK_TILE;
-		vec2 uz = rock_world.xy / ROCK_TILE;
-		vec4 read = texture(rock_map, ux) * w.x + texture(rock_map, uy) * w.y + texture(rock_map, uz) * w.z;
-		vec3 picture = read.rgb;
+		vec4 read = stone_read(rock_world, w, two.x);
 		// The picture's mean, from its smallest mip: the grain is light and dark about it, the colour the rock's own.
-		vec3 mean = textureLod(rock_map, vec2(0.5), 12.0).rgb;
-		float light = dot(picture, vec3(0.2126, 0.7152, 0.0722)) / max(dot(mean, vec3(0.2126, 0.7152, 0.0722)), 0.05);
+		vec3 mean = textureLod(stone_maps, vec3(0.5, 0.5, two.x), 12.0).rgb;
+		vec3 tilt = stone_tilt(rock_world, w, two.x);
+		if (share < 0.995) {
+			vec4 other = stone_read(rock_world, w, two.y);
+			// The higher of the two pictures, each lifted by its weight, shows: the second fills the first's hollows where it gains.
+			float k = smoothstep(-STONE_MEET, STONE_MEET, (other.a + (1.0 - share)) - (read.a + share));
+			read = mix(read, other, k);
+			mean = mix(mean, textureLod(stone_maps, vec3(0.5, 0.5, two.y), 12.0).rgb, k);
+			tilt = mix(tilt, stone_tilt(rock_world, w, two.y), k);
+		}
+		float light = dot(read.rgb, vec3(0.2126, 0.7152, 0.0722)) / max(dot(mean, vec3(0.2126, 0.7152, 0.0722)), 0.05);
 		albedo *= mix(1.0, light, ROCK_GRAIN) * ROCK_TONE;
 		albedo *= mix(1.0, mix(ROCK_HOLLOW, ROCK_CREST, smoothstep(0.12, 0.58, read.a)), ground_fine ? rock_parallax_share(rock_away) : 0.0);
-		vec2 nx = texture(rock_normals, ux).rg * 2.0 - 1.0;
-		vec2 ny = texture(rock_normals, uy).rg * 2.0 - 1.0;
-		vec2 nz = texture(rock_normals, uz).rg * 2.0 - 1.0;
-		// Each projection's tangent-space tilt, carried onto the world axes it lies across, then into view space.
-		vec3 tilt = vec3(0.0, nx.y, nx.x) * w.x + vec3(ny.x, 0.0, ny.y) * w.y + vec3(nz.x, nz.y, 0.0) * w.z;
 		vec3 bent = normalize(rock_normal + tilt * ROCK_BUMP);
+		// Moss on what faces up and in the picture's hollows, by the words (surface_overlays.y).
+		float moss = surface_overlays.y * smoothstep(0.45, 0.8, 0.55 * bent.y + 0.6 * (1.0 - read.a) + 0.25 * light);
+		albedo = mix(albedo, MOSS * (0.7 + 0.6 * light), moss * 0.85);
+		wet *= 1.0 - moss;
+		float n = detail_noise(rock_world * STAIN_SCALE);
+		float hollow = 1.0 - read.a;
+		// Dirt: in the picture's hollows first, and over all of it where the floor is dirtiest.
+		float dirt = surface_dirt * smoothstep(0.25, 0.75, 0.55 * hollow + 0.45 * n + 0.35 * surface_dirt);
+		albedo = mix(albedo, DIRT * (0.8 + 0.4 * light), dirt * 0.8);
+		// Organic: slime runs in the hollows; fungus stands in clumps on the crests between.
+		float organic = surface_overlays.z;
+		float slime = organic * smoothstep(0.5, 0.8, 0.6 * hollow + 0.5 * n);
+		float fungus = organic * smoothstep(0.72, 0.9, detail_noise(rock_world * STAIN_SCALE * 3.1) + 0.3 * read.a - 0.15);
+		albedo = mix(albedo, SLIME, slime * 0.85);
+		albedo = mix(albedo, FUNGUS * (0.8 + 0.4 * light), fungus * 0.8);
+		// Mineral: streaks run down a wall (stretched up the world's y), a crust lies on what faces up.
+		float streak = detail_noise(vec3(rock_world.x * 2.3, rock_world.y * 0.25, rock_world.z * 2.3));
+		float crust = surface_overlays.w * smoothstep(0.55, 0.8, mix(streak, n, clamp(bent.y, 0.0, 1.0)) + 0.2 * read.a);
+		albedo = mix(albedo, CRUST * (0.7 + 0.6 * light), crust * 0.75);
+		wet = max(wet * (1.0 - dirt * 0.5), slime * 0.7);
+		bent = normalize(mix(bent, rock_normal, dirt * 0.6));
 		NORMAL = normalize((VIEW_MATRIX * vec4(bent, 0.0)).xyz);
 	}
+	albedo *= mix(1.0, WET_DARK, wet);
 	ALBEDO = to_output(dusting(surface_detail(albedo, world, face, eye), world, face));
-	ROUGHNESS = 0.94;
-	SPECULAR = 0.12;
+	ROUGHNESS = mix(0.94, WET_ROUGH, wet);
+	SPECULAR = mix(0.12, 0.35, wet);
 }

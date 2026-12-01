@@ -330,6 +330,21 @@ def library_files(root=ROOT):
     return files, where
 
 
+def missing_manifests(root=ROOT):
+    """The library packs data/store.json names whose manifest the store checkout does not hold (a main merged in with a
+    newer pack version and no `tools/store.sh pull` yet): such a pack contributes no library files, so the check cannot see
+    what it lacks (FEAT.440 review, finding 5). [] where there is no store checkout; None where there is a record of
+    packs but no store checkout to read them from."""
+    import store_check
+    record, repo = store_check.load_record(root) or {}, store_check.store_paths.store_repo()
+    packs = {n: e for n, e in record.get("packs", {}).items() if n != "world"}
+    if not packs:
+        return []
+    if not os.path.isdir(repo):
+        return None
+    return sorted(n for n, e in packs.items() if store_check.manifest_of(repo, e) is None)
+
+
 def git_files(root, tracked=None):
     """(code roots, data nodes) of git: the game's code, and the data files the game may read."""
     if tracked is None:
@@ -1012,15 +1027,58 @@ def release_problems(rows, root, packs, release_mode):
     return fails, notes
 
 
+def checkout_asset_list(root=None):
+    """The asset list built from THIS checkout's own bake outputs (data/world: the release bake the package just made, or
+    the one the checkout pulled), or None where they are missing or unreadable. Pure Python, no Godot (asset_list.py)."""
+    root = root or ROOT
+    world = os.path.join(root, "data", "world")
+    if not os.path.isdir(world):
+        return None
+    try:
+        import asset_list
+        return asset_list.generate(world, paths.map_path(), root=root, release="checkout")
+    except Exception as err:  # a missing map or output: the stored list (or the 75 below) answers
+        print("asset census check: could not build the asset list from %s: %s" % (world, err), file=sys.stderr)
+        return None
+
+
+def resolve_asset_list(explicit, build=checkout_asset_list, stored=None):
+    """(asset list or None, how it was got). A named file first, then this checkout's bake outputs, then the list the last
+    landing wrote (stale for a branch that moves a rule or a map edit: it says so). Never silently nothing (FEAT.440 review,
+    finding 2: rule-placed pieces, side pieces, portals, sockets and mouth frames are used only through this list)."""
+    if explicit:
+        return (json_of(explicit), "file " + explicit) if os.path.exists(explicit) else (None, "")
+    built = build()
+    if built is not None:
+        return built, "built from this checkout's bake outputs"
+    path = stored or default_asset_list()
+    if os.path.exists(path):
+        old = json_of(path)
+        return old, "the stored list of release %s (older than this checkout: pieces its rules or map edits add are unseen)" % (
+            (old or {}).get("release", "?"))
+    return None, ""
+
+
 def cmd_check(a):
     """The census over the library, then release_problems(); --add-missing puts the used files the set lacks in it."""
     packs, world, not_in = store_packs()
-    al_path = a.asset_list or default_asset_list()
-    asset_list = json_of(al_path) if os.path.exists(al_path) else None
     library = library_files(ROOT)
+    lacking = missing_manifests(ROOT)
+    if lacking is None or lacking:
+        print("asset census check: %s: no verdict (exit 75; run tools/store.sh pull)" % (
+            "data/store.json names packs but there is no store checkout at the path this machine uses" if lacking is None else
+            "the store checkout lacks the manifest of pack(s) %s (data/store.json names a newer version than it holds)" % ", ".join(lacking)),
+              file=sys.stderr)
+        return 75
     if not library[0]:
         print("asset census check: no store checkout or record here: nothing to check")
         return 0
+    asset_list, how = resolve_asset_list(a.asset_list)
+    if asset_list is None:
+        print("asset census check: no asset list (none built from data/world, none stored): the pieces rules, side kits, portals, "
+              "sockets and mouth frames use are unseen, so no verdict (exit 75; tools/asset_list.py build)", file=sys.stderr)
+        return 75
+    print("asset census check: asset list %s" % how)
     rows, _notes = census_of(ROOT, packs, world, not_in, asset_list=asset_list, library=library)
     if a.add_missing:
         added = collections.Counter()

@@ -122,7 +122,7 @@ func take_up(batches: Variant, key: String) -> void:
 	for row: Array in (batches as Array):
 		var batch: int = row[0]
 		var mesh: ArrayMesh = within if batch == HIGH or batch == DARK else seen
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, row[1])
+		CaveShellFile.add_batch(mesh, row[1])
 		mesh.surface_set_material(mesh.get_surface_count() - 1, material_for(batch, colour))
 	var node := Node3D.new()
 	node.name = "Shell_%d" % _built.size()
@@ -154,7 +154,7 @@ func follow_cells(catalogue: MapCatalogue) -> void:
 func bed_of(colour: String) -> Material:
 	var key: String = "#bed " + colour
 	if not _materials.has(key):
-		_materials[key] = cuttable(RockMass.rock_material(colour_of(colour) * BED_SHARE, stone_of(colour)))
+		_materials[key] = shell_rock(colour_of(colour) * BED_SHARE)
 	return _materials[key]
 
 func material_for(batch: int, colour: String) -> Material:
@@ -227,16 +227,46 @@ func cut_holes(views: Dictionary, here: Vector3) -> void:
 func ground_of(colour: String) -> Material:
 	var key: String = "#ground " + colour
 	if not _materials.has(key):
-		var ground: ShaderMaterial = RockMass.rock_material(colour_of(colour).lerp(GROUND_DUST, GROUND_SHARE), stone_of(colour)).duplicate() as ShaderMaterial
-		ground.shader = TOP_SHADER   # the shell's rock, with the holes ways down are cut in (cut_holes())
+		var ground: ShaderMaterial = shell_rock(colour_of(colour).lerp(GROUND_DUST, GROUND_SHARE))   # with the holes ways down are cut in (cut_holes())
 		ground.set_shader_parameter("lift", GROUND_LIFT)
 		_materials[key] = ground
 	return _materials[key]
 
-## A rock material on the shell's shader, so that a found secret can be cut out of it.
-func cuttable(rock: ShaderMaterial) -> ShaderMaterial:
-	var made: ShaderMaterial = rock.duplicate() as ShaderMaterial
+## The shell's rock tinted `base`: the rock's material (RockMass.rock_material()) on the shell's shader, so that a found secret can be cut
+## out of it, with every surface the file names in its texture arrays (stone_arrays(), FEAT.453): each point picks its own by its layer bytes.
+func shell_rock(base: Color) -> ShaderMaterial:
+	var made: ShaderMaterial = RockMass.rock_material(base).duplicate() as ShaderMaterial
 	made.shader = TOP_SHADER
+	var arrays: Dictionary = stone_arrays(file.layers if file != null else [""])
+	made.set_shader_parameter("rock_textured", not arrays.is_empty())
+	for parameter: String in arrays:
+		made.set_shader_parameter(parameter, arrays[parameter])
+	return made
+
+## The cave surfaces' texture arrays by shader parameter (tools/pack_cave_stone.py: a 1024 slice a surface, stacked, imported as
+## 2d_array_texture), their slices in CAVE_STONE_LAYERS' order: bake/cave_shell/tone.py LAYERS ("" the land's rock).
+const CAVE_STONES: Dictionary[String, String] = {
+	"stone_maps": "res://assets/mountain/cave_stones_albedo_height.png",
+	"stone_normals": "res://assets/mountain/cave_stones_normals.png",
+}
+const CAVE_STONE_LAYERS: Array[String] = ["", "ice", "hewn", "earth", "mud"]
+
+## The texture arrays (CAVE_STONES) for a file whose `layers` name the arrays' slices in their order (an older file names fewer:
+## CSH5's points are all the land's rock, slice 0); {} where the arrays are not installed or the file names surfaces they lack (the
+## shell is then the palette's flat colour, as before the mountain pack). The loads are the engine's resource cache's.
+static func stone_arrays(layers: Array) -> Dictionary:
+	if layers.size() > CAVE_STONE_LAYERS.size():
+		return {}
+	for i: int in layers.size():
+		if str(layers[i]) != CAVE_STONE_LAYERS[i]:
+			return {}
+	var made: Dictionary = {}
+	for parameter: String in CAVE_STONES:
+		var path: String = CAVE_STONES[parameter]
+		var array: TextureLayered = load(path) as TextureLayered if ResourceLoader.exists(path) else null
+		if array == null:
+			return {}
+		made[parameter] = array
 	return made
 
 ## Where found secrets stand in for the rock, in the world: (min x, min z, max x, max z) each.
@@ -269,14 +299,9 @@ func top_of(colour: String) -> ShaderMaterial:
 
 func material_of(colour: String) -> Material:
 	if not _materials.has(colour):
-		_materials[colour] = cuttable(RockMass.rock_material(colour_of(colour), stone_of(colour)))
+		_materials[colour] = shell_rock(colour_of(colour))
 	return _materials[colour]
 
-## The colour of a look (CaveShellFile.look_of(): "colour" or "colour|stone").
+## The colour of a look (CaveShellFile.look_of()).
 static func colour_of(look: String) -> Color:
-	return Color.html(look.split("|")[0])
-
-## The stone of a look, "" for the land's rock.
-static func stone_of(look: String) -> String:
-	var parts: PackedStringArray = look.split("|")
-	return parts[1] if parts.size() > 1 else ""
+	return Color.html(look)

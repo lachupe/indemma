@@ -11,6 +11,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
@@ -68,6 +69,34 @@ class ScratchTree(unittest.TestCase):
         chain = rows["assets/p/dep.glb"]["chain"]
         self.assertTrue(chain[0].startswith("assets/p/holder.tscn:"), chain)
         self.assertTrue(chain[-1].startswith("src/s.gd:"), chain)
+
+    def test_a_pack_whose_manifest_the_store_lacks_is_named_not_skipped(self):
+        """Finding 5: data/store.json names a newer pack version than the store checkout holds: no verdict, not a pass."""
+        import store_check
+        record = {"packs": {"props": {"folder": "assets/p", "store": "packs/props", "sha256": "x"},
+                            "world": {"folder": "data/world", "store": "world", "sha256": "y"}}}
+        repo = os.path.join(self.root, "store")
+        os.makedirs(repo)
+        with mock.patch.object(store_check, "load_record", return_value=record), \
+                mock.patch.object(store_check.store_paths, "store_repo", return_value=repo), \
+                mock.patch.object(store_check, "manifest_of", return_value=None):
+            self.assertEqual(ac.missing_manifests(self.root), ["props"])
+        with mock.patch.object(store_check, "load_record", return_value=record), \
+                mock.patch.object(store_check.store_paths, "store_repo", return_value=os.path.join(self.root, "nowhere")):
+            self.assertIsNone(ac.missing_manifests(self.root))
+        with mock.patch.object(store_check, "load_record", return_value={}):
+            self.assertEqual(ac.missing_manifests(self.root), [])
+
+    def test_the_asset_list_is_never_silently_absent(self):
+        """FEAT.440 review finding 2: a list built from the checkout wins, then the stored one (named stale), else none."""
+        built = {"release": "checkout", "pieces": {}}
+        self.put("stored.json", json.dumps({"release": "abc", "pieces": {}}))
+        stored = os.path.join(self.root, "stored.json")
+        self.assertEqual(ac.resolve_asset_list("", build=lambda: built, stored=stored)[0], built)
+        old, how = ac.resolve_asset_list("", build=lambda: None, stored=stored)
+        self.assertEqual(old["release"], "abc")
+        self.assertIn("older than this checkout", how)
+        self.assertEqual(ac.resolve_asset_list("", build=lambda: None, stored=os.path.join(self.root, "none.json")), (None, ""))
 
     def test_a_material_the_models_import_names_is_used(self):
         """ADR 0196: a used model ships what its .import names (use_external/path), not only what its glb names."""

@@ -159,6 +159,175 @@ class Rules(unittest.TestCase):
         self.assertEqual(tone.stone_of([room(1, 0, 0, owner="built", stone="ice"), room(2, 1, 0)]), "")
         self.assertEqual(tone.stone_of([]), "")
 
+    def test_a_rooms_surface_is_its_ice_else_its_hand_cut_finish_point_by_point(self):
+        """FEAT.453: each room's walls take its own surface, so one hollow shows two: pure in each room's middle, both at their seam."""
+        self.assertEqual([tone.surface_of(room(1, 0, 0, **k)) for k in ({"stone": "ice", "owner": "rough"}, {"owner": "rough"},
+                                                                           {"owner": "finished"}, {})], ["ice", "hewn", "hewn", ""])
+        g = StoreyField(place([room(1, 10, 10, stone="ice"), room(2, 11, 10, owner="rough")]), 0)
+        (ax, ay), (bx, _) = g.members[0].centre, g.members[1].centre
+        got = tone.layers_at(g, np.array([ax, (ax + bx) / 2, bx]), np.array([ay, ay, ay]))
+        ice, hewn = tone.LAYERS.index("ice"), tone.LAYERS.index("hewn")
+        self.assertEqual((got[0, 0], got[2, 0]), (ice, hewn))
+        self.assertGreater(got[0, 2], 240)
+        self.assertGreater(got[2, 2], 240)
+        self.assertEqual(sorted(got[1, :2]), sorted([ice, hewn]))
+        self.assertLess(got[1, 2], 200)
+        one = tone.layers_at(StoreyField(place([room(1, 10, 10)]), 0), np.array([165.0]), np.array([165.0]))
+        self.assertEqual(list(one[0, :3]), [0, 0, 255])
+
+    def test_earth_and_mud_are_what_the_hollow_is_dug_through_never_a_likeness_or_a_heap(self):
+        """FEAT.453 B, the rooms' own sentences (by id): earth beside what holds the room, dug through it, or in its name; mud where it is
+        named wet or is mud or clay; a floor alone is the floor's."""
+        cases = {
+            "6858": ("Lair of the Earth Trolls", "Crude wooden supports hold up a massive ceiling of hard dirt and roots.", ("earth", "earth")),
+            "115414": ("Tunnel", "The walls, though hard, seem to be made of densely packed earth rather than rock.", ("earth", "earth")),
+            "7264": ("Earth Tunnel", "", ("earth", "earth")),
+            "1569": ("Muddy Tunnel", "", ("mud", "mud")),
+            "108895": ("Tunnel", "A small tunnel has been dug out through the dark soil, just below the great roots of Mirkwood.", ("earth", "earth")),
+            "102012": ("Earthy Den", "Within this den are earthen walls made of natural clay.", ("mud", "mud")),
+            "18784": ("Hall", "This massive chamber was carved out of rock as dark as wet earth.", ("", "")),
+            "34441": ("Passage", "Every potential passage looks completely choked by huge piles of stone and dirt.", ("", "")),
+            "121493": ("Rocky Cavern", "A tear-shaped cavern is here beneath the earth.", ("", "")),
+            "6854": ("Tunnel", "Splayed footprints line the dirt floor, with the occasional bone or excrement as well.", ("", "earth")),
+            "6860": ("A Stone Stair", "You are on a rough hewn staircase that is cut through the living rock.", ("", "")),
+        }
+        for key, (name, desc, want) in cases.items():
+            self.assertEqual(tone.ground_of_text(name, desc), want, key)
+        dug = room(1, 0, 0, owner="rough", ground=("earth", "earth"))
+        self.assertEqual((tone.surface_of(dug), tone.floor_surface_of(dug)), ("earth", "earth"))
+        floor_only = room(1, 0, 0, owner="rough", ground=("", "mud"))
+        self.assertEqual((tone.surface_of(floor_only), tone.floor_surface_of(floor_only)), ("hewn", "mud"))
+        self.assertEqual(tone.surface_of(room(1, 0, 0, stone="ice", ground=("earth", "earth"))), "ice")
+
+    def test_a_troll_hold_is_dug_for_trolls_three_metres_tall(self):
+        """FEAT.453 B (the user: "warrens has to host huge almost 3m big trolls"): a troll hold by its area's or its own name stands taller and
+        wider, its ways broader; a plain cave keeps its size."""
+        self.assertEqual(R.folk_of("Narrow Tunnel", "the Troll Warrens"), "troll")
+        self.assertEqual(R.folk_of("Lair of the Hill Trolls", "Southern Mirkwood"), "troll")
+        self.assertEqual(R.folk_of("Ruined Troll-hole", "the Trollshaws"), "troll")
+        self.assertEqual(R.folk_of("Narrow Tunnel", "the Trollshaws"), "")
+        self.assertEqual(R.folk_of("Mine Shaft", "Moria"), "")
+        for chamber in (False, True):
+            plain, troll = room(1, 10, 10, chamber=chamber), room(1, 10, 10, chamber=chamber, folk="troll")
+            p, t = place([plain]), place([troll])
+            self.assertEqual(mesh.own_height(p, plain), mesh.HEIGHT["chamber" if chamber else "passage"])
+            self.assertGreaterEqual(mesh.own_height(t, troll), 4.5 if not chamber else 5.6)
+            fp, ft = StoreyField(p, 0), StoreyField(t, 0)
+            cx, cy = plain.centre
+            across = np.linspace(cx - 8, cx + 8, 65)
+            wide_plain = float((fp(across, np.full(across.shape, cy)) < 0).sum()) * 0.25
+            wide_troll = float((ft(across, np.full(across.shape, cy)) < 0).sum()) * 0.25
+            self.assertGreater(wide_troll, wide_plain * 1.12, chamber)
+            self.assertGreaterEqual(wide_troll, 4.0, chamber)
+        a, b = room(1, 10, 10, chamber=False, folk="troll"), room(2, 11, 10, chamber=False, folk="troll")
+        f = StoreyField(place([a, b], ways=[("1", "2")]), 0)
+        mid = np.array([(a.centre[0] + b.centre[0]) / 2])
+        side = np.linspace(-3.0, 3.0, 25)
+        self.assertTrue((f(np.repeat(mid, 25), a.centre[1] + side) < 0)[10:15].all(), "a troll way runs a body's width at least")
+
+    def test_a_big_room_of_a_troll_hold_is_a_hall(self):
+        """The rooms' own words (by id): a size word before what holds it, in the name or the first two sentences; a hall only in a hold."""
+        for name, desc in (("Lair of the Earth Trolls", "Worming your way down, you end up in a surprisingly large cavern. Crude supports hold it."),
+                           ("Troll Arena", "This immense circular arena serves as an important meeting place for the troll race."),
+                           ("Expansive, Bouldered Cavern", "Here, the digging activities of the trolls have run into a natural cavern.")):
+            self.assertTrue(R.big_of(name, desc), name)
+        for name, desc in (("Tunnel of Blood-red Dirt", "This dirt tunnel leads north, while a spacious cavern opens to the south."),
+                           ("Crumbling Passage", "A tunnel comes to an end here. A massive cave-in has blocked the southern part of the passageway."),
+                           ("Rubble-strewn Grotto", "A large amount of grey, broken rock has been strewn across the floor of this cavern.")):
+            self.assertFalse(R.big_of(name, desc), name)
+        hall, plain = room(1, 10, 10, big=True, folk="troll"), room(1, 10, 10, big=True)
+        self.assertGreater(mesh.own_height(place([hall]), hall), 7.0)
+        self.assertEqual(mesh.own_height(place([plain]), plain), mesh.HEIGHT["chamber"])
+        self.assertGreater(hall.size.plan, room(1, 10, 10, folk="troll").size.plan)
+
+    def test_earth_walls_dig_a_burrow_round_with_a_low_lumpy_roof(self):
+        """FEAT.453 B ("different forms of the tunnels"): earth or mud walls dug rough or left natural are a burrow; dug clean they stay finished."""
+        self.assertEqual(room(1, 0, 0, ground=("earth", "earth")).form, "burrow")
+        self.assertEqual(room(1, 0, 0, owner="rough", ground=("mud", "mud")).form, "burrow")
+        self.assertEqual(room(1, 0, 0, owner="finished", ground=("earth", "earth")).form, "finished")
+        self.assertEqual(room(1, 0, 0, ground=("", "earth")).form, "natural")
+        rock, earth = room(1, 10, 10), room(1, 10, 10, ground=("earth", "earth"))
+        rises = []
+        for r in (rock, earth):
+            f = StoreyField(place([r]), 0)
+            x, y = np.array([r.centre[0]]), np.array([r.centre[1]])
+            F = f(x, y)
+            base = mesh.heights(f, x, y)[1]
+            rises.append(float(mesh.roof_field(f, x, y, F, base, mesh.SEED)[0] - base[0]))
+        self.assertLess(rises[1], rises[0], "a burrow's roof rises less over its middle than a cave's")
+        self.assertEqual(formations.plan_room(StoreyField(place([earth]), 0), earth), [], "no dripstone in earth")
+
+    def test_overlays_need_their_rock_named_and_blend_like_tones(self):
+        self.assertEqual(tone.overlays_of_text("Water drips down the walls, which are thick with moss."), {"wet": 1.0, "moss": 1.0})
+        self.assertEqual(tone.overlays_of_text("The air is damp. Moss grows on a log."), {})
+        g = StoreyField(place([room(1, 10, 10, overlays={"wet": 1.0}), room(2, 11, 10)]), 0)
+        (ax, ay), (bx, _) = g.members[0].centre, g.members[1].centre
+        wet = tone.layers_at(g, np.array([ax, bx]), np.array([ay, ay]))[:, 3 + tone.OVERLAYS.index("wet")]
+        self.assertGreater(wet[0], 240)
+        self.assertLess(wet[1], 15)
+
+    def test_stain_words_count_in_any_sentence(self):
+        """Step 6 (the user, 2026-12-01: "moss, fungus etc, may be some stain and dirt on the floors"): fungus, slime and filth are organic,
+        crystal, salt and ore mineral, wherever the words say so; the rock need not be named."""
+        self.assertEqual(tone.overlays_of_text("The stench of rotting refuse fills the air."), {"organic": 1.0})
+        self.assertEqual(tone.overlays_of_text("Crystals glitter in the light of your torch."), {"mineral": 1.0})
+        self.assertEqual(tone.overlays_of_text("A narrow passage leads north."), {})
+
+    def test_floors_are_dirtiest_at_the_walls_feet_and_never_on_ice(self):
+        """Dirt on every floor, gathered toward the walls and worn off in the middle where feet go; none on walls or ice; a lair dirtier."""
+        def dirt(r, floor=True, at=0.0):
+            """The mean dirt over a strip a fraction `at` of the way out to the room's side (0 its middle)."""
+            g = StoreyField(place([r]), 0)
+            (cx, cy), (hx, hy) = r.centre, r.half
+            py = cy + np.linspace(-0.4, 0.4, 61) * hy
+            px = np.full(py.shape, cx + at * hx)
+            return float(tone.layers_at(g, np.concatenate([px, 2 * cx - px]), np.concatenate([py, py]), floor)[:, 3 + tone.OVERLAYS.index("dirt")].mean())
+        plain = room(1, 10, 10)
+        self.assertGreater(dirt(plain, at=0.9), dirt(plain) + 20, "more at the walls' feet than in the middle")
+        self.assertGreater(dirt(plain), 0, "and some everywhere")
+        self.assertEqual(dirt(plain, floor=False, at=0.9), 0.0, "no dirt on the walls")
+        self.assertEqual(dirt(room(1, 10, 10, stone="ice"), at=0.9), 0.0, "none on ice")
+        self.assertGreater(dirt(room(1, 10, 10, name="Lair of the Wolves"), at=0.9), dirt(plain, at=0.9), "a lair is dirtier")
+
+    def test_stains_lie_in_patches_not_like_paint(self):
+        g = StoreyField(place([room(1, 10, 10, overlays={"organic": 1.0, "mineral": 1.0})]), 0)
+        (cx, cy), (hx, hy) = g.members[0].centre, g.members[0].half
+        px, py = np.meshgrid(cx + np.linspace(-hx, hx, 40), cy + np.linspace(-hy, hy, 40))
+        walls = tone.layers_at(g, px.ravel(), py.ravel())
+        for name in ("organic", "mineral"):
+            amount = walls[:, 3 + tone.OVERLAYS.index(name)]
+            self.assertGreater((amount > 200).mean(), 0.05, name)
+            self.assertGreater((amount < 30).mean(), 0.15, name + ": bare between")
+
+    def test_a_rooms_tint_turns_the_frames_rock_into_its_own(self):
+        """An ice room in a frame of rock is drawn ice-blue, and a rock room in an ice frame the land's rock (FEAT.453)."""
+        self.assertEqual(tone.tint_of(room(1, 0, 0), "6a6058"), (1.0, 1.0, 1.0))
+        blue = tone.tint_of(room(1, 0, 0, stone="ice"), "6a6058")
+        self.assertGreater(blue[2], blue[0])
+        back = tone.tint_of(room(1, 0, 0), tone.ICE_ROCK)
+        self.assertGreater(back[0], back[2])
+
+    def test_a_packed_tile_keeps_its_points_surfaces_and_the_floor_takes_its_own(self):
+        p = place([room(1, 10, 10), room(2, 11, 10)])
+        tiles = packing.tiles_of(mesh.build(StoreyField(p, 0)))
+        floors = []
+
+        def layers(v, floor):
+            floors.append(floor)
+            out = np.zeros((len(v), packing.LAYER_BYTES), np.int64)
+            out[:, 0] = 2 if floor else 1
+            out[:, 2] = np.arange(len(v)) % 256
+            out[:, 6] = 77
+            return out
+        for batches in tiles.values():
+            back = packing.unpack_tile(packing.pack_tile(batches, None, layers), with_layers=True)
+            for batch, row in back.items():
+                self.assertEqual(len(row), 5)
+                self.assertTrue((row[4][:, 0] == (2 if batch in packing.FLOOR_BATCHES else 1)).all())
+                self.assertTrue((row[4][:, 2] == np.arange(len(row[0])) % 256).all())
+                self.assertTrue((row[4][:, 6] == 77).all())
+        self.assertTrue(any(floors) and not all(floors))
+
     def test_tones_blend_between_rooms_and_stay_white_without_any(self):
         f = StoreyField(place([room(1, 10, 10), room(2, 11, 10)]), 0)
         self.assertTrue((np.abs(tone.at(f, np.array([165.0]), np.array([165.0])) - 1.0) < 1e-9).all())
@@ -574,7 +743,7 @@ class ShellFile(unittest.TestCase):
                                                                           "formations": {}, "secrets": {}, "fields": [len(a), len(b), len(fields)]}}}
         text = json.dumps(header).encode()
         with open(path, "wb") as handle:
-            handle.write(b"CSH5" + struct.pack("<I", len(text)) + text + a + b)
+            handle.write(packing.MAGIC + struct.pack("<I", len(text)) + text + a + b)
 
     def test_a_sound_file_reads_whole_and_a_broken_one_says_why(self):
         import tempfile
@@ -596,7 +765,7 @@ class ShellFile(unittest.TestCase):
                 handle.truncate(os.path.getsize(path) - 5)
             self.assertTrue(any("past the file's end" in line for line in checks.file_faults(path)))
         import struct
-        wild = struct.pack("<BIIiii", 1, 3, 3, 0, 0, 0) + bytes(33) + bytes([0, 1, 4]) + bytes(3)     # indices 0, 1, 5 of 3 points
+        wild = struct.pack("<BIIiii", 1, 3, 3, 0, 0, 0) + bytes(3 * packing.POINT_BYTES) + bytes([0, 1, 4]) + bytes(3)     # indices 0, 1, 5 of 3 points
         self.assertIn("name points it does not have", checks.tile_fault(wild))
         self.assertIn("smaller than 2 by 2", checks.fields_fault(packing.pack_fields([("9", 0.0, 0.0, np.zeros((3, 1)), np.zeros((3, 1)))])))
 

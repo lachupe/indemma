@@ -26,6 +26,8 @@ class ReleaseClosure(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
             code = ac.main(["check"])
+        if code == 75:  # no asset list: neither a pass nor a failure (the census says why on stderr)
+            self.skipTest("no asset list here: the check gave no verdict")
         self.assertEqual(code, 0, out.getvalue()[-6000:])
 
 

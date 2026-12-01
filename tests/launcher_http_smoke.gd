@@ -17,7 +17,8 @@ var failed: bool = false
 
 ## A server for the test. Paths: /files/<name> (Range honoured), /norange/<name> (Range ignored), /break/<n>/<name>
 ## (the length of the whole answer named, n bytes sent, then closed), /hop/<k>/<path> (302 to /hop/<k-1>/<path>, k = 0
-## to /<path>); a name it does not hold is 404. Each request's path and Range are kept in `seen`.
+## to /<path>), /stall/<n>/<name> (the whole length named, n bytes sent, then nothing for 2 s); a name it does not
+## hold is 404. Each request's path and Range are kept in `seen`.
 class LocalServer:
 	extends RefCounted
 	var server := TCPServer.new()
@@ -64,7 +65,13 @@ class LocalServer:
 			if line.to_lower().begins_with("range: bytes="):
 				from = line.get_slice("=", 1).get_slice("-", 0).to_int()
 		seen.append("%s %d" % [path, from])
-		_respond(peer, path, from)
+		if path.begins_with("/stall/"):
+			var pieces: PackedStringArray = path.trim_prefix("/").split("/")
+			var body: PackedByteArray = files.get(pieces[pieces.size() - 1], PackedByteArray())
+			_send(peer, "200 OK", [], body, pieces[1].to_int())
+			await tree.create_timer(2.0).timeout
+		else:
+			_respond(peer, path, from)
 		peer.disconnect_from_host()
 
 	func _respond(peer: StreamPeerTCP, path: String, from: int) -> void:
@@ -173,6 +180,14 @@ func run() -> void:
 	check_eq(unanswered.found, LauncherSource.Found.FAILED, "a host that never answers could not be read")
 	check(took >= 300 and took < quiet.idle_ms, "given up after the answer limit, not the idle one (%d ms)" % took)
 	silent.stop()
+	var trickle: LauncherHttpSource = source(address + "/stall/5")
+	trickle.answer_ms = 600
+	var began: int = Time.get_ticks_msec()
+	var stalled: LauncherSource.Reply = await trickle.read("manifest.json")
+	var waited_ms: int = Time.get_ticks_msec() - began
+	check(stalled.found == LauncherSource.Found.FAILED and waited_ms < 1800,
+		"a manifest whose body stalls is given up within the read's one deadline, not the idle limit (F11, %d ms)"
+		% waited_ms)
 
 	server.stop()
 	var gone: LauncherSource.Reply = await source(address + "/files").read("manifest.json")

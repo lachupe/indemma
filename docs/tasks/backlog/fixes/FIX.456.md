@@ -1,13 +1,11 @@
 ---
 id: "FIX.456"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: b936ac1f6 (2026-11-11) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.456 — Shop window tidy: tabs, columns, fields, footer

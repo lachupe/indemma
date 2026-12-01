@@ -1,13 +1,11 @@
 ---
 id: "FEAT.147"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "architecture/session"
 legacy_id: "FEAT.147"
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 4639b47ef (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.147 — ARCH.1: one command sink and one client-verb registry

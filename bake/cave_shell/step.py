@@ -2,8 +2,9 @@
 
     python3 -m bake.cave_shell.step --out=DIR [--frames=LIST.json] [--edges=...] [--map=...]
 
-The file: b"CSH5", u32 length of a JSON header, the header, then the tiles, each packed on its own with zstd (bake/cave_shell/packing.py).
-Header: {"tile": units, "frames": {frame: {"rock": html colour, "stone": "" / "ice" / "hewn" (tone.stone_of()), "rooms": [ids], "halls": {place: {x, y, up, range, veils}},
+The file: b"CSH6" (packing.MAGIC), u32 length of a JSON header, the header, then the tiles, each packed on its own with zstd (bake/cave_shell/packing.py).
+Header: {"tile": units, "layers": [the surfaces' names, in the order of the points' layer bytes (tone.LAYERS)], "overlays": [tone.OVERLAYS],
+"frames": {frame: {"rock": html colour (ICE_ROCK for a frame tone.stone_of() makes ice), "rooms": [ids], "halls": {place: {x, y, up, range, veils}},
 "storeys": {storey: {"tx,tz": [byte offset from the end of the header, packed size, raw size]}},
 "fields": [the same, of every room's map of its hollow and floor]}}}.
 The client (src/shared/map/cave_shell_file.gd) reads the header, then only the tiles round the player; no file, no change."""
@@ -98,8 +99,11 @@ def built_parts(f, place, storey):
     and lid (ways.cut_shafts(), B10b: the one place the vertical ways' footprint is cut, at the spot ways.shell_anchor() gives), and a way up's
     opening through the ceiling (B10c, ADR 0185)."""
     parts = mesh.open_voids(mesh.build(f), place.open_over(storey))     # a void (a fall nobody draws) keeps its column open down
-    parts = ways.cut_shafts(parts, [box for _k, box in ways.shaft_boxes(place, storey)])
-    return ways.cut_shafts(parts, [box for _k, box in ways.up_boxes(place, storey)], ways.CEILING_PARTS)     # ADR 0185: a way up opens the rock over it
+    downs = [box for _k, box in ways.shaft_boxes(place, storey)]
+    ups = [box for _k, box in ways.up_boxes(place, storey)]
+    parts = ways.cut_shafts(parts, downs)
+    parts = ways.cut_shafts(parts, ups, ways.CEILING_PARTS)     # ADR 0185: a way up opens the rock over it
+    return ways.lined(f, ways.lined(f, parts, downs, "down"), ups, "up")     # FIX.779/780: rock round each opening, no void through it
 
 
 # The pool (PERF.48 A1+A2). A frame is baked as tasks: frame_prep() loads it and seats its ways up a storey at a time, in the storeys' order
@@ -145,10 +149,12 @@ def frame_prep(frame, edges, map_path):
     with open(PILOT) as handle:
         pilot = json.load(handle)
     place = room_data.load(frame, edges, map_path, PILOT)
+    stone = tone.stone_of(place.rooms.values())     # B9: the frame's rock colour; each room's surface is its own (FEAT.453, tone.layers_at())
+    rock = pilot.get("rock", {}).get(frame, tone.ICE_ROCK if stone == "ice" else "6a6058")
+    for r in place.rooms.values():
+        r.tint = tone.tint_of(r, rock)       # before the pickle: every task reads the rooms as tinted here
     loaded = pickle.dumps(place)
-    stone = tone.stone_of(place.rooms.values())     # B9: ice, hewn or the land's rock (the game's grain for it, RockMass.STONE_MAPS)
-    info = {"rock": pilot.get("rock", {}).get(frame, tone.ICE_ROCK if stone == "ice" else "6a6058"), "stone": stone,
-            "rooms": sorted(r.id for r in place.rooms.values() if r.shell)}
+    info = {"rock": rock, "rooms": sorted(r.id for r in place.rooms.values() if r.shell)}
     doors = copy.deepcopy(place.doors)
     spots = []
     for storey in place.storeys():
@@ -197,7 +203,7 @@ def tiles_task(place_bytes, spots, storey, plans, aprons):
             out["clears"][key] = mesh.door_clear(f, room, other) if other is not None and other.storey == storey and room_data.shared_side(room, other) \
                 else mesh.side_clear(f, room, room_data.STEP[key.split(":")[1]])
     for (tx, tz), batches in sorted(packing.tiles_of(parts).items()):
-        raw = packing.pack_tile(batches, lambda v: surface.at(f, v))
+        raw = packing.pack_tile(batches, lambda v: surface.at(f, v), lambda v, floor: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
         out["tiles"].append(("%d,%d" % (tx, tz), packing.compress(raw), len(raw)))
     return out
 
@@ -334,7 +340,7 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
     started = time.perf_counter()
     bake = Bake(frames, sizes, edges, map_path, None if count > 1 else float("inf"))     # in turn, a frame is one task: no work made twice
     bake.run(count)
-    header, blob, at = {"tile": packing.TILE, "formations": list(formations.INDEX), "frames": {}}, [], 0
+    header, blob, at = {"tile": packing.TILE, "layers": list(tone.LAYERS), "overlays": list(tone.OVERLAYS), "formations": list(formations.INDEX), "frames": {}}, [], 0
     triangles, tiles, raw_total, largest = 0, 0, 0, 0
     standing = {}
 
@@ -377,7 +383,7 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
     text = json.dumps(header, separators=(",", ":")).encode()
     path = os.path.join(out, "cave_shell.bin")
     with open(path + ".tmp", "wb") as handle:
-        handle.write(b"CSH5" + struct.pack("<I", len(text)) + text + b"".join(blob))
+        handle.write(packing.MAGIC + struct.pack("<I", len(text)) + text + b"".join(blob))
     os.replace(path + ".tmp", path)
     zones.write(out, standing)
     rooms = sum(len(row["rooms"]) for row in header["frames"].values())

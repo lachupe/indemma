@@ -6,9 +6,6 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Blue Mountains session"
-stage: "shots"
-branch: "feat/bm-halls3-285"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.285 — Blue Mountains halls as one place: levels, sculpted mountains, mines under the city, one dressing

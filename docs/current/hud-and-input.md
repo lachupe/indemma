@@ -65,7 +65,7 @@ on every resize or shown/hidden panel and emits `laid_out`.
 | bottom middle | the action block: orders, selected-variable line with fight line and door row, twelve cells (skills' six, spells' six; two rows when narrow), commands row; the fight line wraps within the room symmetric about the middle so the cells never move, the variables line shows no empty pair, and no nameplate shows through it (FIX.455) |
 | bottom right, bottom up | `SystemButtons`, the modes as bare words, alias buttons, OB/DB/PB (`StatsBar`), effects (`EffectsStrip`), change notices |
 | free area | `FloatingMessages` over the action block; `TargetMarker` over the opponent; `Crosshair` in first person |
-| overlay | the large map (M), centred at `LARGE_MAP_SHARE` (85%) of both dimensions |
+| overlay | the large map (M), centred at `LARGE_MAP_SHARE` (85%) of both dimensions; a frame along its top (`Minimap.frame`, FEAT.437): the room looked at and its zone, Find a room…, Recenter while dragged off the room, Map ▾ (the right-click menu's View and Map sections) and Close |
 
 Every corner block stands on the HUD's corner grounds (`HudCorners`, `hud_corners.gd`, the first child of the HUD
 layer; FEAT.266): the player frame and the room card (top left, 0.85 and 0.78, one profile across so they join without a
@@ -377,8 +377,9 @@ workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.del
   contents; "Drawn here" (Drawn, Missing, Read, not drawn) folded with its counts on the head; with the developer
   switch on, the developer's part under its own fold, open to begin with. The head: Pin room (Pinned while pinned)
   and one Copy menu (as text; as JSON with the developer switch on).
-- **Thing card** (`ThingCard`): a small card beside one figure or thing with the hover card's lines, MUME's sentence
-  and its verbs as buttons. A left click opens it out of a fight; in a fight a click only selects (a container's or a
+- **Thing card** (`ThingCard`): a small card beside one figure or thing with the hover card's lines (name and
+  condition first), MUME's sentence after them, and its verbs as buttons: the first that may be pressed alone on the
+  top row as the primary (`lead_verb()`), the rest in rows under it, the marks last. A left click opens it out of a fight; in a fight a click only selects (a container's or a
   corpse's card still opens). It closes on a second click, a click elsewhere, Escape, the camera moving, the subject
   leaving, the room changing or a fight starting.
 - **One list of verbs** (`SubjectVerbs`): `figure()`, `thing()`, `container()`, `keeper()`, `mount()` give entries
@@ -391,8 +392,9 @@ workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.del
 - **Props that are things** (`FixtureTies`): a listed fixture (a well, a rack, a lever, a board) whose line drew
   a prop (its evidence names the line, whole or quoted) is that prop: ringed, a left click opens its card, the room menu has its verbs.
 - **Details dialog** (`ExaminePopup`): a right click on a figure sends `examine` and opens it beside the room card:
-  name, line, condition, description, equipment (list or view-only Equipment doll), what is known from
-  `data/mobs/mobs.json`, and the figure's verbs including Consider and Give.
+  the name, the condition and its health bar, what is known from `data/mobs/mobs.json`, then the line in the room and
+  the description, the equipment (list or view-only Equipment doll); the figure's verbs including Consider and Give in
+  a column beside (under it where the region is narrow), the marks in a foot row.
 - **Hover card** (`HoverCard`) and the item card (`ItemTooltip`) are the only hover texts in play.
 
 ## Inventory and equipment doll

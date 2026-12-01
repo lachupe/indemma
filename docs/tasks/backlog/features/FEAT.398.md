@@ -1,13 +1,11 @@
 ---
 id: "FEAT.398"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed 2026-11-28; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.398 — A generated asset list after each release replaces model-usage.md (ADR 0161)
