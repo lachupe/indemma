@@ -159,6 +159,60 @@ class Rules(unittest.TestCase):
         self.assertEqual(tone.stone_of([room(1, 0, 0, owner="built", stone="ice"), room(2, 1, 0)]), "")
         self.assertEqual(tone.stone_of([]), "")
 
+    def test_a_rooms_surface_is_its_ice_else_its_hand_cut_finish_point_by_point(self):
+        """FEAT.453: each room's walls take its own surface, so one hollow shows two: pure in each room's middle, both at their seam."""
+        self.assertEqual([tone.surface_of(room(1, 0, 0, **k)) for k in ({"stone": "ice", "owner": "rough"}, {"owner": "rough"},
+                                                                           {"owner": "finished"}, {})], ["ice", "hewn", "hewn", ""])
+        g = StoreyField(place([room(1, 10, 10, stone="ice"), room(2, 11, 10, owner="rough")]), 0)
+        (ax, ay), (bx, _) = g.members[0].centre, g.members[1].centre
+        got = tone.layers_at(g, np.array([ax, (ax + bx) / 2, bx]), np.array([ay, ay, ay]))
+        ice, hewn = tone.LAYERS.index("ice"), tone.LAYERS.index("hewn")
+        self.assertEqual((got[0, 0], got[2, 0]), (ice, hewn))
+        self.assertGreater(got[0, 2], 240)
+        self.assertGreater(got[2, 2], 240)
+        self.assertEqual(sorted(got[1, :2]), sorted([ice, hewn]))
+        self.assertLess(got[1, 2], 200)
+        one = tone.layers_at(StoreyField(place([room(1, 10, 10)]), 0), np.array([165.0]), np.array([165.0]))
+        self.assertEqual(list(one[0, :3]), [0, 0, 255])
+
+    def test_overlays_need_their_rock_named_and_blend_like_tones(self):
+        self.assertEqual(tone.overlays_of_text("Water drips down the walls, which are thick with moss."), {"wet": 1.0, "moss": 1.0})
+        self.assertEqual(tone.overlays_of_text("The air is damp. Moss grows on a log."), {})
+        g = StoreyField(place([room(1, 10, 10, overlays={"wet": 1.0}), room(2, 11, 10)]), 0)
+        (ax, ay), (bx, _) = g.members[0].centre, g.members[1].centre
+        wet = tone.layers_at(g, np.array([ax, bx]), np.array([ay, ay]))[:, 3 + tone.OVERLAYS.index("wet")]
+        self.assertGreater(wet[0], 240)
+        self.assertLess(wet[1], 15)
+
+    def test_a_rooms_tint_turns_the_frames_rock_into_its_own(self):
+        """An ice room in a frame of rock is drawn ice-blue, and a rock room in an ice frame the land's rock (FEAT.453)."""
+        self.assertEqual(tone.tint_of(room(1, 0, 0), "6a6058"), (1.0, 1.0, 1.0))
+        blue = tone.tint_of(room(1, 0, 0, stone="ice"), "6a6058")
+        self.assertGreater(blue[2], blue[0])
+        back = tone.tint_of(room(1, 0, 0), tone.ICE_ROCK)
+        self.assertGreater(back[0], back[2])
+
+    def test_a_packed_tile_keeps_its_points_surfaces_and_the_floor_takes_its_own(self):
+        p = place([room(1, 10, 10), room(2, 11, 10)])
+        tiles = packing.tiles_of(mesh.build(StoreyField(p, 0)))
+        floors = []
+
+        def layers(v, floor):
+            floors.append(floor)
+            out = np.zeros((len(v), packing.LAYER_BYTES), np.int64)
+            out[:, 0] = 2 if floor else 1
+            out[:, 2] = np.arange(len(v)) % 256
+            out[:, 6] = 77
+            return out
+        for batches in tiles.values():
+            back = packing.unpack_tile(packing.pack_tile(batches, None, layers), with_layers=True)
+            for batch, row in back.items():
+                self.assertEqual(len(row), 5)
+                self.assertTrue((row[4][:, 0] == (2 if batch in packing.FLOOR_BATCHES else 1)).all())
+                self.assertTrue((row[4][:, 2] == np.arange(len(row[0])) % 256).all())
+                self.assertTrue((row[4][:, 6] == 77).all())
+        self.assertTrue(any(floors) and not all(floors))
+
     def test_tones_blend_between_rooms_and_stay_white_without_any(self):
         f = StoreyField(place([room(1, 10, 10), room(2, 11, 10)]), 0)
         self.assertTrue((np.abs(tone.at(f, np.array([165.0]), np.array([165.0])) - 1.0) < 1e-9).all())
@@ -574,7 +628,7 @@ class ShellFile(unittest.TestCase):
                                                                           "formations": {}, "secrets": {}, "fields": [len(a), len(b), len(fields)]}}}
         text = json.dumps(header).encode()
         with open(path, "wb") as handle:
-            handle.write(b"CSH5" + struct.pack("<I", len(text)) + text + a + b)
+            handle.write(packing.MAGIC + struct.pack("<I", len(text)) + text + a + b)
 
     def test_a_sound_file_reads_whole_and_a_broken_one_says_why(self):
         import tempfile
@@ -596,7 +650,7 @@ class ShellFile(unittest.TestCase):
                 handle.truncate(os.path.getsize(path) - 5)
             self.assertTrue(any("past the file's end" in line for line in checks.file_faults(path)))
         import struct
-        wild = struct.pack("<BIIiii", 1, 3, 3, 0, 0, 0) + bytes(33) + bytes([0, 1, 4]) + bytes(3)     # indices 0, 1, 5 of 3 points
+        wild = struct.pack("<BIIiii", 1, 3, 3, 0, 0, 0) + bytes(3 * packing.POINT_BYTES) + bytes([0, 1, 4]) + bytes(3)     # indices 0, 1, 5 of 3 points
         self.assertIn("name points it does not have", checks.tile_fault(wild))
         self.assertIn("smaller than 2 by 2", checks.fields_fault(packing.pack_fields([("9", 0.0, 0.0, np.zeros((3, 1)), np.zeros((3, 1)))])))
 

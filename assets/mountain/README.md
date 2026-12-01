@@ -27,9 +27,9 @@ README stays in git. Without the pack the land draws its old flat rock and snow 
 ## Cave stone: ice and hewn rock (caves/b9-ice-hewn-textures, 2026-11-30)
 
 The user's pick of the CC0 candidates (2026-11-30, "use, implement"): **Ice001** for ice, **Rock050** for rock cut by hand.
-Read by `RockMass.STONE_MAPS` (`src/runtime/rooms/rock_mass.gd`) for the cave shell's frames of that stone
-(`bake/cave_shell/tone.py` `stone_of()`: "ice" from the rooms' words, "hewn" from their hand-cut finish). Without these files
-the shell draws that stone as the land's rock above.
+Read by `RockMass.STONE_MAPS` (`src/runtime/rooms/rock_mass.gd`) into the cave shell's texture arrays, a slice a surface
+(`CaveShellDraw.stone_arrays()`; FEAT.453: each point of the shell takes its room's surface, `bake/cave_shell/tone.py` `layers_at()`:
+"ice" from the rooms' words, "hewn" from their hand-cut finish). Without these files the shell draws that stone as the land's rock above.
 
 | File | Made from | Channels |
 | --- | --- | --- |

@@ -12,6 +12,8 @@ var _jobs := JobQueue.new()
 var _shown: Array = []
 var _holes_for: Array = []
 var _materials: Dictionary[String, Material] = {}
+## The surfaces' texture arrays (stone_arrays()), by the list of layers they were made for: shared by every shell drawn.
+static var _stones: Dictionary[String, Dictionary] = {}
 var _tops: Dictionary[String, ShaderMaterial] = {}
 var _inside: bool = false
 var _formations := CaveFormationDraw.new()
@@ -122,7 +124,7 @@ func take_up(batches: Variant, key: String) -> void:
 	for row: Array in (batches as Array):
 		var batch: int = row[0]
 		var mesh: ArrayMesh = within if batch == HIGH or batch == DARK else seen
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, row[1])
+		CaveShellFile.add_batch(mesh, row[1])
 		mesh.surface_set_material(mesh.get_surface_count() - 1, material_for(batch, colour))
 	var node := Node3D.new()
 	node.name = "Shell_%d" % _built.size()
@@ -154,7 +156,7 @@ func follow_cells(catalogue: MapCatalogue) -> void:
 func bed_of(colour: String) -> Material:
 	var key: String = "#bed " + colour
 	if not _materials.has(key):
-		_materials[key] = cuttable(RockMass.rock_material(colour_of(colour) * BED_SHARE, stone_of(colour)))
+		_materials[key] = shell_rock(colour_of(colour) * BED_SHARE)
 	return _materials[key]
 
 func material_for(batch: int, colour: String) -> Material:
@@ -227,17 +229,58 @@ func cut_holes(views: Dictionary, here: Vector3) -> void:
 func ground_of(colour: String) -> Material:
 	var key: String = "#ground " + colour
 	if not _materials.has(key):
-		var ground: ShaderMaterial = RockMass.rock_material(colour_of(colour).lerp(GROUND_DUST, GROUND_SHARE), stone_of(colour)).duplicate() as ShaderMaterial
-		ground.shader = TOP_SHADER   # the shell's rock, with the holes ways down are cut in (cut_holes())
+		var ground: ShaderMaterial = shell_rock(colour_of(colour).lerp(GROUND_DUST, GROUND_SHARE))   # with the holes ways down are cut in (cut_holes())
 		ground.set_shader_parameter("lift", GROUND_LIFT)
 		_materials[key] = ground
 	return _materials[key]
 
-## A rock material on the shell's shader, so that a found secret can be cut out of it.
-func cuttable(rock: ShaderMaterial) -> ShaderMaterial:
-	var made: ShaderMaterial = rock.duplicate() as ShaderMaterial
+## The shell's rock tinted `base`: the rock's material (RockMass.rock_material()) on the shell's shader, so that a found secret can be cut
+## out of it, with every surface the file names in its texture arrays (stone_arrays(), FEAT.453): each point picks its own by its layer bytes.
+func shell_rock(base: Color) -> ShaderMaterial:
+	var made: ShaderMaterial = RockMass.rock_material(base).duplicate() as ShaderMaterial
 	made.shader = TOP_SHADER
+	var arrays: Dictionary = stone_arrays(file.layers if file != null else [""])
+	made.set_shader_parameter("rock_textured", not arrays.is_empty())
+	for parameter: String in arrays:
+		made.set_shader_parameter(parameter, arrays[parameter])
 	return made
+
+## The pictures of the surfaces `layers` names (RockMass.maps_of(): "" the land's rock), as one texture array a shader parameter
+## ("stone_maps", "stone_normals"), a slice a layer in their order; made once a list. A surface whose pictures are not installed takes the
+## land's rock's; {} where not even those are (the shell is then the palette's flat colour, as before the mountain pack).
+static func stone_arrays(layers: Array) -> Dictionary:
+	var key: String = "|".join(PackedStringArray(layers.map(func(l: Variant) -> String: return str(l))))
+	if _stones.has(key):
+		return _stones[key]
+	var rock: Dictionary = RockMass.maps_of("")
+	var made: Dictionary = {}
+	if not rock.is_empty():
+		for parameter: String in ["rock_map", "rock_normals"]:
+			var images: Array[Image] = []
+			for layer: Variant in layers:
+				var maps: Dictionary = RockMass.maps_of(str(layer)) if not str(layer).is_empty() else rock
+				var texture: Texture2D = (maps if not maps.is_empty() else rock)[parameter]
+				images.append(slice_of(texture, (rock[parameter] as Texture2D).get_size()))
+			var array := Texture2DArray.new()
+			if array.create_from_images(images) == OK:
+				made["stone_maps" if parameter == "rock_map" else "stone_normals"] = array
+		if made.size() < 2:
+			made.clear()
+	_stones[key] = made
+	return made
+
+## A picture as a slice of a texture array: RGBA8 at `size`, with mipmaps, as every slice must be the same.
+static func slice_of(texture: Texture2D, size: Vector2i) -> Image:
+	var image: Image = texture.get_image()
+	if image.is_compressed():
+		image.decompress()
+	if image.get_format() != Image.FORMAT_RGBA8:
+		image.convert(Image.FORMAT_RGBA8)
+	if Vector2i(image.get_size()) != size:
+		image.resize(size.x, size.y, Image.INTERPOLATE_LANCZOS)
+	if not image.has_mipmaps():
+		image.generate_mipmaps()
+	return image
 
 ## Where found secrets stand in for the rock, in the world: (min x, min z, max x, max z) each.
 func set_secret_cuts(cuts: PackedVector4Array) -> void:
@@ -269,14 +312,9 @@ func top_of(colour: String) -> ShaderMaterial:
 
 func material_of(colour: String) -> Material:
 	if not _materials.has(colour):
-		_materials[colour] = cuttable(RockMass.rock_material(colour_of(colour), stone_of(colour)))
+		_materials[colour] = shell_rock(colour_of(colour))
 	return _materials[colour]
 
-## The colour of a look (CaveShellFile.look_of(): "colour" or "colour|stone").
+## The colour of a look (CaveShellFile.look_of()).
 static func colour_of(look: String) -> Color:
-	return Color.html(look.split("|")[0])
-
-## The stone of a look, "" for the land's rock.
-static func stone_of(look: String) -> String:
-	var parts: PackedStringArray = look.split("|")
-	return parts[1] if parts.size() > 1 else ""
+	return Color.html(look)

@@ -7,6 +7,7 @@ import struct
 
 import numpy as np
 
+from bake.cave_shell import packing
 from bake.cave_shell.field import segment
 from bake.cave_shell.rooms import CELL
 
@@ -80,11 +81,11 @@ def tile_fault(raw: bytes) -> str:
         points, count = struct.unpack_from("<II", raw, at + 1)
         if points <= 0 or points > 0xFFFF or count % 3:
             return "a batch with no points, too many, or a broken triangle"
-        end = at + 21 + points * 11 + count * 2
+        end = at + 21 + points * packing.POINT_BYTES + count * 2
         if end > len(raw):
             return "a batch's points or triangles run past its tile's end"
-        low = np.frombuffer(raw, np.uint8, count, at + 21 + points * 11).astype(np.int64)
-        high = np.frombuffer(raw, np.uint8, count, at + 21 + points * 11 + count).astype(np.int64)
+        low = np.frombuffer(raw, np.uint8, count, at + 21 + points * packing.POINT_BYTES).astype(np.int64)
+        high = np.frombuffer(raw, np.uint8, count, at + 21 + points * packing.POINT_BYTES + count).astype(np.int64)
         if count and int((np.cumsum(low | high << 8) & 0xFFFF).max()) >= points:
             return "a batch's triangles name points it does not have"
         at = end
@@ -132,7 +133,7 @@ def read_header(path):
     """(header, where the sections start, the file's bytes) of a cave_shell.bin."""
     with open(path, "rb") as handle:
         data = handle.read()
-    if data[:4] != b"CSH5":
+    if data[:4] != packing.MAGIC:
         raise ValueError("%s is not a shell file" % path)
     length = struct.unpack_from("<I", data, 4)[0]
     return json.loads(data[8:8 + length]), 8 + length, data

@@ -2,7 +2,9 @@
 
 A tile is a run of batches, one a look: u8 batch, u32 points, u32 indices, 3 int32 base (in QUANTUM), then byte planes that zstd packs well:
 the low and the high bytes of x, y and z (u16 steps from the point before), the two bytes of each normal (octahedral, steps from the one
-before), the three bytes of each tone (TONE_STEPS a 1.0, steps from the one before), the low and the high bytes of the indices (u16 steps). Positions are whole QUANTUMs of the shell's own space, so that two tiles
+before), the three bytes of each tone (TONE_STEPS a 1.0, steps from the one before), the LAYER_BYTES of each point's surfaces (FEAT.453,
+tone.layers_at(): the layer that weighs most, the next, how much of the first shows, the overlays' amounts; steps from the one before), the
+low and the high bytes of the indices (u16 steps). Positions are whole QUANTUMs of the shell's own space, so that two tiles
 meeting at a seam hold exactly the same point. The client's reader is CaveShellFile.load_tile()."""
 from __future__ import annotations
 
@@ -17,6 +19,10 @@ TONE_STEPS = 128.0     # a tone's byte for 1.0
 DEPTH_STEPS, FLOOR_STEPS = 8.0, 64.0   # a room field's steps a unit
 SCALE_STEPS = 128.0    # a formation's scale and stretch: steps of 1.0
 LEVEL = 12
+MAGIC = b"CSH6"        # CSH6: the points carry their surfaces (LAYER_BYTES); CSH5 had none
+LAYER_BYTES = 7        # tone.layers_at(): a, b, share of a, and the four overlays
+POINT_BYTES = 6 + 2 + 3 + LAYER_BYTES
+FLOOR_BATCHES = (0, 5)  # the floor and the bed under water: they take the rooms' floor surfaces
 # Which batch a part is drawn in. 3 and 4 are seen only from inside, the others from the map camera too.
 BATCHES = {"floor": 0, "walls": 1, "cap": 2, "rim": 2, "walls_high": 3, "ceiling": 3, "dark": 4, "bed": 5}
 
@@ -86,8 +92,9 @@ def _steps(values, mask):
     return np.diff(values, axis=0, prepend=np.zeros((1,) + values.shape[1:], np.int64)) & mask
 
 
-def pack_tile(batches, tones=None):
-    """The tile's raw bytes (before zstd). `tones(points)`: each point's (r, g, b) multipliers, white where not given."""
+def pack_tile(batches, tones=None, layers=None):
+    """The tile's raw bytes (before zstd). `tones(points)`: each point's (r, g, b) multipliers, white where not given. `layers(points, floor)`:
+    each point's LAYER_BYTES (tone.layers_at()), the land's rock alone where not given."""
     out = bytearray()
     for batch in sorted(batches):
         v, n, tri = batches[batch]
@@ -103,18 +110,26 @@ def pack_tile(batches, tones=None):
         jumps = _steps(indices, 0xFFFF)
         shade = tones(np.asarray(v, float)) if tones is not None else np.ones((len(q), 3))
         shades = _steps(np.clip(np.rint(shade * TONE_STEPS), 0, 255).astype(np.int64), 0xFF)
+        if layers is not None:
+            surfaces = np.asarray(layers(np.asarray(v, float), batch in FLOOR_BATCHES), np.int64).reshape(len(q), LAYER_BYTES)
+        else:
+            surfaces = np.zeros((len(q), LAYER_BYTES), np.int64)
+            surfaces[:, 2] = 255
+        layer_steps = _steps(np.clip(surfaces, 0, 255), 0xFF)
         out += struct.pack("<BIIiii", batch, len(q), len(indices), *[int(b) for b in base])
         for axis in range(3):
             out += (steps[:, axis] & 0xFF).astype(np.uint8).tobytes() + (steps[:, axis] >> 8).astype(np.uint8).tobytes()
         out += turns[:, 0].astype(np.uint8).tobytes() + turns[:, 1].astype(np.uint8).tobytes()
         for channel in range(3):
             out += shades[:, channel].astype(np.uint8).tobytes()
+        for channel in range(LAYER_BYTES):
+            out += layer_steps[:, channel].astype(np.uint8).tobytes()
         out += (jumps & 0xFF).astype(np.uint8).tobytes() + (jumps >> 8).astype(np.uint8).tobytes()
     return bytes(out)
 
 
-def unpack_tile(raw):
-    """{batch: (points, normals, triangles)} of pack_tile()'s bytes."""
+def unpack_tile(raw, with_layers=False):
+    """{batch: (points, normals, triangles, tones)} of pack_tile()'s bytes; with `with_layers`, each point's LAYER_BYTES as a fifth."""
     out, at = {}, 0
     while at < len(raw):
         batch, points, count, bx, by, bz = struct.unpack_from("<BIIiii", raw, at)
@@ -131,9 +146,11 @@ def unpack_tile(raw):
         o = np.stack([np.cumsum(plane(points)) & 0xFF, np.cumsum(plane(points)) & 0xFF], axis=1)
         o = np.where(o > 127, o - 256, o) / 127.0
         shade = np.stack([np.cumsum(plane(points)) & 0xFF for _ in range(3)], axis=1) / TONE_STEPS
+        surfaces = np.stack([np.cumsum(plane(points)) & 0xFF for _ in range(LAYER_BYTES)], axis=1)
         low, high = plane(count), plane(count)
         indices = np.cumsum(low | high << 8) & 0xFFFF
-        out[batch] = ((q + [bx, by, bz]) / QUANTUM, from_octahedral(o), indices.reshape(-1, 3), shade)
+        row = ((q + [bx, by, bz]) / QUANTUM, from_octahedral(o), indices.reshape(-1, 3), shade)
+        out[batch] = row + (surfaces,) if with_layers else row
     return out
 
 

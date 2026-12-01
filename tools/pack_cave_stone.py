@@ -5,7 +5,8 @@
     <stone>_albedo_height.png   rgb the colour as authored (sRGB), a the displacement (its height)
     <stone>_normals.png         rg the NormalGL's x and y (z rebuilt in the shader), b 128, a 255
 
-Read by RockMass.STONE_MAPS (src/runtime/rooms/rock_mass.gd) for the shell's frames of that stone (bake/cave_shell/tone.py stone_of()).
+Read by RockMass.STONE_MAPS (src/runtime/rooms/rock_mass.gd) into the cave shell's texture arrays, a slice a surface (CaveShellDraw.stone_arrays();
+each point's surface from bake/cave_shell/tone.py layers_at(), FEAT.453).
 The sources are the 1K-JPG downloads kept in keep/ (PROVENANCE.md beside them); nothing is resized or changed but the channels.
 
     python3 tools/pack_cave_stone.py [--src KEEP_FOLDER] [--out assets/mountain]

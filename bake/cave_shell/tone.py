@@ -50,8 +50,8 @@ def stone_of_text(text):
 
 def stone_of(rooms):
     """A frame's stone from its shell rooms (each with `.stone`, its words', and `.owner`, its finish): "ice" where half or more are ice, else
-    "hewn" where half or more were cut by hand (HEWN_FINISHES), else "" (the land's rock). One rule for the whole hollow: its mesh takes one
-    material."""
+    "hewn" where half or more were cut by hand (HEWN_FINISHES), else "" (the land's rock). It sets the frame's rock colour (ICE_ROCK for
+    ice); each room's own surface is drawn point by point (layers_at(), FEAT.453), its colour against the frame's carried by tint_of()."""
     rooms = [r for r in rooms if r.shell]
     if not rooms:
         return ""
@@ -60,13 +60,97 @@ def stone_of(rooms):
     return "hewn" if 2 * sum(r.owner in HEWN_FINISHES for r in rooms) >= len(rooms) else ""
 
 
-def at(f, px, py):
-    """(n, 3) multipliers at plan points: each room's tone, blended the way its heights are."""
-    total, out = np.zeros(px.shape), np.zeros(px.shape + (3,))
+def weights(f, px, py):
+    """[(room, (n,) weight)] of a field's rooms at plan points: near 1 within a room's middle, falling off past it over a few units."""
+    out = []
     for r in f.members:
         (cx, cy), (hx, hy) = r.centre, r.half
         away = np.hypot(np.maximum(np.abs(px - cx) - hx * 0.6, 0), np.maximum(np.abs(py - cy) - hy * 0.6, 0))
-        w = 1.0 / (away * away + 1.0) ** 2
+        out.append((r, 1.0 / (away * away + 1.0) ** 2))
+    return out
+
+
+def at(f, px, py):
+    """(n, 3) multipliers at plan points: each room's tone, and its tint over the frame's rock (`tint`, the rock its own surface takes),
+    blended the way its heights are."""
+    total, out = np.zeros(px.shape), np.zeros(px.shape + (3,))
+    for r, w in weights(f, px, py):
         total += w
-        out += w[..., None] * np.asarray(TONES[r.tone], float)
+        out += w[..., None] * np.asarray(TONES[r.tone], float) * np.asarray(getattr(r, "tint", (1.0, 1.0, 1.0)), float)
     return out / total[..., None]
+
+
+# FEAT.453 (the user, 2026-12-01: "Can we extend rock relief to support other types or kinds of surface material?" ... "This brings the
+# biggest visual improvement right now"): each room's walls and floor take their own surface, point by point, so one hollow shows two
+# or more. LAYERS is the order of the game's texture array (the file's header names it; the game reads the pictures by name,
+# RockMass.STONE_MAPS); "" is the land's own rock. Each point carries the two surfaces that weigh most round it and how much of the
+# first shows (layers_at()).
+LAYERS = ("", "ice", "hewn")
+# Over any surface, by the words: how wet the rock is and how mossy (FEAT.453 step 5's overlays; the census: wet 476 rooms, moss 109).
+# The file has four (OVERLAYS); organic (roots, slime, fungus) and mineral (ore, crystal) come with their surfaces.
+OVERLAYS = ("wet", "moss", "organic", "mineral")
+OVERLAY_WORDS = {"wet": r"\b(wet|damp\w*|dripping|drips?|slick|glisten\w*|trickl\w+|water-worn|moist)\b",
+                 "moss": r"\b(moss\w*|lichen\w*)\b"}
+
+
+def surface_of(room):
+    """The surface of a room's walls and ceiling (LAYERS): ice where its words make it ice, hewn where hands cut it, else the land's rock."""
+    if room.stone == "ice":
+        return "ice"
+    return "hewn" if room.owner in HEWN_FINISHES else ""
+
+
+def floor_surface_of(room):
+    """The surface of a room's floor: its walls' (FEAT.453 B gives a floor its own where the words name only the floor)."""
+    return surface_of(room)
+
+
+def overlays_of_text(text):
+    """{overlay: amount 0..1} a room's text gives its rock: a word counts in a sentence that names the rock (ROCK), as the tones."""
+    sentences = [s for s in re.split(r"[.!?]+", " ".join((text or "").lower().split())) if ROCK.search(s)]
+    return {name: 1.0 for name, words in OVERLAY_WORDS.items() if any(re.search(words, s) for s in sentences)}
+
+
+def tint_of(room, frame_rock):
+    """What a room's surface makes of the frame's rock colour (html), in linear light: ICE_ROCK over it for an ice room in a frame of
+    another rock, its inverse for a room of rock in an ice frame, else white. The vertex tone carries it (at())."""
+    want = ICE_ROCK if room.stone == "ice" else (frame_rock if frame_rock.lower() != ICE_ROCK else "6a6058")
+    if want.lower() == frame_rock.lower():
+        return (1.0, 1.0, 1.0)
+    ratio = _linear(want) / np.maximum(_linear(frame_rock), 1e-3)
+    ratio *= min(1.0, TINT_MOST / ratio.max())    # within what a tone's byte holds (packing.TONE_STEPS), its hue kept
+    return tuple(float(x) for x in np.maximum(ratio, 0.05))
+
+
+TINT_MOST = 1.6     # leaves the rock's own shades (surface.shades()) room under 255 / TONE_STEPS
+
+
+def _linear(html):
+    c = np.array([int(html[i:i + 2], 16) for i in (0, 2, 4)], float) / 255.0
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def layers_at(f, px, py, floor=False):
+    """(n, 3 + len(OVERLAYS)) bytes at plan points: the layer (LAYERS index) that weighs most, the next, how much of the first shows (255 all
+    of it), then each overlay's amount; a floor's points take the rooms' floor surfaces. Rooms weigh as their tones do (weights())."""
+    rows = weights(f, px, py)
+    pick = floor_surface_of if floor else surface_of
+    per = np.zeros((len(LAYERS),) + px.shape)
+    over = np.zeros((len(OVERLAYS),) + px.shape)
+    total = np.zeros(px.shape)
+    for r, w in rows:
+        per[LAYERS.index(pick(r))] += w
+        total += w
+        for k, name in enumerate(OVERLAYS):
+            over[k] += w * getattr(r, "overlays", {}).get(name, 0.0)
+    order = np.argsort(-per, axis=0, kind="stable")
+    a, b = order[0], order[1]
+    wa = np.take_along_axis(per, a[None], 0)[0]
+    wb = np.take_along_axis(per, b[None], 0)[0]
+    b = np.where(wb > 0, b, a)
+    share = np.where(wb > 0, wa / np.maximum(wa + wb, 1e-12), 1.0)
+    out = np.zeros(px.shape + (3 + len(OVERLAYS),), np.int64)
+    out[..., 0], out[..., 1] = a, b
+    out[..., 2] = np.rint(share * 255)
+    out[..., 3:] = np.rint(np.clip(over / np.maximum(total, 1e-12), 0, 1) * 255).transpose(list(range(1, px.ndim + 1)) + [0])
+    return out
