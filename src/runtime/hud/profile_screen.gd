@@ -65,6 +65,9 @@ var _start_controls: Array[Control] = []
 var _other_controls: Array[Control] = []
 var delete_button := Button.new()
 var cancel_button := Button.new()
+## The row for the selected profile under the list: its name, Edit and Move aside… (FEAT.436).
+var selection_row := HBoxContainer.new()
+var selection_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
 var confirm_row := HBoxContainer.new()
 var confirm_label := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.WARNING)
 var confirm_yes := Button.new()
@@ -167,18 +170,36 @@ func build_picker() -> void:
 	list.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	list.item_activated.connect(func(_index: int) -> void: continue_selected())
 	list.item_selected.connect(func(_index: int) -> void: update_picker_buttons())
+	# FEAT.436 (the dialogs review page 3: "Put Continue in the footer and move management actions near the selected
+	# profile. Name the removal action for what it does. Use a separate consequence-specific confirmation."): New
+	# profile at the list's head; Edit and Move aside… on a row for the selected profile under the list; the foot holds
+	# Continue alone.
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(gap)
+	HudStyle.window_button(new_button, "New profile…", &"", show_creation)
+	head.add_child(new_button)
+	picker.add_child(head)
 	picker.add_child(list)
+	selection_row.name = "Selection"
+	selection_row.add_theme_constant_override("separation", 8)
+	selection_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	selection_label.clip_text = true
+	selection_row.add_child(selection_label)
+	HudStyle.window_button(edit_button, "Edit", &"", edit_selected)
+	selection_row.add_child(edit_button)
+	HudStyle.window_button(delete_button, "Move aside…", &"danger", ask_delete)
+	selection_row.add_child(delete_button)
+	picker.add_child(selection_row)
 	picker.add_child(confirm_row)
 	confirm_row.visible = false
 	confirm_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	confirm_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	confirm_row.add_child(confirm_label)
-	# [Delete] apart at the left in danger; [New profile] [Edit] [Continue], Continue the primary (FEAT.239).
 	HudStyle.window_button(continue_button, "Continue", &"primary", continue_selected)
-	HudStyle.window_button(new_button, "New profile", &"", show_creation)
-	HudStyle.window_button(edit_button, "Edit", &"", edit_selected)
-	HudStyle.window_button(delete_button, "Delete", &"danger", ask_delete)
-	picker.add_child(HudStyle.window_foot([new_button, edit_button, continue_button] as Array[Button], [delete_button] as Array[Button]))
+	picker.add_child(HudStyle.window_foot([continue_button] as Array[Button]))
 	# The delete's confirmation: [Keep it] [Move it aside], the confirming one in danger.
 	HudStyle.window_button(confirm_no, "Keep it", &"", func() -> void: confirm_row.visible = false)
 	HudStyle.window_button(confirm_yes, "Move it aside", &"danger", delete_selected)
@@ -562,6 +583,9 @@ func update_picker_buttons() -> void:
 	continue_button.disabled = slug.is_empty()
 	delete_button.disabled = slug.is_empty() or slug == active_slug
 	edit_button.disabled = slug.is_empty()
+	selection_row.visible = not slug.is_empty()
+	selection_label.text = str(store.row(slug).get("name", slug)) + (" (playing now)" if slug == active_slug else "") \
+		if not slug.is_empty() and store != null else ""
 
 # -- Picking ------------------------------------------------------------------------------
 
@@ -618,7 +642,8 @@ func ask_delete() -> void:
 	var slug: String = selected_slug()
 	if slug.is_empty() or slug == active_slug:
 		return
-	confirm_label.text = "Move %s aside? Its folder is kept under .deleted and can be put back by hand." % str(store.row(slug).get("name", slug))
+	confirm_label.text = ("Move %s aside? It leaves this list; nothing is erased: its folder moves to the profiles' .deleted "
+		+ "folder, from where it can be moved back by hand.") % str(store.row(slug).get("name", slug))
 	confirm_yes.visible = true
 	confirm_row.visible = true
 

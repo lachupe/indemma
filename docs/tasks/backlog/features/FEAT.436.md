@@ -70,5 +70,8 @@ Validation: log_off_smoke, disconnect_start_smoke, start_screen_smoke, offline_s
   happens with the MMapper in use (built-in: this run only; separate: its auto-login, settings and keychain). The
   other half is in indemma-libs (LoginMemory keeps the last pass phrase sent, so a character password replaces the
   account's): its own branch there.
-Next action: slice 5, offline profiles (storage/ui/feat436-438-plan.md)
+  Slice 6, the profile manager (branch feat/session-436-manager): the foot holds Continue alone; New profile… at the
+  list's head; Edit and Move aside… (was Delete) on a row naming the selected profile ("(playing now)" for the one
+  played); the confirmation says what happens: it leaves the list, nothing is erased, the folder moves to .deleted.
+Next action: slice 7a, the profile editor's order and fixed identity (storage/ui/feat436-438-plan.md)
 Blockers / unverified: no capture taken (arch's memory rules: one Godot at a time)
