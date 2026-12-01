@@ -1,13 +1,11 @@
 ---
 id: "FEAT.279"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "services/finds"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: b971d7875 (2026-11-14) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.279 — Worker queue: a request is deleted from the Cloudflare Worker once it is filed or rejected; no per-machine pull position

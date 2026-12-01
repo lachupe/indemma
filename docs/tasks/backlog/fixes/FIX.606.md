@@ -1,13 +1,11 @@
 ---
 id: "FIX.606"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 6f4e4b192 (2026-11-30) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.606 — A room with a way down gets a plate that holds its opening (HOLE_REACH + HOLE_MARGIN = 2.65 radius)

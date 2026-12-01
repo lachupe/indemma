@@ -1,13 +1,11 @@
 ---
 id: "FEAT.218"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "ui/offline"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: a45aad33e (2026-11-09) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.218 — Offline mode answers 'open <dir>' and 'close <dir>' as the game does online: the leaf opens or shuts, the exit is passable or blocked, the same message lines

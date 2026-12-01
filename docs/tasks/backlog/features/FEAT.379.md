@@ -1,14 +1,11 @@
 ---
 id: "FEAT.379"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P3"
 area: "code quality"
 renamed_from: []
-owner: "UI fixes session"
-stage: "shots"
-branch: "feat/strict-typing-1"
-stage_note: "landed 2026-11-29; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+owner: "unassigned"
 ---
 
 # FEAT.379 — Strict GDScript typing: untyped and unsafe warnings as errors

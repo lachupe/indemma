@@ -39,7 +39,7 @@ extends "res://tests/test_support.gd"
 # The shipped list is recorded headless, over the towns, the caves and a crowd, into a fresh user:// and copied:
 #   XDG_DATA_HOME=/tmp/warm-record ./run.sh --headless --script tools/long_frames_probe.gd -- --map=... --live \
 #       --crowd=8 --warm-record --places=bree,fornost,havens,moria,rivendell,weathertop
-#   cp "/tmp/warm-record/godot/app_userdata/MUME · Room Playground/warm_kinds.json" data/render/warm_kinds.json
+#   cp "/tmp/warm-record/godot/app_userdata/Indemma/warm_kinds.json" data/render/warm_kinds.json
 #
 # Map tier.
 

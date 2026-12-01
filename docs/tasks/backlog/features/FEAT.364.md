@@ -1,14 +1,11 @@
 ---
 id: "FEAT.364"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "gameplay/input"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "feat/364-editor-commands@489aede4f"
-stage_note: "landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.364 — Client language 1c: typed geometry-editor commands removed; #goto, #createticket, # for bare client words

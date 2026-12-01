@@ -1,13 +1,11 @@
 ---
 id: "FIX.680"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: bf3b60a26 (2026-11-28) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.680 — Keep release snapshots and their parent chains through pruning

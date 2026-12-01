@@ -1,13 +1,11 @@
 ---
 id: "FEAT.391"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 3b4b80374 (2026-11-28) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.391 — Show package attempts and the next resume action

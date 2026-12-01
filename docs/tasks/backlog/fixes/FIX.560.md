@@ -6,9 +6,9 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
+stage: "user"
 branch: "main@8aab442da"
-stage_note: "fix on main since 11-20; lines checked 12-01; broken verdict was about model picks"
+stage_note: "no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)"
 ---
 
 # FIX.560 — A package's forced spec apply lets an older spec overwrite newer hand lines (castle keep, tent camp, small elven tower lost)

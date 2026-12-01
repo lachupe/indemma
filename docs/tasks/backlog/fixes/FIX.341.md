@@ -1,13 +1,11 @@
 ---
 id: "FIX.341"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 97f7b2473 (2026-11-02) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.341 — Release bake: stage 2 re-solved the surface because the resume key missed

@@ -1,13 +1,11 @@
 ---
 id: "FIX.543"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "tools/bake"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 746812def (2026-11-16) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.543 — preview_bake bakes room moves against the stale shipped found.json
