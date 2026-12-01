@@ -44,3 +44,17 @@ Implemented: nothing
 Validation: the reds above on main 8aab442da
 Next action: read the first named smoke's log and find the cause
 Blockers / unverified: whether a red needs a bake to show its fix
+
+2026-12-01 23:45, the Release build session, branch fix/map-reds-767:
+- orcish_set_smoke: green. The test kept its own copy of the orcish chest's models with "chest", a piece that went
+  with FEAT.399's kit retirement; the rule names chest_wooden. The test now reads each kind's orcish models from the
+  rule (rules.json kinds.<kind>.appearances.orcish: piece, then any).
+- figures_ground_smoke: still red, cause not found. "an elf in 8264 (behind) stands stairwell" is AT REST (the test now
+  says rest/walking and the height), steady at the same spot (feet y 100.8969) in every run. Ruled out by trials, each
+  still red: (1) clear_floor()'s point in the crowd node's space passed to view.to_local() as world (now via
+  world_of()); (2) a kept place not re-checked for wells in lay_floor()'s "keeps its place" path; (3) ground_view
+  unset when place_people() runs (a lazy view_of() lookup); (4) the overflow rows (a warning there never fired). A
+  push_warning() in the probe's fault branch printed nothing in the test run (warnings filtered?): use print() next
+  time to dump occ.ground_view, in_well, _spot_of/_fight_at/_party_at for the elf. Suspects left: the fight or party
+  places (RoomOccupantsFight.fight_places, RoomOccupantsParty.party_places) and nearest_free()'s source list.
+
