@@ -3,10 +3,11 @@
 drawn copy, at the place, bearing and height the game laid it (tools/props_placed_dump.gd, schema 2), in the exact line's
 fields (<storage>/advice-2026-12-01-props/EXACT-HAND-LINE.md, the Blue Mountains session's draft):
 
-  wall:  {"prop", "piece", "anchor": "wall", "side", "along", "off", "up", "facing", "height", "tint", "evidence"}
-  floor: {"prop", "piece", "anchor": "floor", "at": [east, north], "facing", "height", "tint", "evidence"}
+  wall:  {"prop", "pieces", "anchor": "wall", "side", "along", "off", "up", "facing", "height", "tint", "evidence"}
+  floor: {"prop", "pieces", "anchor": "floor", "at": [east, north], "facing", "height", "tint", "evidence"}
 
-A wall line's `facing` is turned from the wall (0 into the room), a floor line's is the room's bearing (0 north, clockwise).
+`pieces` is always a list of catalogue keys in laying order. A copy is on a wall where it hangs or stands within WALL_REACH of its
+side line, `off` measured from that line (the resolver adds nothing); anything else stands on the floor at `at`. A wall line's `facing` is turned from the wall (0 into the room), a floor line's is the room's bearing (0 north, clockwise).
 A line the game drew nowhere goes to the curator list with its reason, never to a line. The tool only PROPOSES: it writes a
 candidate file and a summary, and changes no overlay (the user's step 3 plan: the freeze is checked before it is applied).
 
@@ -24,6 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 # The bearing that looks into the room from each wall (0 north, clockwise).
 INTO = {"north": 180.0, "east": 270.0, "south": 0.0, "west": 90.0}
+WALL_REACH = 1.0       # metres from the side line within which a standing copy is a wall line (the Blue Mountains session, 2026-12-01)
 FROZEN = "frozen from the game's own placement (props_placed_dump, ADR 0210 step 3); was: "
 
 
@@ -65,17 +67,14 @@ def exact_lines(line, row):
     evidence = FROZEN + str(line.get("evidence", ""))
     out = []
     for copy in drawn:
-        pieces = copy.get("pieces") or []
-        exact = {"prop": str(line.get("prop", row.get("prop", ""))), "piece": pieces[0] if pieces else ""}
+        exact = {"prop": str(line.get("prop", row.get("prop", ""))), "pieces": list(copy.get("pieces") or [])}
         wall = copy.get("wall")
-        if wall:
+        if wall and (copy.get("hung") or float(wall["off"]) <= WALL_REACH):
             exact.update({"anchor": "wall", "side": wall["side"], "along": wall["along"], "off": wall["off"], "up": copy["up"],
                           "facing": facing_on_wall(copy["bearing"], wall["side"])})
         else:
             exact.update({"anchor": "floor", "at": list(copy["at"]), "facing": round(float(copy["bearing"]) % 360.0, 1)})
         exact.update({"height": copy["height"], "tint": tint, "evidence": evidence})
-        if len(pieces) > 1:
-            exact["_pieces"] = pieces          # a kind of several pieces: the step 2 schema decides; dropped before applying
         out.append(exact)
     return out, None
 

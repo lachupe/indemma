@@ -23,10 +23,10 @@ extends SceneTree
 # Schema 2 (ADR 0210, step 3, the freeze of hand lines into exact ones): each row also has "prop" (the item's kind[:look]),
 # "authored" and "drawn": one entry a laid copy, {"pieces": the catalogue keys it drew (NatureKit names; "built:<shape>" for
 # a built one), "at": [east, north] metres in the room's frame, "up": metres over the room's floor, "bearing": degrees, 0
-# north, clockwise, "height": metres from its lowest point to its top, "wall": {"side", "along": 0..1 from the wall's west
-# end (north, south) or north end (east, west), "off": metres in from the cell's side line} for a copy on a wall (hung, or of
-# a kind placed on a wall), else null}. "off" is from the side line, not the built face: a cave's face is a field and a kit's
-# has depth (tools/props_freeze.py turns rows into exact lines).
+# north, clockwise, "height": metres from its lowest point to its top, "hung": hung on a wall, "wall": the side line it lies nearest,
+# {"side", "along": 0..1 from the wall's west end (north, south) or north end (east, west), "off": metres in from the cell's side
+# line}}. "off" is from the side line, not the built face: a cave's face is a field and a kit's has depth (agreed with the Blue
+# Mountains session; tools/props_freeze.py turns rows into exact lines and decides the anchor).
 
 const MapReportTool = preload("res://tools/map_report.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
@@ -187,12 +187,10 @@ static func drawn_of(holders: Array) -> Array[Dictionary]:
 	for holder: Node3D in holders:
 		var extent: AABB = holder.get_meta("extent", AABB())
 		var size: float = holder.scale.x
-		var kind: Dictionary = RoomProps.kinds().get(str(holder.get_meta("kind", "")), {})
-		var on_wall: bool = str(kind.get("place", "")) == "wall" and not bool(holder.get_meta("standing", false)) or bool(holder.get_meta("hung", false))
 		var at: Vector3 = holder.position
 		out.append({"pieces": pieces_of(holder), "at": [snappedf(at.x, 0.01), snappedf(-at.z, 0.01)], "up": snappedf(at.y, 0.01),
 			"bearing": snappedf(Compass.bearing_of(holder.rotation.y), 0.1), "height": snappedf(extent.size.y * size, 0.01),
-			"wall": wall_of(at) if on_wall else null})
+			"hung": bool(holder.get_meta("hung", false)), "wall": wall_of(at)})
 	return out
 
 ## The wall a copy stands against: the side its place lies nearest to, how far along it (0..1 from its west or north end),
