@@ -234,3 +234,10 @@ State 2026-12-01 (parked for the rename hold, feat/torch-lights): FireLights poo
   captured, perf-measured or gated. Review notes: <storage>/bm-halls/review-1201/FINDINGS.md. Next: capture review-1201 (main) and
   torch-1201 (this branch) one after the other, pair them with the concepts for the user; find why the stone jewel trees draw black;
   perf before/after; gate and hand over. Then the picture batch for the requested rows above, and the room-by-room prop groups.
+The user on the gallery, 2026-12-01: "I liked this rough hewn ceiling on your second screenshot. Ours is boring compared to it.
+  Everywhere where you added aome detail, it looks better. The stone trees look bad though, do they? We probably need a kind of
+  \"fake lowpoly\" tree, as the dwarves would do it. Also, where are the \"side\" columns? And the same ceiling holding bars or how are
+  they called? This old archways look silly and out of position."
+  -> great halls: rough-hewn rock between carved stone ribs (the S4 concept), the ribs landing on wall pilasters ("side columns")
+  at a steady spacing, generated in code (room_ceiling HEWN ribs + a pilaster piece), no Meshy; stone tree redone faceted
+  (prop:bm-faceted-stone-tree); the 15 word archways get a dwarven arch (prop:bm-dwarven-archway), placed on their openings.
