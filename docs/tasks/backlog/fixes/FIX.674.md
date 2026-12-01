@@ -1,14 +1,11 @@
 ---
 id: "FIX.674"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/lid-fit-11365"
-stage_note: "landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.674 — buildings_smoke lid survey pairs an instance-drawn building with its unlaid map neighbours (12035 Inside the Shed vs 11365)

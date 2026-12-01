@@ -1,13 +1,11 @@
 ---
 id: "FIX.678"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "ui/settings"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed 2026-11-29; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.678 — Settings > Log and Transcript tab shows empty

@@ -1,14 +1,12 @@
 ---
 id: "FEAT.56"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "interface/inventory"
 legacy_id: "FEAT.56"
 owner: "unassigned"
 source: "The user's look at FEAT.25 step 2, 2026-10-16"
-stage: "shots"
-stage_note: "landed on main: a92bf13ea (2026-10-16) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.56 Examine lock picks on pointing: each set's own upgrades on its card

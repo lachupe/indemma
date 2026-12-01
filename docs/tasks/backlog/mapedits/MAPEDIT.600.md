@@ -80,3 +80,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Put back (question, renderer). Answer: yes, MMapper marks the way both sides as a hidden door (3773 south and 3769 north: doorflag HIDDEN, exitflag DOOR), so the client draws it as a secret way, not as a visible door. Drawing a hidden door as a door (or a door seen once found) is a rule for how secret doors are drawn: code and the user's decision, not hand data (the opposite case, secret exits that do not hide, is FIX.492). The Grand Hall itself moved with the Courtyard (MAPEDIT.601).
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, not a hand edit: MMapper marks the way both sides as a hidden door, so it is drawn as a secret way; drawing a hidden door as a visible door is the secret-door look rule (ADR 0145 amends 0039), not hand data.
+
+Work 2026-12-01 (Cities session): the hand entry (readings.json mume:4502522 one_sided_doors north) landed in s1201l (c1f232a4a).
+The courtyard now shows a wall. The hall still shows no door: in a kit wall the bake runs a secret's wall whole on both faces.
+The class fix is FIX.775 (one-sided secret in a kit wall); this ticket waits for it.

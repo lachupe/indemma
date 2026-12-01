@@ -1,13 +1,11 @@
 ---
 id: "FIX.705"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: c73f4a434 (2026-11-29) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.705 — Landing: tools/land_package.sh dropped Bree in s1129a on a docs/adr/INDEX.md conflict that tools/adr_index.py merge resolves; the runner's copy of the script predated the merge hook
