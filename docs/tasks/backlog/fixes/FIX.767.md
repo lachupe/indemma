@@ -44,3 +44,9 @@ Implemented: nothing
 Validation: the reds above on main 8aab442da
 Next action: read the first named smoke's log and find the cause
 Blockers / unverified: whether a red needs a bake to show its fix
+
+2026-12-02 ~02:35, the Release build session, branch fix/region-767:
+- region_smoke: green. The map's one room of MUME's area "somewhere else" is Inside the Battle Coach (123191), at Bree
+  (its door east into the Chief of Bree's Office, 117700, area Bree); the area had no row in
+  data/overlays/regions.json. It now has region bree (decided here: the coach stands at Bree; a later room of that
+  area elsewhere takes a per-room row under `rooms`).
