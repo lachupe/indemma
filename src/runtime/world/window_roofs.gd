@@ -381,10 +381,8 @@ func update_shells(eye: Vector3) -> void:
 const LID_OVER: float = 3.4
 ## How much of an opened shell's walls shows.
 const SHELL_ALPHA: float = 0.35
-const SHELL_SHADER: Shader = preload("res://src/runtime/world/shaders/shell_open.gdshader")
-
-## Opens a shell (open: its own material swapped for a see-through one, MaterialLibrary's and shared by every mesh of the
-## same look, cut above `cut_y` by its instance uniform) or closes it again (its own materials back, kept as meta
+## Opens a shell (open: each mesh drawn in its own material's see-through twin, Chamber.translucent_copy() as a faded
+## wall's, cut above `cut_y` by palette_fade's instance uniform) or closes it again (its own materials back, kept as meta
 ## "shell_own").
 static func open_shell(shell: Node3D, open: bool, cut_y: float) -> void:
 	for node: Node in shell.find_children("*", "MeshInstance3D", true, false):
@@ -395,21 +393,14 @@ static func open_shell(shell: Node3D, open: bool, cut_y: float) -> void:
 				mesh.remove_meta("shell_open")
 			continue
 		if not mesh.has_meta("shell_open"):
+			var own: Material = mesh.get_active_material(0)
+			if own == null:
+				continue
 			mesh.set_meta("shell_own", mesh.material_override)
 			mesh.set_meta("shell_open", true)
-			mesh.material_override = shell_material(mesh)
+			mesh.material_override = Palette.faded(own as ShaderMaterial, SHELL_ALPHA) if own is ShaderMaterial \
+				else MaterialLibrary.see_through(own, SHELL_ALPHA)
 		mesh.set_instance_shader_parameter(&"cut_y", cut_y)
-
-## The see-through, lidless twin of a shell mesh's own look: its first surface's colour and picture.
-static func shell_material(mesh: MeshInstance3D) -> ShaderMaterial:
-	var values: Dictionary = {"alpha": SHELL_ALPHA}
-	var own := mesh.get_active_material(0) as BaseMaterial3D
-	if own != null:
-		values["albedo_color"] = own.albedo_color
-		if own.albedo_texture != null:
-			values["albedo_tex"] = own.albedo_texture
-			values["has_tex"] = true
-	return MaterialLibrary.shaded_with(SHELL_SHADER, values)
 
 ## The props of a room that enclose its middle from the floor to over a body's head and stand SHELL_TALL or more: the
 ## room is inside them. Found once a view (its meta "shells").

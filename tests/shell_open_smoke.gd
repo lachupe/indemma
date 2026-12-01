@@ -9,25 +9,32 @@ extends "res://tests/test_support.gd"
 
 func run() -> void:
 	var shell := Node3D.new()
-	var own := StandardMaterial3D.new()
-	own.albedo_color = Color(0.5, 0.4, 0.3)
+	var plain := StandardMaterial3D.new()
+	plain.albedo_color = Color(0.5, 0.4, 0.3)
+	# A mountain as the game draws it: in the palette shader (MapProps); the second mesh in a plain material of its own.
+	var painted: ShaderMaterial = Palette.shade(plain, Color.WHITE)
 	var meshes: Array[MeshInstance3D] = []
 	for i: int in range(2):
 		var mesh := MeshInstance3D.new()
 		mesh.mesh = BoxMesh.new()
-		mesh.material_override = own if i == 0 else null
+		if i == 0:
+			mesh.material_override = painted
+		else:
+			mesh.mesh.surface_set_material(0, plain)
 		shell.add_child(mesh)
 		meshes.append(mesh)
 	WindowRoofs.open_shell(shell, true, 7.5)
 	check(shell.visible, "an opened shell stays drawn")
-	for mesh: MeshInstance3D in meshes:
-		var cut := mesh.material_override as ShaderMaterial
-		check(cut != null and float(mesh.get_instance_shader_parameter("cut_y")) == 7.5, "each mesh of an opened shell is cut above the floor's lid height")
-		check(cut != null and float(cut.get_shader_parameter("alpha")) < 1.0, "an opened shell's walls are see-through")
+	var faded := meshes[0].material_override as ShaderMaterial
+	check(faded != null and faded.shader == Palette.FADE_SHADER, "a palette mesh of an opened shell wears its faded twin, its own stone colours")
+	check(faded != null and float(faded.get_shader_parameter("opacity")) < 1.0, "an opened shell's walls are see-through")
+	check(float(meshes[0].get_instance_shader_parameter("cut_y")) == 7.5, "an opened shell is cut above the floor's lid height")
+	check(meshes[1].material_override is BaseMaterial3D and (meshes[1].material_override as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED,
+		"a plain mesh of an opened shell is see-through")
 	WindowRoofs.open_shell(shell, true, 11.0)
 	check(float(meshes[0].get_instance_shader_parameter("cut_y")) == 11.0, "the cut follows the character's floor")
 	WindowRoofs.open_shell(shell, false, 0.0)
-	check(meshes[0].material_override == own and meshes[1].material_override == null, "a closed shell has its own materials back")
+	check(meshes[0].material_override == painted and meshes[1].material_override == null, "a closed shell has its own materials back")
 	shell.free()
 	print("PASS: an entered mountain is opened, lidless and see-through, and closed again")
 	end_test(0)

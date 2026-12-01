@@ -12,10 +12,16 @@ render_mode cull_back, diffuse_burley, blend_mix, depth_draw_opaque, depth_prepa
 // How much of it shows: a wall's Palette.FADE_OPACITY, or the deck of a bridge over the
 // character's river, MapWindow.DECK_OPACITY; each twin is given its own (Palette.faded()).
 uniform float opacity : hint_range(0.0, 1.0) = 0.24;
+// Over this height (world metres) nothing is drawn: an opened mountain's lid over the character (WindowRoofs.open_shell());
+// far above anything else.
+instance uniform float cut_y = 1.0e6;
 
 void fragment() {
-	vec4 albedo = palette_albedo(UV);
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	if (world.y > cut_y) {
+		discard;
+	}
+	vec4 albedo = palette_albedo(UV);
 	vec3 face = cover_face(world, INV_VIEW_MATRIX[3].xyz);
 	ALBEDO = to_output(dusting(surface_detail(albedo.rgb, world, face, INV_VIEW_MATRIX[3].xyz), world, face));
 	ALPHA = albedo.a * opacity;
