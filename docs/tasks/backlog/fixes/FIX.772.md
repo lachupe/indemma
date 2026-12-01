@@ -63,3 +63,7 @@ Implemented: nothing
 Validation: none
 Next action: P1, P3, G1, K1, L1, A1, LO1 as one or two branches; X1 after a live look; X2 with the user
 Blockers / unverified: every finding read from code, none run
+L1 (branch fix/772-login-words): the pass phrase step's line follows the state: unticked, "not shown, kept or logged"
+  as before; Remember me on with a separate MMapper, it says MMapper keeps the login with it in its settings and the
+  system keychain; with the built-in core, kept only in memory while the game runs (hint_text()). Tests:
+  remember_login_smoke (both lines), login_dialog_smoke.
