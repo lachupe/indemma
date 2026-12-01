@@ -740,6 +740,9 @@ def opened_keys(edges, opened, letters):
     return census.opened_keys(LETTER_OF, edges, opened, letters)
 
 
+GEM_HELD = "gem"      # the held reason of a closed side a gem in its socket draws itself (run(), sc_city.gem_keys())
+
+
 def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
     """The whole pass. Returns a result dict: pieces (list of Piece with .edge), counts, failures (T0/T1/T3/T7/T8), and `sides`, the records laid.
     `flat`: edge keys closed_sides opened after the composition (opened_keys(): the final land shows no face there, and still no exit crosses):
@@ -758,7 +761,8 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
     wall_extra, bridge_sides = {}, {}
     own = sc_city.own_keys(world, edges) & set(world.get("city_own") or ()) if "city_own" in world else sc_city.own_keys(world, edges)     # the city draws its walls, gates and entrances itself: no piece, no frame, no gate here (S4b B6, S4c C5; a frame's storey: the land's answer too)
     interface = sc_city.interface_keys(world, edges) - {k for k, r in sides.items() if r.get("blocker") in (sk.KIT, cn.CANOPY)}     # beside a city: nothing at all (old builders stand down), never a building's kit wall or its way (S4b B11), nor a tree room's canopy (the city keeps only walls, gates and entrances: FEAT.67 S4c C4)
-    city = own | interface | sc_city.gem_keys(world, edges); seated = side_miniature.held_keys(world, edges); deck = sm.deck_sides(bridges, edges) - city      # a bridge's sides along its deck: the bridge's parapet, drawn by its prop (side_small.deck_sides())
+    gems = sc_city.gem_keys(world, edges) - own - interface
+    city = own | interface | gems; seated = side_miniature.held_keys(world, edges); deck = sm.deck_sides(bridges, edges) - city      # a bridge's sides along its deck: the bridge's parapet, drawn by its prop (side_small.deck_sides())
     made_fine, landed, held, why, lone, inside, unreached, laid_inside = set(), set(), {}, {}, {}, {}, set(), set()      # unreached: decision 9's model sides laid from their words; held: a side another drawer shows (K2: a twin's pieces, a town wall); inside: a building model's kit walls, seen from inside only
     over = world.get("over") or sm.model_rooms(world, edges)      # the rooms a model stands over (the whole table's: table_rooms()): no wall or course of their own
     mouth_laid, trimmed, entered = world.get("mouth_laid") or {}, {}, {}      # the cave mouths' footprints (mouth_seats.json `laid`, read once by the caller): held "mouth"; trimmed: a mouth's own face laid past its footprint only, {key: the spans of its line in it} (E21 rule 2); entered: such a face's planned record, its entrance row's (FIX.597)
@@ -827,6 +831,10 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
                 index.setdefault((int(math.floor(w["cx"] / CELL)), int(math.floor(w["cy"] / CELL))), []).append(w)
     sm.shrink_ways(world, by_key, ways)                 # FEAT.210: a room drawn smaller than its cell has its ways at its scale
     counts["city_sides"] = sum(1 for k in city if by_key.get(k, {}).get("kind") in ("closed", "void", "opening"))
+    # A gem's closed sides are the gem's to show (gem_keys(): its walls, hedge and gates), so held "gem", as a twin's or a model's: listed in the
+    # header, the client's one drawer is the bake's. Left out of every list they were no record at all (FIX.775: 117986 north by gem.bree).
+    held.update({k: GEM_HELD for k in gems if by_key.get(k, {}).get("kind") in ("closed", "void")})
+    counts["gem_sides"] = sum(1 for k in held if held[k] == GEM_HELD)
     pieces, failures = {}, {"T0": [], "T1": [], "T3": [], "T7": [], "T8": [], "T9": []}
     by_kind, by_role, bodies = Counter(), Counter(), {}
     materials = sb.wall_materials(sys.modules[__name__], world, [e for e in edges if e["key"] not in city])

@@ -61,3 +61,12 @@ Implemented: none
 Validation: none
 Next action: find where side_compose/side_kits learn `secret` for an edge, and add the face it is secret from.
 Blockers / unverified: how many one-sided secrets stand in kit walls on the shipped map (a census, first step).
+
+2026-12-02 ~01:40, the Release build session, branch fix/gem-sides-held-775 (needs a bake to show):
+- side_one_drawer 117986:north, the class: a side a gem in its socket draws itself (side_city.gem_keys(): gem.bree,
+  replaces sides, hedge enclosure, on cell 213,-78) went into side_pieces.run()'s local `city` set and got no piece,
+  but side_pieces.bin's header lists only drawn keys, `city` (the city's OWN keys), `interface`, `land` and `held`:
+  every gem side with no piece reached the client as no record. run() now holds a gem's closed sides "gem"
+  (GEM_HELD), which the client counts as the bake's (held, not CLIENT_HELD). tests/test_socket_bed.py
+  test_a_gems_closed_side_is_held_by_the_gem (fails without the change). After the package bake: side_one_drawer
+  green, and doors_census and the closers census unchanged or explained.
