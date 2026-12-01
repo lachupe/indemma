@@ -8,9 +8,9 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5be6796ff044abd1f5cdc80ccdfe4967"
 requested_at: "2026-11-20T00:01:50Z"
-stage: "shots"
+stage: "fixing"
 branch: "mapedit/land-200-200-1201"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1106 — to previous ticket. landing to this room, It should be lifted a bit, water removed and bdige got to 
@@ -87,3 +87,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Worker 2026-12-01 (branch mapedit/land-200-200-1201)
 
 Changed: HS.822 (data/overlays/heights_hand.json): 11897 level with the west bank 11923 (2.25; was 1.05), so it is lifted and the bridge 11924 leads onto it. Water: 11897's marshiness is 0 (dry by its words), so once raised over the Glanduin Delta 99327 (the cell's south half, -0.35) no water should stand on it; unverified until the bake. Needs a bake.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Still not done, files another ticket too

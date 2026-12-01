@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1303"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "3880f0515f3c6c0ea63d7902a3583d9c"
 requested_at: "2026-11-28T11:46:43Z"
-stage: "shots"
-branch: "mapedit/crack-valley-1128"
-stage_note: "landed 2026-11-29; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1303 — exit west could be slopier

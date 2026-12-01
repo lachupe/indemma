@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1227"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "5d8f58dbca96e48d4bbbbbe15750a9cd"
 requested_at: "2026-11-25T23:47:21Z"
-stage: "shots"
-branch: "mapedit/batch3-1130@893c32aa8"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1227 — plateau on the huge cliff...

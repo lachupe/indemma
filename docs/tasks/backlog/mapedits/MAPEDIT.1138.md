@@ -8,9 +8,9 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a97a06006e02d754be64b80c32868d88"
 requested_at: "2026-11-20T01:13:15Z"
-stage: "shots"
+stage: "fixing"
 branch: "mapedit/land-rest-1201"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1138 — and west should be closed better. its a chasm
@@ -85,3 +85,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): changed: hand side line `mapedit1137-1138-chasm-walls` (data/overlays/sides_hand.json): Bottom of a Chasm 112026's west side and 112027's east side drawn as cliffs, the chasm's walls (were rock with a 6.2 drop west, a mountain slope east). Undo: drop the line. Shows after the next bake.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Added new ticket. The paper thin wall solves trhe issue of blocking the exit, but looks silly

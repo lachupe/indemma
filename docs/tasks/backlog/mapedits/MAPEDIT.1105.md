@@ -8,9 +8,9 @@ renamed_from: []
 owner: "unassigned"
 request_id: "377296a27771b276bb7f638bdeea11e3"
 requested_at: "2026-11-20T00:01:21Z"
-stage: "shots"
+stage: "fixing"
 branch: "mapedit/land-200-200-1201"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1105 — the bridge needs some landing into the room it goes in. Right now it just hangs there
@@ -87,3 +87,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Worker 2026-12-01 (branch mapedit/land-200-200-1201)
 
 Changed: HS.822 (data/overlays/heights_hand.json), Before a Wooden Bridge 11897 level with Trail by the Bridge 11923, so the bridge 11924 (deck 2.65) lands on both banks (11897 was at 1.05, the deck hung 1.6 over it). See MAPEDIT.1106. Needs a bake.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> The terrain of the eastern room need to be raised, then the bridge will make landing on the eastern side

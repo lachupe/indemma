@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1048"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "7d377a216f5432e8119b552daebe9892"
 requested_at: "2026-11-19T00:12:20Z"
-stage: "shots"
-branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1119_mirkwood_west.json; BUT stage_note: acceptance 2026-11-20: broken, see the rec"
 ---
 
 # MAPEDIT.1048 — correction place in N D of the 109291
@@ -93,3 +90,9 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 > It is below, but now i cannot see the room. Place it so it is visible, even is its lower.
 
 Capture rooms: 109292, 1048, 109291
+
+## Acceptance 2026-12-01: done
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Still not quite, filed anopther ticket

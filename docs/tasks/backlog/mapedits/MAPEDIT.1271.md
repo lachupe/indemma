@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1271"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "dbc5106124ee2bbd544ee35d5b272bcd"
 requested_at: "2026-11-28T00:40:26Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1271 — this are actually ice walls!
