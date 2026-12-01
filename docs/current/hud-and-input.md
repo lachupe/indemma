@@ -337,7 +337,9 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
 3. `AccountScreen` is MUME's account menu while `game` is `menu`, `rented` or `quit`: rows from `MMapper.Account.Chars`,
    Play (`play <name>`), Info, sorts, Create character; it answers MUME's pager itself. Each row names the stored
    profile for that character; one with none gets a profile made first.
-4. **Play offline** lists stored profiles (`OfflineScreen`); one is played in free travel, nothing sent anywhere.
+4. **Play offline** lists stored profiles (`OfflineScreen`): name, role (the character it plays) and Discovery, the
+   selection's race, class, level and last play on a line under them, Create profile… at the list's head and [Back]
+   [Play name] in the foot (FEAT.436); one is played in free travel, nothing sent anywhere.
 5. A disconnect after logging in brings the start window back with the reason. Until a character is in the game
    (`game` "playing" or "void") the world is veiled and no HUD shows (`MapGate`), in every online run: a run with no
    start window (`--no-profile`, `--profile=`) that hears MMapper's session counts as logged in. Leaving the game

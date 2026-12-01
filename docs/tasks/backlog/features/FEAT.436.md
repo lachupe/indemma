@@ -73,6 +73,9 @@ Validation: log_off_smoke, disconnect_start_smoke, start_screen_smoke, offline_s
   auto-login; TestLoginMemory case; the libs' 28 tests passed in Release), and MMapper's submodule bump with its
   FrontendServer caller (TestFrontend passed, RelWithDebInfo). A Debug build of indemma-libs does not link (mumecore
   sets _GLIBCXX_DEBUG, mumetext does not): found here, not caused here.
+  Slice 5, offline profiles (branch feat/session-436-offline): the rows hold name, role ("plays Idwar") and Discovery;
+  race, class, the level last seen and the last play on the selection's line; Create profile… at the list's head;
+  the foot [Back] [Play name]; 520 px, not 700.
   Slice 6, the profile manager (branch feat/session-436-manager): the foot holds Continue alone; New profile… at the
   list's head; Edit and Move aside… (was Delete) on a row naming the selected profile ("(playing now)" for the one
   played); the confirmation says what happens: it leaves the list, nothing is erased, the folder moves to .deleted.
