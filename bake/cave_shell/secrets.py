@@ -134,12 +134,13 @@ def field_of(place, room, direction, other, main=None):
     return f, box, far, meets
 
 
-def patches(place, storey, grown=(), main=None):
-    """[("room:direction", its header row, its raw block)] of a storey's hidden ways. `main`: the storey's own field, whose floor the patch's meets."""
+def patches(place, storey, grown=(), main=None, which=None):
+    """[("room:direction", its header row, its raw block)] of a storey's hidden ways. `main`: the storey's own field, whose floor the patch's meets.
+    `which`: only the hidden ways of these places in place.secrets (the cave shell's pool bakes each apart, step.py)."""
     out = []
-    for room, direction, word, other in place.secrets:
+    for at, (room, direction, word, other) in enumerate(place.secrets):
         r = place.rooms[room]
-        if r.storey != storey:
+        if r.storey != storey or (which is not None and at not in which):
             continue
         o = place.rooms.get(other)
         f, box, far, meets = field_of(place, room, direction, other, main if main is not None else StoreyField(place, storey))
