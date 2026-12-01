@@ -439,8 +439,10 @@ func _settled(slug: String, profile: Dictionary) -> void:
 		_pending.erase(slug)
 
 ## Edit only identity/presentation fields and Discovery's options; keep knowledge, other preferences, friends and XP data.
-## The folder/name remains stable. Changing the MUME character is supported separately.
-const EDITABLE_FIELDS: PackedStringArray = ["character", "sex", "side", "race", "subrace", "class", "model", "mode", "avatar_id"]
+## The folder/name remains stable. Changing the MUME character is supported separately. Race, subrace, sex and side
+## are not among them: they stay as the profile was made (the user, 2026-12-01: "There should be not much selection for
+## an existing char btw - race, sex, side are chosen"; ProfileScreen.FIXED_WORDS).
+const EDITABLE_FIELDS: PackedStringArray = ["character", "class", "model", "mode", "avatar_id"]
 
 func update_identity(slug: String, fields: Dictionary) -> Dictionary:
 	var profile: Dictionary = load_profile(slug)

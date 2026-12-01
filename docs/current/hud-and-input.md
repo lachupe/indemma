@@ -337,7 +337,9 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
 3. `AccountScreen` is MUME's account menu while `game` is `menu`, `rented` or `quit`: rows from `MMapper.Account.Chars`,
    Play (`play <name>`), Info, sorts, Create character; it answers MUME's pager itself. Each row names the stored
    profile for that character; one with none gets a profile made first.
-4. **Play offline** lists stored profiles (`OfflineScreen`); one is played in free travel, nothing sent anywhere.
+4. **Play offline** lists stored profiles (`OfflineScreen`): name, role (the character it plays) and Discovery, the
+   selection's race, class, level and last play on a line under them, Create profile… at the list's head and [Back]
+   [Play name] in the foot (FEAT.436); one is played in free travel, nothing sent anywhere.
 5. A disconnect after logging in brings the start window back with the reason. Until a character is in the game
    (`game` "playing" or "void") the world is veiled and no HUD shows (`MapGate`), in every online run: a run with no
    start window (`--no-profile`, `--profile=`) that hears MMapper's session counts as logged in. Leaving the game
@@ -352,8 +354,14 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
    offers Rent at an inn, else Disconnect from MUME or Quit and drop equipment (confirmed twice).
 
 `ProfileScreen` makes or edits a profile: name, MUME character name, sex, side, race and subrace
-(`data/races.json`), class, body with a turning preview, and the Discovery section; a new profile may copy groups
-from My profile or another profile. Deleting moves the folder to `.deleted/`.
+(`data/races.json`), class, body, and the Discovery section. The body stands on a 320x440 stage left of the fields
+(160x220 where the room is narrow): a drag turns it, a row of buttons shows it standing, walking, sitting, resting, on
+guard, striking and casting, and left alone for 20 s it steps through those poses by itself every 6 s; a new profile may copy groups
+from My profile or another profile. Editing an existing profile shows its race, sex and side as fixed words, not
+pickers; the store's edit (`ProfileStore.EDITABLE_FIELDS`) never changes them (the user, 2026-12-01). The form puts
+identity and the body first, then Appearance (the HUD portrait, Use silhouette beside it), then Discovery and what a new
+profile copies; Back/Cancel and Save stay in the foot under the scroll. The list keeps a list's width, the form a
+workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.deleted/`.
 
 ## Room card, thing card and examine dialog
 
