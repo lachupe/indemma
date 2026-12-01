@@ -270,6 +270,46 @@ class Rules(unittest.TestCase):
         worst = max(float(np.degrees(np.arccos(np.clip(ln[i] @ hn[j], -1.0, 1.0)))) for i, j in shared)
         self.assertLess(worst, 1.0)
 
+    def test_a_tree_hollow_is_wood_or_web_not_rock(self):
+        """FEAT.453 step 7 (the user: "they are WOOD TRUNK tunnels"): inside a trunk is wood; woven of web among boughs, web walls on a bark
+        floor; rock or earth named keeps the land's rock, a likeness does not ("as hard as stone")."""
+        self.assertEqual(tone.tree_of_text("Inside a Dark Trunk", "The interior of this tree is partly hollow and partly solid black wood."),
+                         ("wood", "wood"))
+        self.assertEqual(tone.tree_of_text("Inside a Dark Trunk", "The interior of this gigantic tree is rotten; at other spots the wood is "
+                                           "as hard as stone."), ("wood", "wood"))
+        self.assertEqual(tone.tree_of_text("Webbed Gangway", "Heavy, sticky cobwebs woven together with boughs form this gangway."),
+                         ("web", "bark"))
+        self.assertEqual(tone.tree_of_text("Spider Cave", "Webs hang from the rough rock walls of this cavern, thick cobwebs everywhere. A root "
+                                           "pokes through."), ("", ""))
+        self.assertEqual(tone.tree_of_text("Forest Path", "Tall trees stand here."), ("", ""))
+
+    def test_a_webbed_frame_takes_its_quiet_rooms_with_it(self):
+        """107037 "and rooms around it": where most of a frame's hollows are a tree's, a room naming web or boughs once is one too; a frame
+        of rock with one webbed room stays rock round it."""
+        webbed = {"a": ("Webbed Gangway", "Heavy cobwebs woven together with boughs."), "b": ("Webs among the Trees", "Webs and silk on branches."),
+                  "e": ("Web Tunnel", "A tunnel of cobwebs round a trunk."), "c": ("Dark Passage", "A strand hangs here."), "d": ("Cellar", "Rock walls, dry and bare.")}
+        trees = tone.trees_of_frame(webbed)
+        self.assertEqual(trees["c"], ("web", "bark"))
+        self.assertEqual(trees["d"], ("", ""))
+        rocky = {"a": webbed["a"], "c": webbed["c"], "d": webbed["d"], "f": ("Cave", "A plain cave of rock.")}
+        self.assertEqual(tone.trees_of_frame(rocky)["c"], ("", ""))
+
+    def test_a_tree_hollow_is_a_round_vault_without_dripstone(self):
+        """A tree's hollow is round in plan and vaulted high, with its own surfaces (wood, bark, web) and no dripstone."""
+        rock, tree = room(1, 10, 10), room(1, 10, 10, tree=("web", "bark"))
+        self.assertEqual(tree.form, "tree")
+        self.assertEqual(room(1, 0, 0, owner="finished", tree=("wood", "wood")).form, "finished")
+        self.assertEqual((tone.surface_of(tree), tone.floor_surface_of(tree)), ("web", "bark"))
+        rises = []
+        for r in (rock, tree):
+            f = StoreyField(place([r]), 0)
+            x, y = np.array([r.centre[0]]), np.array([r.centre[1]])
+            F = f(x, y)
+            base = mesh.heights(f, x, y)[1]
+            rises.append(float(mesh.roof_field(f, x, y, F, base, mesh.SEED)[0] - base[0]))
+        self.assertGreater(rises[1], rises[0], "a tree's vault rises more over its middle than a cave's roof")
+        self.assertEqual(formations.plan_room(StoreyField(place([tree]), 0), tree), [], "no dripstone in a tree")
+
     def test_overlays_need_their_rock_named_and_blend_like_tones(self):
         self.assertEqual(tone.overlays_of_text("Water drips down the walls, which are thick with moss."), {"wet": 1.0, "moss": 1.0})
         self.assertEqual(tone.overlays_of_text("The air is damp. Moss grows on a log."), {})
