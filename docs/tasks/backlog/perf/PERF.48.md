@@ -6,8 +6,9 @@ priority: "P0"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+stage: "shots"
 branch: "perf/bake-speed-c0"
+stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.48 — The world bake much faster: cave shell pooled, exact savings, empty-reach landings bake nothing, content keys, C++ where it keeps bytes
