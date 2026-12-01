@@ -39,6 +39,12 @@ Order (the proposal's, the user's go):
    - moss and fungus sit where it is damp, low and dark (cracks, hollows, wall feet), never spread evenly like paint;
    - mushrooms as models belong to B2, the dressing.
 
+7. Wood and web tunnels (the user, 2026-12-01: "room 107037 and rooms around it are made as caves. They claim to be tunnels, but
+   the point is - they are WOOD TRUNK tunnels."): a hollow whose words make it of trunk, bough and bark (inside a tree, round a trunk,
+   through the canopy) or woven of web and branches is no rock: surfaces "wood" (bark and bare dark wood) and "web" (grey silk), a round
+   tube's form with branches through it, no dripstone. About 110 shell rooms by a first count (Inside a Dark Trunk 33, Dol Guldur 13, the
+   Old Forest Road, Emyn's webbed ways, hollow trees); a web over rock stays rock with a web overlay.
+
 Textures: CC0 sets like Ice001 and Rock050 (ambientCG); no Meshy spend. Sand and gravel are floors; masonry and brick are the kits.
 
 ## Acceptance
