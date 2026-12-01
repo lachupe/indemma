@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "540f82017c794e3826cfb2cf814b3a83"
 requested_at: "2026-11-25T22:42:35Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1194 — bald hill, it says
@@ -84,3 +84,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Not staged (2026-11-30 laptop batch, mapedit/ridges-hills-1130): Bald Hills 5911 already stands as a hill (11.8, a crown over the road at about 5; off-screen look 2026-11-30, orbit of 5911), but trees stand on and round its green top. "Bald" means no trees on the top; there is no hand layer for trees on a room, so it needs the vegetation track (a bald-top rule from the name or words). Left open.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Still not bald. there is grass

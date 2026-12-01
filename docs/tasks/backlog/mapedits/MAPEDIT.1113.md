@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1113"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "806650aab7a469afbf04a97385af763d"
 requested_at: "2026-11-20T00:13:48Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1113 — ahh, it is literally drawn across several rooms? We need to scale it down and squeeuze rooms in

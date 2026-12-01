@@ -6,8 +6,8 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_e3_shire.json"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # MAPEDIT.323 — Small Street (Hobbiton 2426-2428): hobbit holes stand inside walled yards; no walls round them
@@ -55,3 +55,13 @@ Outcome 2026-11-07 (batch e3-shire, branch mapedit/1107-e3-shire): the two hobbi
 Outcome 2026-11-07 round 2 (batch e3-shire, branch mapedit/1107-e3-shire; corrects the line above): 2431 stands as a hill with no wall ring (all four sides none). 2430: west, north and east are none; its south side (the hidden door to Small Street) keeps the street's stone wall and gate, because map_presentation.gd boundary() turns a "none" on a door side back to stone and no hand data (door_looks too) avoids it: the spec's south "none" is dropped (it did nothing). Pet store 2429: the hole's "none" had mirrored onto the shop's east wall (hand_none()); the spec now states 2429 east "stone", which restores it. Left: 2430's street wall and gate, the model's own round door as the way in (FIX.389: a hand none on a door side of a house_model room). Undo: drop the lines of 2429, 2430, 2431 from mapedit_1107_e3_shire.json and apply again. Visual acceptance: pending.
 
 Capture rooms: 2426, 2428
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> Around 2426-2428 the big hobbit hole still stands in a pale yard closed by grey stone walls on its east, and stone wall pieces stand beside the other holes; the north garden is ringed by a hedge. Walls still go round the holes.
+
+Look at: Hobbiton Small Street 2426-2428: the stone wall east of the big hobbit hole's yard and the wall pieces near the holes
+
+Pictures:

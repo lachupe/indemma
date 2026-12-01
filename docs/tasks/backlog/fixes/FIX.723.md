@@ -1,13 +1,13 @@
 ---
 id: "FIX.723"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.723 — A worktree's setup takes a new store pack from a main checkout that has not pulled it (emaceart, 0 of 431)
@@ -51,3 +51,13 @@ Implemented: unlink_pack_links() in pull_packs()
 Validation: tests.test_store_check; quick gate
 Next action: after landing, an old worktree's tools/worktree_setup.sh takes its assets/emaceart link away and fills a real folder
 Blockers / unverified: none
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: a store/worktree-setup tooling ticket with no visible effect; room 431 is the file count from the title ('0 of 431'), so the shots of an open field with a ruined shack show an unrelated room.
+
+Look at: tests.test_store_check and an old worktree's tools/worktree_setup.sh replacing its assets/emaceart link with a real folder
+
+Pictures:

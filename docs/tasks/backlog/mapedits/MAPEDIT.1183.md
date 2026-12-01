@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1183"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "9f621579ef50653e123ec00dbef93699"
 requested_at: "2026-11-25T22:31:32Z"
-stage: "user"
-branch: "mapedit/last-bridge-1129@4dd1b5f46"
-stage_note: "verified by shots 2026-11-30: The Guardroom 103155 no longer shows the NOT MAPPED down arrow; the room is unchanged otherwise."
 ---
 
 # MAPEDIT.1183 — there is no exit down, override

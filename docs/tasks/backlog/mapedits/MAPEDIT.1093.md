@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1093"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "27d3909250ba3658ce6324f2090e3168"
 requested_at: "2026-11-19T01:29:59Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1093 — this chasm may be more natural. without this strange walls

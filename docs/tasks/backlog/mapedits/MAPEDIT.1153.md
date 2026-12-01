@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1153"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "f7255e713a103cfcb3e7266fe108da34"
 requested_at: "2026-11-20T22:52:05Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1153 — south exit has a gate, but it missed the opening and hangs right next ro it

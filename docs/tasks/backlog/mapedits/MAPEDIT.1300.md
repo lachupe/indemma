@@ -1,14 +1,13 @@
 ---
 id: "MAPEDIT.1300"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "375374360d103afaa8362a63b31a23df"
 requested_at: "2026-11-28T11:40:26Z"
-stage: "user"
 ---
 
 # MAPEDIT.1300 — when i leave this trunk instance (going east from the instance), i end up in the trunk icon. I would

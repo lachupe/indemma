@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1193"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "9c1350cdb7cb663b528298e13640016f"
 requested_at: "2026-11-25T22:42:10Z"
-stage: "shots"
-branch: "mapedit/ridges-hills-1130@ab28598c4"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1193 — the exit east might be a bit more accessable

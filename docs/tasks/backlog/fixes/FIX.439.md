@@ -6,8 +6,8 @@ priority: "P2"
 area: "rooms/sides"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 1c974add8 (2026-11-11) names it; nothing reopened it (ticket cleanup 2026-12-01)"
+stage: "user"
+stage_note: "verified by shots 2026-12-01: Room 11814 now has continuous block walls on north, east and west standing well above the figure's height, with the south wall broken only by the doorway; nothi"
 ---
 
 # FIX.439 — 11814's ruined walls are low enough to look passable

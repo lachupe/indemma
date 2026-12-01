@@ -6,8 +6,8 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.226"
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): main commit 99a87dfec: FIX.217 done (the user); file FIX.226 (the Great Hall's rock band) and"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.226 — A Great Hall (34276): a stretched, shattered rock band between the wall's cornice and the vault
@@ -46,3 +46,13 @@ Blockers / unverified: <explicit, or none>
 Proposed TODO / changelog text: <outcome, reason and remaining check>
 
 Capture rooms: 34276
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: the pictures of A Great Hall 34276 are top-down with no ceiling, showing columns and walls only; the band between the wall's cornice and the vault cannot be seen from above.
+
+Look at: First person in 34276 looking up past the columns: is the band between cornice and vault hewn stone (or gone), not stretched shattered rock.
+
+Pictures:

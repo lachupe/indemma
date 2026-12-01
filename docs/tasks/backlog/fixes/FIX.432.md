@@ -6,8 +6,8 @@ priority: "P1"
 area: "rooms/exits"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (medium): handoff says landed/fixed and names main commit ea7b20319"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.432 — The exit out of 5532 is unrecognisable: only some rock on the ground
@@ -54,3 +54,13 @@ Next action: find which drawer owns that side first
 Blockers / unverified: none
 
 Capture rooms: 5532
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> Inside 5532 the east exit is only a 'looserocks' label over a thin dark slot in the cave rim; no cave arch or rock heap that reads as a way. The outside side (5533 west, the hole in a boulder ring) was not captured.
+
+Look at: 5532 east from inside at ground level, and 5533 west outside: a cave mouth set in the cliff with the rock heap in it
+
+Pictures:

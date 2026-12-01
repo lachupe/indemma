@@ -6,8 +6,8 @@ priority: "P2"
 area: "props/tests"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (medium): handoff says landed/fixed and names main commit 738f8ee73"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.331 — Four map smokes still expect the word-made props after FEAT.126 stage 3 (stairs, room_mobs, lamp_spacing, redhorn_pass)
@@ -45,3 +45,13 @@ Next action: reproduce on main's map tier, then fix at the source
 Blockers / unverified: none
 
 Capture rooms: 101155, 15161
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: a test ticket (four map smokes) with no visible effect; the 101155 shot shows ruin walls and scattered rubble but cannot show whether the smokes pass, and 15161 (redhorn_pass) was not captured. The fix note says three of four smokes are still open.
+
+Look at: Run stairs, room_mobs, lamp_spacing and redhorn_pass smokes on main; if a picture is wanted, capture 15161 for the boulder.
+
+Pictures:
