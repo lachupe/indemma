@@ -69,6 +69,17 @@ class ScratchTree(unittest.TestCase):
         self.assertTrue(chain[0].startswith("assets/p/holder.tscn:"), chain)
         self.assertTrue(chain[-1].startswith("src/s.gd:"), chain)
 
+    def test_the_asset_list_is_never_silently_absent(self):
+        """FEAT.440 review finding 2: a list built from the checkout wins, then the stored one (named stale), else none."""
+        built = {"release": "checkout", "pieces": {}}
+        self.put("stored.json", json.dumps({"release": "abc", "pieces": {}}))
+        stored = os.path.join(self.root, "stored.json")
+        self.assertEqual(ac.resolve_asset_list("", build=lambda: built, stored=stored)[0], built)
+        old, how = ac.resolve_asset_list("", build=lambda: None, stored=stored)
+        self.assertEqual(old["release"], "abc")
+        self.assertIn("older than this checkout", how)
+        self.assertEqual(ac.resolve_asset_list("", build=lambda: None, stored=os.path.join(self.root, "none.json")), (None, ""))
+
     def test_data_counts_only_when_the_game_names_it(self):
         self.put("src/a.gd", 'const TABLE: String = "res://data/read.json"\n', True)
         self.put("data/read.json", json.dumps({"model": "assets/p/by_read.glb", "record": "assets/p/by_record.glb"}), True)
