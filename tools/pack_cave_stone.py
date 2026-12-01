@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """The cave shell's stone pictures (B9; the user, 2026-11-30: the CC0 picks, "use, implement"; FEAT.453 B, earth and mud): ambientCG Ice001
-("ice"), Rock050 ("hewn": rock cut by hand), Ground103 ("earth") and Ground051 ("mud"), packed as the land's mountain rock is
+("ice"), Rock050 ("hewn": rock cut by hand), Ground103 ("earth"), Ground051 ("mud"), Wood062 ("wood": inside a trunk), Bark001 ("bark":
+boughs and trunks) and a spun web drawn here (web_maps(), "web"; FEAT.453 step 7), packed as the land's mountain rock is
 (assets/mountain/README.md), into the store's mountain pack:
 
     <stone>_albedo_height.png   rgb the colour as authored (sRGB), a the displacement (its height); ice and hewn alone (RockMass.STONE_MAPS)
     <stone>_normals.png         rg the NormalGL's x and y (z rebuilt in the shader), b 128, a 255
     cave_stones_albedo_height.png, cave_stones_normals.png: every cave surface stacked top to bottom, a 1024 slice each in
                                 tone.LAYERS' order ("" the land's rock: rock_albedo_height.png, mountain_normals.png, then ice, hewn,
-                                earth, mud), imported as texture arrays (2d_array_texture) that the cave shell's shader reads whole
+                                earth, mud, wood, bark, web), imported as texture arrays (2d_array_texture) that the cave shell's shader reads whole
                                 (CaveShellDraw.CAVE_STONES; each point's surface from bake/cave_shell/tone.py layers_at(), FEAT.453).
-The sources are the 1K-JPG downloads kept in keep/ (PROVENANCE.md beside them); nothing is resized or changed but the channels.
+The sources are the 1K-JPG downloads kept in keep/ (PROVENANCE.md beside them); nothing is resized or changed but the channels. A new slice
+also needs its count in the arrays' .import (slices/vertical) and its share in the shader's STONE_RELIEF and STONE_GRAIN (--measure).
 
     python3 tools/pack_cave_stone.py [--src KEEP_FOLDER] [--out assets/mountain]
 """
@@ -25,7 +27,10 @@ from PIL import Image
 STONES = {"ice": ("downloads/cc0-ice-hewn-2026-11-30", "ambientcg-Ice001", "Ice001"),
           "hewn": ("downloads/cc0-ice-hewn-2026-11-30", "ambientcg-Rock050", "Rock050"),
           "earth": ("downloads/cc0-cave-earth-2026-12-01", "ambientcg-Ground103", "Ground103"),
-          "mud": ("downloads/cc0-cave-earth-2026-12-01", "ambientcg-Ground051", "Ground051")}
+          "mud": ("downloads/cc0-cave-earth-2026-12-01", "ambientcg-Ground051", "Ground051"),
+          # FEAT.453 step 7: Wood062 for the hollow inside a trunk, Bark001 for the boughs and trunks of the webbed tree tunnels.
+          "wood": ("downloads/cc0-cave-wood-2026-12-01", "ambientcg-Wood062", "Wood062"),
+          "bark": ("downloads/cc0-cave-wood-2026-12-01", "ambientcg-Bark001", "Bark001")}
 
 
 def default_src():
@@ -36,7 +41,7 @@ def default_src():
 
 
 # The cave surfaces in the arrays' order: bake/cave_shell/tone.py LAYERS ("" the land's rock), CaveShellDraw.CAVE_STONE_LAYERS.
-LAYERS = ("", "ice", "hewn", "earth", "mud")
+LAYERS = ("", "ice", "hewn", "earth", "mud", "wood", "bark", "web")
 SINGLES = ("ice", "hewn")       # also written alone: RockMass.STONE_MAPS reads them
 LAND_ROCK = ("rock_albedo_height.png", "mountain_normals.png")      # the land's rock, from the store's mountain pack
 SLICE = 1024
@@ -55,10 +60,57 @@ def maps(src, stone):
             Image.merge("RGBA", (nx, ny, Image.new("L", colour.size, 128), Image.new("L", colour.size, 255))))
 
 
+# Spider silk (FEAT.453 step 7, "web"): no CC0 set holds woven web, so it is drawn here, the same on every run: sheets of fine strands laid
+# over each other at many slants, grey to white, the gaps between them dark (the hollow behind), its height the strands' thickness.
+WEB_STRANDS = 700
+WEB_SEED = 453
+
+
+def patches(rng, x, y, size, most):
+    """0..1 smooth tileable noise: random waves of whole numbers of turns across the tile, up to `most`."""
+    import numpy as np
+    out = np.zeros_like(x)
+    for _ in range(8):
+        kx, ky = int(rng.integers(-most, most + 1)), int(rng.integers(-most, most + 1))
+        out += np.sin(2.0 * np.pi * (kx * x + ky * y) / size + rng.uniform(0.0, 2.0 * np.pi))
+    return np.clip(0.5 + out / 6.0, 0.0, 1.0)
+
+
+def web_maps(size=SLICE):
+    """(albedo_height, normals) of spun web, tileable, as RGBA images."""
+    import numpy as np
+    rng = np.random.default_rng(WEB_SEED)
+    y, x = np.mgrid[0:size, 0:size].astype(np.float32)
+    height = np.zeros((size, size), np.float32)
+    for _ in range(WEB_STRANDS):
+        # a strand along any slant, its wave a whole number of times across the tile so that it wraps
+        kx, ky = int(rng.integers(-9, 10)), int(rng.integers(-9, 10))
+        if kx == 0 and ky == 0:
+            continue
+        phase = (kx * x + ky * y) / size + rng.uniform(0.0, 1.0)
+        width = rng.uniform(0.0005, 0.002) * np.hypot(kx, ky)
+        d = np.abs(phase - np.round(phase))
+        lit = rng.uniform(0.2, 1.0) * patches(rng, x, y, size, 4)     # a strand shows in stretches, not across the whole tile
+        height = np.maximum(height, lit * np.clip(1.0 - d / width, 0.0, 1.0))
+    sheet = patches(rng, x, y, size, 3)    # where the silk lies thicker: a haze under the strands, in broad patches
+    h = np.clip(height * (0.55 + 0.45 * sheet) + sheet * 0.16, 0.0, 1.0)
+    grey = 0.04 + 0.72 * h ** 0.9
+    colour = np.stack([grey * 0.96, grey * 0.97, grey], -1)
+    gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * 2.0
+    gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 2.0
+    n = np.stack([-gx, gy, np.ones_like(h)], -1)
+    n /= np.linalg.norm(n, axis=-1, keepdims=True)
+    to8 = lambda a: Image.fromarray(np.clip(a * 255.0 + 0.5, 0, 255).astype(np.uint8))
+    rgb = [to8(colour[..., i]) for i in range(3)]
+    return (Image.merge("RGBA", rgb + [to8(h)]),
+            Image.merge("RGBA", (to8(n[..., 0] * 0.5 + 0.5), to8(n[..., 1] * 0.5 + 0.5), Image.new("L", (size, size), 128),
+                                 Image.new("L", (size, size), 255))))
+
+
 def pack(src, out):
     os.makedirs(out, exist_ok=True)
     made = []
-    pairs = {}
+    pairs = {"web": web_maps()}
     for stone in STONES:
         pairs[stone] = maps(src, stone)
         if stone in SINGLES:
