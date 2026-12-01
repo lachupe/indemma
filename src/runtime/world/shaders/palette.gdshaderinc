@@ -73,16 +73,16 @@ varying vec4 surface_weights_0;
 varying vec4 surface_weights_1;
 varying vec4 surface_weights_2;
 varying vec4 surface_overlays;
-void surfaces_vertex(vec4 layers, vec4 more) {
-	vec4 w[3] = {vec4(0.0), vec4(0.0), vec4(0.0)};
-	int a = clamp(int(round(layers.r * 255.0)), 0, 11);
-	int b = clamp(int(round(layers.g * 255.0)), 0, 11);
-	w[a / 4][a % 4] += layers.b;
-	w[b / 4][b % 4] += 1.0 - layers.b;
-	surface_weights_0 = w[0];
-	surface_weights_1 = w[1];
-	surface_weights_2 = w[2];
-	surface_overlays = vec4(layers.a, more.rgb);
+// One of the three weight vectors: layer `a` weighs `share`, layer `b` the rest.
+vec4 surface_weight(int part, int a, int b, float share) {
+	vec4 w = vec4(0.0);
+	if (a / 4 == part) {
+		w[a % 4] += share;
+	}
+	if (b / 4 == part) {
+		w[b % 4] += 1.0 - share;
+	}
+	return w;
 }
 #endif
 
@@ -90,7 +90,12 @@ void vertex() {
 	// MultiMesh passes a per-instance colour here; a plain mesh passes white.
 	instance_tint = COLOR;
 #ifdef PALETTE_SURFACES
-	surfaces_vertex(CUSTOM0, CUSTOM1);
+	int surface_a = clamp(int(round(CUSTOM0.r * 255.0)), 0, 11);
+	int surface_b = clamp(int(round(CUSTOM0.g * 255.0)), 0, 11);
+	surface_weights_0 = surface_weight(0, surface_a, surface_b, CUSTOM0.b);
+	surface_weights_1 = surface_weight(1, surface_a, surface_b, CUSTOM0.b);
+	surface_weights_2 = surface_weight(2, surface_a, surface_b, CUSTOM0.b);
+	surface_overlays = vec4(CUSTOM0.a, CUSTOM1.rgb);
 #endif
 	dial_class = INSTANCE_CUSTOM.g;
 	vec3 anchor = MODEL_MATRIX[3].xyz;
