@@ -6,8 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Release build"
-stage: "gate"
+stage: "shots"
 branch: "fix/pull-removes-dropped-pack-files"
+stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.769 — store.sh pull leaves files a new pack version dropped: take them away (kept set first)
