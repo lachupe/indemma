@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "BM session"
+stage: "package"
+stage_note: "handed over 2026-12-01 fix/hand-items-exact@7145c37bd; next: land, then pictures of 113426 and 24"
 ---
 
 # FIX.774 — Hand items never dropped: suppress and remove take only the words' items
