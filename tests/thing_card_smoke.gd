@@ -169,7 +169,8 @@ func contents(objects: Array) -> void:
 ## writes a list ("(Open)" for a disabled one), with Examine, which opened the dialog, put back before Ask or Tell.
 func dialog_words() -> PackedStringArray:
 	var words: PackedStringArray = []
-	for button: Node in app.examine_popup.actions.get_children():
+	# The verbs by the subject, then the marks in the foot row (FEAT.437).
+	for button: Node in app.examine_popup.actions.get_children() + app.examine_popup.foot.get_children():
 		# Consider and Give are the dialog's own buttons, not figure verbs (FEAT.58 step 2).
 		if button is Button and not str(button.name) in ["consider", "give"]:
 			words.append("(%s)" % (button as Button).text if (button as Button).disabled else (button as Button).text)
@@ -182,7 +183,7 @@ func dialog_words() -> PackedStringArray:
 
 ## A button of the open dialog pressed, by its text.
 func press_dialog(text: String) -> bool:
-	for button: Node in app.examine_popup.actions.get_children():
+	for button: Node in app.examine_popup.actions.get_children() + app.examine_popup.foot.get_children():
 		if button is Button and (button as Button).text == text:
 			(button as Button).pressed.emit()
 			return true
