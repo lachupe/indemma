@@ -14,6 +14,8 @@ Tags: release, architecture, security   Tickets: FEAT.424, FEAT.425
 
 > (2026-12-01, on the signature scheme) Ok, lets go with RSA
 
+> (2026-12-01) Btw, the launcher should start without updates server being available!
+
 ## Context
 ADR 0179 kept the installed game read-only: updates in `user://packs/`, a new engine a new download. The launcher
 (FEAT.424) replaces the engine and the launcher itself, so it must write the folder it runs from; a player who
@@ -62,6 +64,14 @@ host ships an executable to every player at the next start; it is cheap now and 
   it. `user://packs/` stays for hand-placed updates (R7). macOS is open (a signed `.app` must not be written; FEAT.426).
 - A lost or leaked private key means a new key pair and every launcher replaced by hand.
 - Windows behaviour (renaming the running launcher and pack, sharing modes) is to be checked on Windows (its own ticket).
+- **The launcher starts without the update server** (the user, 2026-12-01). The update check gives a host 5 s to
+  connect and begin its answer (`LauncherHttpSource.ANSWER_MS`; a download in progress keeps its 30 s idle limit).
+  When the base or the delta cannot be read (no DNS, no connection, no answer, a server error; a 404 delta is "no
+  delta") and a whole install is there, the launcher is READY on the installed release at once ("Update server not
+  reachable - playing <release>", Play, a one-click "Check again"): no automatic retry, no failure screen, whether
+  updates are automatic or not. "Never backwards" holds: nothing is fetched or switched then, not even a newer base
+  while its delta does not answer. With nothing installed, and for a download that breaks mid-way, the one automatic
+  retry and Retry stay.
 
 ## Sources
 FEAT.424 (Decisions, slice 3); the review `storage/reviews/2026-12-01/launcher.md` (findings 1-14); ADR 0177, 0179,

@@ -5,7 +5,10 @@ extends "res://tests/test_support.gd"
 # process, on 127.0.0.1 only (never an outside host): a whole file; a download broken after N bytes (the server closes
 # mid-body), its part kept, then resumed with a Range request (206); a server that ignores Range (200: the part starts
 # over); a part already whole (416); a chain of redirects (302); a manifest that is not there (404: MISSING) told from a
-# host that does not answer (FAILED); a manifest over the cap; plain http refused unless allowed (tests only).
+# host that does not answer (FAILED); a manifest over the cap; plain http refused unless allowed (tests only). The
+# update check's short limit: a server error (503) and a host that takes the connection but never answers are FAILED,
+# the silent one within the read's answer limit (shortened here), far under the download's idle limit; the limit itself
+# is a few seconds (the user, 2026-12-01: "the launcher should start without updates server being available!").
 #
 #   ./run.sh --headless --script tests/launcher_http_smoke.gd
 
@@ -67,6 +70,9 @@ class LocalServer:
 	func _respond(peer: StreamPeerTCP, path: String, from: int) -> void:
 		var pieces: PackedStringArray = path.trim_prefix("/").split("/")
 		var kind: String = pieces[0]
+		if kind == "down":
+			_send(peer, "503 Service Unavailable", [], "down".to_utf8_buffer())
+			return
 		if kind == "hop":
 			var left: int = pieces[1].to_int()
 			var rest: String = "/".join(pieces.slice(2))
@@ -149,6 +155,24 @@ func run() -> void:
 	var refused: LauncherSource.Reply = await plain.read("manifest.json")
 	check(refused.found == LauncherSource.Found.FAILED and "plain http" in refused.why, "plain http is refused: %s"
 		% refused.why)
+
+	var down: LauncherSource.Reply = await source(address + "/down").read("manifest.json")
+	check_eq(down.found, LauncherSource.Found.FAILED, "a server error (503) could not be read, not missing")
+
+	check(LauncherHttpSource.ANSWER_MS > 0 and LauncherHttpSource.ANSWER_MS <= 5000,
+		"the update check gives a host at most 5 s to connect and answer (%d ms)" % LauncherHttpSource.ANSWER_MS)
+	check(LauncherHttpSource.ANSWER_MS < LauncherHttpSource.new("https://127.0.0.1").idle_ms,
+		"less than a download's idle limit")
+	var silent := TCPServer.new()
+	check_eq(silent.listen(0, "127.0.0.1"), OK, "a silent server listens (and never answers)")
+	var quiet: LauncherHttpSource = source("http://127.0.0.1:%d" % silent.get_local_port())
+	quiet.answer_ms = 400
+	var since: int = Time.get_ticks_msec()
+	var unanswered: LauncherSource.Reply = await quiet.read("manifest.json")
+	var took: int = Time.get_ticks_msec() - since
+	check_eq(unanswered.found, LauncherSource.Found.FAILED, "a host that never answers could not be read")
+	check(took >= 300 and took < quiet.idle_ms, "given up after the answer limit, not the idle one (%d ms)" % took)
+	silent.stop()
 
 	server.stop()
 	var gone: LauncherSource.Reply = await source(address + "/files").read("manifest.json")
