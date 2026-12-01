@@ -8,7 +8,8 @@ extends RefCounted
 # One run:
 #   lock     .update/lock names the launcher's process; a second launcher on the same folder is refused while it lives
 #   finish   a switch broken half way (its journal) is finished first; when it cannot be (a file held open by a
-#            running game), nothing else happens: "close the game and Retry"
+#            running game), its done steps are undone, last first, and the journal deleted (the install whole on the
+#            release it was), nothing else happens: "close the game and Retry"
 #   read     the base and the delta manifest, each verified against its detached signature (LauncherSignature) before
 #            anything is planned; unsigned or badly signed is refused. A delta that cannot be read (as opposed to one
 #            that is not there, a 404) while a delta is installed stops the run: the install never falls back to the
@@ -23,7 +24,9 @@ extends RefCounted
 #            download first
 #   switch   a journal (.update/switch.json) lists the moves; each file the release replaces or drops is moved to
 #            .previous/ (also how the running program's files make way on Windows: a running file can be renamed),
-#            each verified file renamed into place, the installed manifest written last, the journal deleted
+#            each verified file renamed into place, the installed manifest written last, the journal deleted. A
+#            step that fails undoes the switch (see finish). A remote release whose signed serial is below the
+#            installed manifest's `newest` is not installed (LauncherPlan, rollback protection)
 #
 # .previous/ holds the release before the switch (previous.json: its manifest, the files kept, the files added) until
 # the game has started on the new one (PackLoader writes .previous/started), so the launcher can Go back to it
@@ -191,7 +194,7 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 		_say("cannot install: " + "; ".join(plan.problems))
 		return result
 	clean_work(plan)
-	if plan.held:
+	if plan.held:  # also a release older than the newest installed (plan.older)
 		result.ok = true
 		return result
 	await _adopt(plan, result)
@@ -323,11 +326,11 @@ func finish_switch() -> String:
 		if not keep.is_empty() and FileAccess.file_exists(to):
 			var problem: String = _move_aside(to, root.path_join(keep))
 			if not problem.is_empty():
-				return problem
+				return _undo(journal, journal_path, problem)
 		var err: Error = DirAccess.rename_absolute(from, to)
 		if err != OK:
-			return _stopped("%s could not replace %s (%s)" % [from.get_file(), str(move.get("to", "")),
-				error_string(err)])
+			return _undo(journal, journal_path, "%s could not replace %s (%s)" % [from.get_file(),
+				str(move.get("to", "")), error_string(err)])
 	var removals: Array = journal.get("remove", []) if journal.get("remove") is Array else []
 	for item: Variant in removals:
 		if not item is Dictionary:
@@ -342,11 +345,11 @@ func finish_switch() -> String:
 		else:
 			var problem: String = _move_aside(file, root.path_join(keep))
 			if not problem.is_empty():
-				return problem
+				return _undo(journal, journal_path, problem)
 	var manifest: Dictionary = journal.get("manifest", {}) if journal.get("manifest") is Dictionary else {}
 	DirAccess.make_dir_recursive_absolute(root.path_join("packs"))
 	if JsonFile.write(root.path_join(ReleaseManifest.PATH), JsonFile.whole_numbers(manifest), JsonFile.Style.TAB_KEPT) != OK:
-		return _stopped("the manifest could not be written")
+		return _undo(journal, journal_path, "the manifest could not be written")
 	if journal.get("previous") is Dictionary:
 		var record: Dictionary = journal["previous"]
 		DirAccess.make_dir_recursive_absolute(root.path_join(PREVIOUS))
@@ -365,8 +368,50 @@ func _move_aside(file: String, keep: String) -> String:
 		DirAccess.remove_absolute(keep)
 	var err: Error = DirAccess.rename_absolute(file, keep)
 	if err != OK:
-		return _stopped("%s could not be moved aside (%s)" % [file.get_file(), error_string(err)])
+		return "%s could not be moved aside (%s)" % [file.get_file(), error_string(err)]
 	return ""
+
+
+## A switch that cannot go on (`why`: a file held open by the running game or a virus scan, a full disk) is undone
+## (the 2026-12-01 launcher review, F2): the journal's removals and moves, last first, each one that was done (in this
+## run or a broken earlier one) is renamed back, and the journal is deleted. The install is then the release it was,
+## whole, so Offline start and Go back work again, and the verified files wait in .update/ for Retry. When something
+## cannot be renamed back the journal stays and the next start finishes the switch instead.
+func _undo(journal: Dictionary, journal_path: String, why: String) -> String:
+	var failed: PackedStringArray = []
+	var removals: Array = journal.get("remove", []) if journal.get("remove") is Array else []
+	for index: int in range(removals.size() - 1, -1, -1):
+		if not removals[index] is Dictionary:
+			continue
+		var removal: Dictionary = removals[index]
+		var file: String = root.path_join(str(removal.get("file", "")))
+		var keep: String = str(removal.get("keep", ""))
+		if not keep.is_empty() and FileAccess.file_exists(root.path_join(keep)) and not FileAccess.file_exists(file):
+			if DirAccess.rename_absolute(root.path_join(keep), file) != OK:
+				failed.append(str(removal.get("file", "")))
+	var moves: Array = journal.get("moves", []) if journal.get("moves") is Array else []
+	for index: int in range(moves.size() - 1, -1, -1):
+		if not moves[index] is Dictionary:
+			continue
+		var move: Dictionary = moves[index]
+		var from: String = root.path_join(str(move.get("from", "")))
+		var to: String = root.path_join(str(move.get("to", "")))
+		var keep: String = str(move.get("keep", ""))
+		if FileAccess.file_exists(to) and not FileAccess.file_exists(from):
+			DirAccess.make_dir_recursive_absolute(from.get_base_dir())
+			if DirAccess.rename_absolute(to, from) != OK:
+				failed.append(str(move.get("to", "")))
+				continue
+		if not keep.is_empty() and FileAccess.file_exists(root.path_join(keep)) and not FileAccess.file_exists(to):
+			if DirAccess.rename_absolute(root.path_join(keep), to) != OK:
+				failed.append(str(move.get("to", "")))
+	if not failed.is_empty():
+		return _stopped("%s; and %s could not be put back" % [why, ", ".join(failed)])
+	DirAccess.remove_absolute(journal_path)
+	var line: String = "the switch could not finish: %s. Nothing changed: the install is as it was. Close the game " \
+		% why + "if it runs, then Retry"
+	_say(line)
+	return line
 
 
 func _stopped(why: String) -> String:
@@ -442,6 +487,10 @@ func _go_back() -> String:
 		return "there is no earlier release to go back to"
 	var manifest: Dictionary = record["manifest"]
 	manifest["held"] = str(record.get("replaced_by", ""))
+	var now: ReleaseManifest = ReleaseManifest.read(root)
+	if now != null:
+		var earlier: ReleaseManifest = ReleaseManifest.parse(JSON.stringify(manifest))
+		manifest["newest"] = maxi(maxi(now.newest, now.serial), maxi(earlier.newest, earlier.serial))
 	var running: Dictionary[String, bool] = _running_files(ReleaseManifest.read(root))
 	running.merge(_running_files(ReleaseManifest.parse(JSON.stringify(manifest))))
 	var moves: Array[Dictionary] = []

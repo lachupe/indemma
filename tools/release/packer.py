@@ -32,6 +32,7 @@ import os
 import re
 import struct
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import packs as pack_rules  # noqa: E402
@@ -329,6 +330,8 @@ def main(argv):
     parser.add_argument("--previous")
     parser.add_argument("--date", default=datetime.date.today().strftime("%Y.%m.%d"))
     parser.add_argument("--release")
+    parser.add_argument("--serial", type=int, default=None,
+                        help="the release's serial (a whole number that only grows; default: now, in UTC seconds)")
     parser.add_argument("--whole", action="store_true",
                         help="ship every exported store file, not only the release set (a test build)")
     args = parser.parse_args(argv)
@@ -393,7 +396,11 @@ def main(argv):
     clashes = flat_clashes(entries)
     if clashes:
         raise SystemExit(f"packer: files of one flat name with different bytes: {', '.join(clashes)}")
-    manifest = {"schema": 1, "release": release, "platform": args.platform, "packs": entries}
+    # The serial is signed with the manifest: a launcher never installs a release whose serial is below the newest it
+    # installed (a replay of an older signed release, FEAT.424 rollback protection). Time in seconds only grows.
+    serial = args.serial if args.serial is not None else int(time.time())
+    manifest = {"schema": 1, "release": release, "kind": "base", "serial": serial, "platform": args.platform,
+                "packs": entries}
     os.makedirs(os.path.join(args.out, "packs"), exist_ok=True)
     with open(os.path.join(args.out, "packs/manifest.json"), "w") as handle:
         json.dump(manifest, handle, indent="\t")

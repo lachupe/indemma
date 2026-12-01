@@ -72,6 +72,20 @@ host ships an executable to every player at the next start; it is cheap now and 
   updates are automatic or not. "Never backwards" holds: nothing is fetched or switched then, not even a newer base
   while its delta does not answer. With nothing installed, and for a download that breaks mid-way, the one automatic
   retry and Retry stay.
+- **No older release, signed or not** (the launcher review 2026-12-01, `storage/launcher-review-1201/findings.md` F1;
+  the user, 20:50: "Fix launcher right now"). Every published manifest carries a signed `serial` (a whole number that
+  only grows: packer.py's build time in seconds, or `--serial`; merge.py takes the highest input's) and its `kind`
+  (`base` or `delta`). The installed manifest keeps `newest`, the highest serial the install ever took; Go back keeps it.
+  A remote release whose serial is below it is not installed: the launcher stays on the installed release and says so
+  (a replay of an older signed release, an older delta of the same base, or the base alone while a newer delta is
+  installed and the delta host answers 404). A base of kind delta is refused, a delta of kind base ignored. A new
+  delta must be published with a higher serial than the base; a new base retires the delta (its serial is higher).
+- **A switch that cannot finish is undone** (F2): when a move, a move aside, a removal or the manifest write fails
+  (on Windows a file the running game or a virus scan holds), the journal's done steps are renamed back last first and
+  the journal deleted: the install is whole on the release it was (Offline start and Go back work), the verified files
+  wait in `.update/` for Retry. Only when a step cannot be put back does the journal stay for the next start.
+- **File names** (F14): a manifest's file may not end a piece in a dot or space, name `.update*` or `.previous` in any
+  case, nor the launcher's own `launcher.cfg`, `launcher-settings.cfg`, `packs/manifest.json`.
 
 ## Sources
 FEAT.424 (Decisions, slice 3); the review `storage/reviews/2026-12-01/launcher.md` (findings 1-14); ADR 0177, 0179,
