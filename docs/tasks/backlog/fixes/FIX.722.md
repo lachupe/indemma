@@ -1,14 +1,11 @@
 ---
 id: "FIX.722"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/land-mmapper-gui-guard"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.722 — land.sh --mmapper pushed a branch without the GUI onto the user's MMapper Indemma

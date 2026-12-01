@@ -1,13 +1,11 @@
 ---
 id: "FEAT.158"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/exits"
 legacy_id: "FEAT.158"
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: c0bd3c161 (2026-10-29) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.158 — One-way kind on EdgeWay, read-only, with the one-ways census as a tool (one-ways study step 1)

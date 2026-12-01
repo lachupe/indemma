@@ -44,6 +44,13 @@ class AddAndRetire(Scratch):
         assets.change_set(self.root, LIB, ["assets/props/kit/Rock.glb"], add=False)
         self.assertEqual(rs.listed(self.root, "props"), {"kit/Tree.glb"})
 
+    def test_add_to_a_pack_without_a_list_is_refused_not_cut_to_one_file(self):
+        """FEAT.440 review finding 9: a pack without a list ships whole; the first add must not make it that one file."""
+        with self.assertRaises(ValueError) as stop:
+            assets.change_set(self.root, LIB, ["assets/props/kit/Tree.glb"], add=True)
+        self.assertIn("no release list", str(stop.exception))
+        self.assertIsNone(rs.listed(self.root, "props"))
+
     def test_a_file_outside_the_library_or_every_pack_is_refused(self):
         with self.assertRaises(ValueError):
             assets.change_set(self.root, LIB, ["assets/props/kit/Missing.glb"], add=True)
@@ -97,6 +104,15 @@ class Reserve(Scratch):
         assets.mark(self.root, LIB, ["assets/props/kit/Tree.glb"], None)
         self.assertEqual(set(rs.reservations(self.root, "props")), {"kit/Rock.glb"})
         self.assertIn("kit/Tree.glb", rs.listed(self.root, "props"), "unreserving keeps the file released")
+
+    def test_retire_guards_see_a_path_in_any_spelling(self):
+        """Finding 8: ./assets//props/kit/Rock.glb, an absolute path and res:// are the reserved file, not a new one."""
+        rs.write(self.root, "props", "assets/props", ["kit/Rock.glb"], {"kit/Rock.glb": "FEAT.242"})
+        for spelling in ("./assets/props/kit/Rock.glb", "assets//props/kit/Rock.glb", "res://assets/props/kit/Rock.glb",
+                         os.path.join(self.root, "assets/props/kit/Rock.glb")):
+            with mock.patch.object(assets, "ROOT", self.root), mock.patch.object(assets, "library", return_value=LIB):
+                self.assertEqual(assets.main(["retire", spelling]), 1, spelling)
+            self.assertEqual(rs.listed(self.root, "props"), {"kit/Rock.glb"}, spelling)
 
     def test_retire_refuses_a_reserved_file(self):
         rs.write(self.root, "props", "assets/props", ["kit/Rock.glb"], {"kit/Rock.glb": "FEAT.242"})

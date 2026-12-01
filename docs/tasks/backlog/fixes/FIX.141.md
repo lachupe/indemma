@@ -1,7 +1,7 @@
 ---
 id: "FIX.141"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bugfix"
 legacy_id: "FIX.141"
@@ -9,8 +9,6 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "1328-1330"
-stage: "shots"
-stage_note: "landed on main: b216fc366 (2026-10-13) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.141 Renting turns the filtered Log into a full transcript

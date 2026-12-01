@@ -6,9 +6,6 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Asset reshaping"
-stage: "shots"
-branch: "feat/asset-split-440"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.440 — Store split (library, release, closed), in-use census, one base plus one delta on R2, zstd, import/check/checkout/install skills (ADR 0193)

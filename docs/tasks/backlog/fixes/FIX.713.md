@@ -1,14 +1,11 @@
 ---
 id: "FIX.713"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/godot-slot-exclusive-yield"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.713 — godot_slot.sh: an outside --exclusive waiter held the head of the queue while a package ran (50-min deadlock, 2026-11-29 21:43-22:33)

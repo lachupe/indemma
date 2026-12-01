@@ -111,13 +111,15 @@ func _request(url: String, part: String, answer_within: int) -> Error:
 			return _fail(null, ERR_FILE_CANT_WRITE, "the part %s cannot be written" % part)
 		offset = into.get_position()
 	var current: String = url
+	# One deadline for the whole read, every redirect hop and, for a manifest (no part), its body too (the 2026-12-01
+	# review, F11); a download's body keeps its idle limit instead.
+	var deadline: int = Time.get_ticks_msec() + answer_within
 	for _hop: int in REDIRECTS + 1:
 		var parts: PackedStringArray = split_url(current)
 		if parts.is_empty():
 			return _fail(into, ERR_INVALID_PARAMETER, "not an http(s) address: " + current)
 		if parts[0] == "http" and not allow_plain:
 			return _fail(into, ERR_UNAUTHORIZED, "plain http refused: " + current)
-		var deadline: int = Time.get_ticks_msec() + answer_within
 		var client := HTTPClient.new()
 		var err: Error = client.connect_to_host(parts[1], parts[2].to_int(),
 			TLSOptions.client() if parts[0] == "https" else null)
@@ -155,7 +157,7 @@ func _request(url: String, part: String, answer_within: int) -> Error:
 		elif code != 200 and code != 206:
 			client.close()
 			return _fail(into, ERR_FILE_NOT_FOUND if code == 404 else ERR_QUERY_FAILED, "HTTP %d" % code)
-		err = await _read_body(client, into)
+		err = await _read_body(client, into, deadline if into == null else 0)
 		client.close()
 		return _close(into, err)
 	return _fail(into, ERR_LINK_FAILED, "too many redirects")
@@ -163,7 +165,7 @@ func _request(url: String, part: String, answer_within: int) -> Error:
 
 ## Reads the body into the part (or _body). OK only when it came whole: every byte the server named, or a chunked
 ## body to its end; an early close is ERR_CONNECTION_ERROR (the part kept), a write that fails ERR_FILE_CANT_WRITE.
-func _read_body(client: HTTPClient, into: FileAccess) -> Error:
+func _read_body(client: HTTPClient, into: FileAccess, deadline: int = 0) -> Error:
 	var named: int = client.get_response_body_length()
 	if into == null and named > _cap:
 		last_why = "a body of %d bytes, over %d" % [named, _cap]
@@ -171,6 +173,9 @@ func _read_body(client: HTTPClient, into: FileAccess) -> Error:
 	var got: int = 0
 	var heard: int = Time.get_ticks_msec()
 	while client.get_status() == HTTPClient.STATUS_BODY:
+		if deadline > 0 and Time.get_ticks_msec() > deadline:
+			last_why = "no whole answer in time"
+			return ERR_TIMEOUT
 		client.poll()
 		var chunk: PackedByteArray = client.read_response_body_chunk()
 		if chunk.is_empty():
