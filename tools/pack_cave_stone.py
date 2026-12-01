@@ -78,11 +78,29 @@ def pack(src, out):
     return made
 
 
+def measure(out):
+    """{stone: (relief, grain)} of the stacked albedo_height array: the land's rock's mean height step and light-and-dark spread over each
+    slice's own, at most 1 (cave_shell_top.gdshader STONE_RELIEF, STONE_GRAIN; FIX.777)."""
+    import numpy as np
+    image = np.asarray(Image.open(os.path.join(out, "cave_stones_albedo_height.png")).convert("RGBA"), float) / 255.0
+    rows = {}
+    for k, stone in enumerate(LAYERS):
+        part = image[k * SLICE:(k + 1) * SLICE]
+        rows[stone or "rock"] = (np.abs(np.diff(part[..., 3], axis=1)).mean(), part[..., :3].mean(-1).std())
+    step, spread = rows["rock"]
+    return {stone: (round(min(1.0, step / s), 2), round(min(1.0, spread / d), 2)) for stone, (s, d) in rows.items()}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--src", default=None, help="keep/, which holds each stone's download folder (default: the machine's keep/)")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "mountain"))
+    ap.add_argument("--measure", action="store_true", help="print each surface's relief and grain share (the shader's STONE_RELIEF, STONE_GRAIN)")
     args = ap.parse_args(argv)
+    if args.measure:
+        for stone, (relief, grain) in measure(args.out).items():
+            print("%-6s relief %.2f grain %.2f" % (stone, relief, grain))
+        return 0
     for path in pack(args.src or default_src(), args.out):
         print("wrote", path, os.path.getsize(path), "bytes")
     return 0
