@@ -1,7 +1,7 @@
 ---
 id: "FEAT.441"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -76,10 +76,16 @@ start after the first release under the new names.
 
 ## Handoff / resume
 
-Updated: 2026-12-01 CET
-Commit: prep/indemma-names (fallbacks, UserDataMigration, `rename_repos.py --names`; not applied)
-Implemented: the fallbacks and the migration (working under either name), the names pass of the tool, its tests
-Validation: see the hand-over of prep/indemma-names
-Next action: land prep/indemma-names; in the FEAT.448 freeze run `--names --siblings --apply` (runbook step 3), then
-check the dry run's "stays" list once more
-Blockers / unverified: the first release under the new names (the launcher replacing mume3d.* by indemma.* in an install)
+Updated: 2026-12-01 21:55 CET
+Commit: feat/indemma-names-last (this commit); the names pass itself landed in the rename (FEAT.448, main aed458f61)
+Implemented: everything in the scope landed with the rename. Measured on main 7ad524752: `git grep -i mume3d` outside
+the history folders finds only the tool's "stays" list (MMapper's branch `mume3d`, the Cloudflare Worker, D1, bucket and
+workers.dev host, `rename_repos: keep` fallbacks, UserDataMigration's old names and its test, dated study paths in
+data/overlays and data/world/readings) and 232 ticket records (history). Player-facing, checked: project name
+"Indemma", the launcher's window "Indemma launcher", the User-Agent "indemma-launcher", the boot splash ("Indemma,
+Starting...", seen), release files indemma.*. This commit fixes the last two: the web export's page description
+("MUME 3D map explorer." -> "Indemma, a 3D window on MUME.") and a test comment naming the old user folder.
+Validation: the grep above; quick gate on this branch
+Next action: none; a look at the launcher and game window titles comes with the first release build (FEAT.418)
+Blockers / unverified: none for players: no release under the old names was ever installed, so no install has
+mume3d.* files for the launcher to replace
