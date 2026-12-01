@@ -61,7 +61,7 @@ class HandLinesLegacyTest(unittest.TestCase):
         counts = legacy_lines()
         total = sum(counts.values())
         self.assertLessEqual(total, ceiling, "legacy hand lines (no `anchor`) rose to %d over the ceiling %d: write new hand "
-                             "lines in the exact form (docs/manual/curate-rooms.md, ADR 0210); by layer: %s" % (total, ceiling, counts))
+                             "lines in the exact form (ADR 0210; its recipe is in docs/manual/curate-rooms.md); by layer: %s" % (total, ceiling, counts))
 
 
 if __name__ == "__main__":

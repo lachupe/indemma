@@ -730,3 +730,4 @@ action_receipt_smoke fast
 launcher_run_smoke fast
 launcher_http_smoke fast
 user_data_migration_smoke fast
+exact_hand_smoke fast
