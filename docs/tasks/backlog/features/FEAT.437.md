@@ -60,3 +60,7 @@ Slice 3, examine (branch feat/inplay-437-examine): the name, then the condition 
   other verbs by the subject; the action column goes under the left one where the region is narrower than both
   (stack()). examine_popup_smoke's mark press had looked the button up as "mark.friend" (Godot names it "mark_friend")
   and so never ran: it runs now. Tests: examine_popup_smoke, examine_marks_smoke, lockpick_examine_smoke.
+Slice 8, zone card (branch feat/inplay-437-zone): the Zone's name first (as it was); where the room beside the room
+  panel cannot hold the painting at its least height beside the text, the card stacks: the painting with its credit
+  under it, over the text, a column wide, the painting at most half the height (stack(), fit_stacked()); side by side
+  again where there is room. Tests: zones_smoke (stacked on a narrow screen, fits, back side by side).
