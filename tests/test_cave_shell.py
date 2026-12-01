@@ -199,6 +199,49 @@ class Rules(unittest.TestCase):
         self.assertEqual((tone.surface_of(floor_only), tone.floor_surface_of(floor_only)), ("hewn", "mud"))
         self.assertEqual(tone.surface_of(room(1, 0, 0, stone="ice", ground=("earth", "earth"))), "ice")
 
+    def test_a_troll_hold_is_dug_for_trolls_three_metres_tall(self):
+        """FEAT.453 B (the user: "warrens has to host huge almost 3m big trolls"): a troll hold by its area's or its own name stands taller and
+        wider, its ways broader; a plain cave keeps its size."""
+        self.assertEqual(R.folk_of("Narrow Tunnel", "the Troll Warrens"), "troll")
+        self.assertEqual(R.folk_of("Lair of the Hill Trolls", "Southern Mirkwood"), "troll")
+        self.assertEqual(R.folk_of("Ruined Troll-hole", "the Trollshaws"), "troll")
+        self.assertEqual(R.folk_of("Narrow Tunnel", "the Trollshaws"), "")
+        self.assertEqual(R.folk_of("Mine Shaft", "Moria"), "")
+        for chamber in (False, True):
+            plain, troll = room(1, 10, 10, chamber=chamber), room(1, 10, 10, chamber=chamber, folk="troll")
+            p, t = place([plain]), place([troll])
+            self.assertEqual(mesh.own_height(p, plain), mesh.HEIGHT["chamber" if chamber else "passage"])
+            self.assertGreaterEqual(mesh.own_height(t, troll), 4.5 if not chamber else 5.6)
+            fp, ft = StoreyField(p, 0), StoreyField(t, 0)
+            cx, cy = plain.centre
+            across = np.linspace(cx - 8, cx + 8, 65)
+            wide_plain = float((fp(across, np.full(across.shape, cy)) < 0).sum()) * 0.25
+            wide_troll = float((ft(across, np.full(across.shape, cy)) < 0).sum()) * 0.25
+            self.assertGreater(wide_troll, wide_plain * 1.12, chamber)
+            self.assertGreaterEqual(wide_troll, 4.0, chamber)
+        a, b = room(1, 10, 10, chamber=False, folk="troll"), room(2, 11, 10, chamber=False, folk="troll")
+        f = StoreyField(place([a, b], ways=[("1", "2")]), 0)
+        mid = np.array([(a.centre[0] + b.centre[0]) / 2])
+        side = np.linspace(-3.0, 3.0, 25)
+        self.assertTrue((f(np.repeat(mid, 25), a.centre[1] + side) < 0)[10:15].all(), "a troll way runs a body's width at least")
+
+    def test_earth_walls_dig_a_burrow_round_with_a_low_lumpy_roof(self):
+        """FEAT.453 B ("different forms of the tunnels"): earth or mud walls dug rough or left natural are a burrow; dug clean they stay finished."""
+        self.assertEqual(room(1, 0, 0, ground=("earth", "earth")).form, "burrow")
+        self.assertEqual(room(1, 0, 0, owner="rough", ground=("mud", "mud")).form, "burrow")
+        self.assertEqual(room(1, 0, 0, owner="finished", ground=("earth", "earth")).form, "finished")
+        self.assertEqual(room(1, 0, 0, ground=("", "earth")).form, "natural")
+        rock, earth = room(1, 10, 10), room(1, 10, 10, ground=("earth", "earth"))
+        rises = []
+        for r in (rock, earth):
+            f = StoreyField(place([r]), 0)
+            x, y = np.array([r.centre[0]]), np.array([r.centre[1]])
+            F = f(x, y)
+            base = mesh.heights(f, x, y)[1]
+            rises.append(float(mesh.roof_field(f, x, y, F, base, mesh.SEED)[0] - base[0]))
+        self.assertLess(rises[1], rises[0], "a burrow's roof rises less over its middle than a cave's")
+        self.assertEqual(formations.plan_room(StoreyField(place([earth]), 0), earth), [], "no dripstone in earth")
+
     def test_overlays_need_their_rock_named_and_blend_like_tones(self):
         self.assertEqual(tone.overlays_of_text("Water drips down the walls, which are thick with moss."), {"wet": 1.0, "moss": 1.0})
         self.assertEqual(tone.overlays_of_text("The air is damp. Moss grows on a log."), {})

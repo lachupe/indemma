@@ -40,11 +40,17 @@ class Finish:
     jitter: float       # share of the natural offset and size change of a room
     melt: float         # how far a way flares into a room
     soft: float         # share of the outline's smoothing it takes
+    rise: float = 1.0   # how much its roof rises away from the walls (mesh.roof_field()): a burrow's hangs nearly flat, sagging between lumps
+    lump: float = 1.0   # how big its roof's lumps are
 
 
 FINISHES = {"natural": Finish(0.55, 1.10, 0.80, 0.68, 0.44, 1.00, 2.0, 1.00),
             "rough": Finish(0.12, 0.25, 0.30, 0.62, 0.40, 0.25, 0.7, 0.35),
-            "finished": Finish(0.03, 0.06, 0.12, 0.70, 0.40, 0.05, 0.3, 0.10)}
+            "finished": Finish(0.03, 0.06, 0.12, 0.70, 0.40, 0.05, 0.3, 0.10),
+            # FEAT.453 B: a burrow dug through earth (the user: "Hewn, dirt earth tunnel etc?"; "different forms of the tunnels"): round in plan,
+            # lumpy, its roof low-domed and sagging, the earth slumped at its foot.
+            "burrow": Finish(0.30, 0.75, 1.00, 0.70, 0.46, 0.60, 1.6, 1.00, rise=0.2, lump=1.7)}
+ROUND_FORMS = ("natural", "burrow")     # forms whose ways are round tubes, not squared (way())
 WAY_CHAMBERS = 4.0              # radius of a way between two natural chambers
 WAY_NARROW = 2.6                # radius of any other way
 MELT_WIDE = 3.5
@@ -104,8 +110,8 @@ def stub(px, py, room, direction):
     """The hollow of a way out of `room`: along its walking line, ended flat STUB_PAST beyond the room's side."""
     ax, ay, bx, by = stub_line(room, direction)
     dx, dy = direction
-    far = STUB_PAST + WAY_NARROW
-    tube = way(px, py, ax, ay, bx + dx * far, by + dy * far, WAY_NARROW, room.owner != "natural")
+    far = STUB_PAST + WAY_NARROW * room.size.way
+    tube = way(px, py, ax, ay, bx + dx * far, by + dy * far, WAY_NARROW * room.size.way, room.form not in ROUND_FORMS)
     return np.maximum(tube, (px - bx) * dx + (py - by) * dy - STUB_PAST)
 
 
@@ -190,7 +196,7 @@ def way_end(room, direction):
     _ax, _ay, bx, by = stub_line(room, direction)
     dx, dy = direction
     ex, ey = bx + dx * STUB_PAST, by + dy * STUB_PAST
-    wide = WAY_NARROW + 0.6
+    wide = WAY_NARROW * room.size.way + 0.6
     return (ex - abs(dy) * wide, ey - abs(dx) * wide, ex + abs(dy) * wide, ey + abs(dx) * wide)
 
 
@@ -291,7 +297,7 @@ class StoreyField:
             out = np.hypot(np.maximum(np.abs(px - cx) - hx * 0.6, 0), np.maximum(np.abs(py - cy) - hy * 0.6, 0))
             w = 1.0 / (out ** 4 + 1.0)
             total += w
-            value += w * getattr(FINISHES[r.owner], name)
+            value += w * getattr(FINISHES[r.form], name)
         value = value / total
         if self.prepared:   # a face prepared for wall art: dressed as a finished room's
             near = np.full(px.shape, 1e9)
@@ -328,9 +334,9 @@ class StoreyField:
     def make_shape(self, r):
         cx, cy = r.centre
         hx, hy = r.half
-        f = FINISHES[r.owner]
+        f = FINISHES[r.form]
         s = self.seed
-        share = f.chamber if r.chamber else f.passage
+        share = (f.chamber if r.chamber else f.passage) * r.size.plan
         grow = 1.0 + f.jitter * 0.16 * (float(value_noise(np.array(cx / 3.7 + 1.3), np.array(cy / 3.7 + 2.9))) - 0.5) * 2
         ox = f.jitter * (float(value_noise(np.array(cx / 5.1 + s), np.array(cy / 5.1))) - 0.5) * 1.6
         oy = f.jitter * (float(value_noise(np.array(cx / 5.1), np.array(cy / 5.1 + s))) - 0.5) * 1.6
@@ -397,11 +403,11 @@ class StoreyField:
             d = np.minimum(d, self.room_shape(qx, qy, r))
         for a, b, _, path in self.links:
             ra, rb = self.place.rooms[a], self.place.rooms[b]
-            natural = ra.owner == "natural" and rb.owner == "natural"
+            natural = ra.form in ROUND_FORMS and rb.form in ROUND_FORMS
             wide = natural and ra.chamber and rb.chamber
-            radius = WAY_CHAMBERS if wide else WAY_NARROW
-            melt = MELT_WIDE if wide else min(FINISHES[ra.owner].melt, FINISHES[rb.owner].melt) + (0.0 if natural else 0.3)
-            square = ra.owner != "natural" and rb.owner != "natural"
+            radius = (WAY_CHAMBERS if wide else WAY_NARROW) * max(ra.size.way, rb.size.way)
+            melt = MELT_WIDE if wide else min(FINISHES[ra.form].melt, FINISHES[rb.form].melt) + (0.0 if natural else 0.3)
+            square = ra.form not in ROUND_FORMS and rb.form not in ROUND_FORMS
             line = np.full(px.shape, 1e9)
             for i in range(len(path) - 1):
                 line = np.minimum(line, way(qx, qy, *path[i], *path[i + 1], radius, square))
@@ -414,17 +420,17 @@ class StoreyField:
         if far is not None:
             d = smin(d, far, VAST_MELT)
         for r, direction, _, _ in self.stubs:
-            d = smin(d, stub(qx, qy, r, direction), FINISHES[r.owner].melt)
+            d = smin(d, stub(qx, qy, r, direction), FINISHES[r.form].melt)
         return qx, qy, d
 
     def cut_into(self, px, py, base, cuts):
         """The field with hidden ways `cuts` cut, from common()'s `base`; `base` is read, never changed."""
         qx, qy, d = base
         for r, direction, _, _ in cuts:     # unbent: a cut is no walking line, so the wander runs whole round it and would carry its end on past the patch
-            d = smin(d, stub(px, py, r, direction), FINISHES[r.owner].melt)
+            d = smin(d, stub(px, py, r, direction), FINISHES[r.form].melt)
         paths = self.cut_paths if cuts else []
         for ra, rb, path in paths:
-            d = smin(d, self.path_hollow(px, py, ra, rb, path), min(FINISHES[ra.owner].melt, FINISHES[rb.owner].melt))
+            d = smin(d, self.path_hollow(px, py, ra, rb, path), min(FINISHES[ra.form].melt, FINISHES[rb.form].melt))
         opened = {frozenset((r.id, str(o))) for r, _d, _w, o in cuts}     # a hidden way between two shell rooms: no rib between them once it shows
         for a, b, (x0, y0, x1, y1) in self.ribs:
             if frozenset((a, b)) in opened:
@@ -449,10 +455,10 @@ class StoreyField:
     @staticmethod
     def path_hollow(px, py, ra, rb, path):
         """The hollow of a way along `path` [(x, y)] between rooms `ra` and `rb`: narrow, square in dug rock."""
-        square = ra.owner != "natural" and rb.owner != "natural"
+        square = ra.form not in ROUND_FORMS and rb.form not in ROUND_FORMS
         line = np.full(px.shape, 1e9)
         for i in range(len(path) - 1):
-            line = np.minimum(line, way(px, py, *path[i], *path[i + 1], WAY_NARROW, square))
+            line = np.minimum(line, way(px, py, *path[i], *path[i + 1], WAY_NARROW * max(ra.size.way, rb.size.way), square))
         return line
 
     def guarded(self):

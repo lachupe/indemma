@@ -86,7 +86,7 @@ def own_height(place, r):
     if r.ceiling > 0:
         return r.ceiling
     tall = HEIGHT["high"] if r.name.lower().startswith(HIGH) else HEIGHT["chamber" if r.chamber else "passage"]
-    tall -= min(r.ceiling, 0.0)      # a reading's rise over the kind
+    tall = tall * r.size.height - min(r.ceiling, 0.0)      # its folk's (FOLK_SIZE), and a reading's rise over the kind
     for o in place.rooms.values():
         if o.storey == r.storey + 1 and min(o.west + o.width, r.west + r.width) > max(o.west, r.west) \
                 and min(o.south + o.height, r.south + r.height) > max(o.south, r.south):
@@ -225,10 +225,12 @@ def seed_of(f):
     return getattr(f, "seed", SEED)
 
 
-def roof_field(X, Y, F, base, soft, seed):
-    """The cave's rough ceiling over `base`: it rises away from the walls. What hangs from it reads this same height."""
-    return base + soft * (np.clip(-F, 0, 6) * 0.22 + (value_noise(X / 5.3 + seed, Y / 5.3) - 0.5) * 1.1
-                          + (value_noise(X / 2.4, Y / 2.4 + 4.4) - 0.5) * 0.35)
+def roof_field(f, X, Y, F, base, seed):
+    """The cave's rough ceiling over `base`: it rises away from the walls, as much as the rooms' forms let it (Finish.rise), lumpy by their
+    Finish.lump. What hangs from it reads this same height."""
+    soft, rise, lump = (f.blended(X, Y, name) for name in ("soft", "rise", "lump"))
+    return base + soft * (np.clip(-F, 0, 6) * 0.22 * rise + lump * ((value_noise(X / 5.3 + seed, Y / 5.3) - 0.5) * 1.1
+                                                                   + (value_noise(X / 2.4, Y / 2.4 + 4.4) - 0.5) * 0.35))
 
 
 def keeps_own_floor(f, X, Y):
@@ -624,7 +626,7 @@ def jambs(f, seed=SEED, wall=None):
             px, py = columns(side, a, b, step)
             F = f(px, py)
             _fl, ce = heights(f, px, py)
-            roof = roof_field(px, py, F, ce, f.blended(px, py, "soft"), seed) - LINTEL_LAP
+            roof = roof_field(f, px, py, F, ce, seed) - LINTEL_LAP
             over = built.floor + BUILT_CEILING
             if (over > roof).any():
                 high = strip(high, px, py, np.minimum(roof, over), over, step)
@@ -762,7 +764,7 @@ def build(f, seed=SEED):
     CF = f(CX, CY)
     floor, CE = heights(f, CX, CY)
     soft = f.blended(CX, CY, "soft")
-    roof = roof_field(CX, CY, CF, CE, soft, seed)
+    roof = roof_field(f, CX, CY, CF, CE, seed)
     ground = grid_mesh(CX, CY, floor_field(f, CX, CY, CF, seed), (CF < 0.9) & ~keeps_own_floor(f, CX, CY), True)
     ground = (on_outline(f, ground[0]), ground[1])
     share = unseen_share(f, CX, CY)      # by cell, so that every cell is either rock or darkness and no gap runs between the two

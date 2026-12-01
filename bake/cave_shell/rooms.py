@@ -17,6 +17,29 @@ from bake.cave_shell import space, tone, ways
 from bake.mapxml import default_map, read_map
 
 CELL = 16.0
+
+
+@dataclass(frozen=True)
+class Size:
+    """A hollow's size for its folk, over the plain cave's: ceiling (mesh.HEIGHT), plan (field.room_shape()'s share), ways' radius, and the
+    headroom what hangs keeps over the walk (formations.HEAD)."""
+    height: float = 1.0
+    plan: float = 1.0
+    way: float = 1.0
+    head: float = 1.0
+
+
+# FEAT.453 B (the user, 2026-12-01: "Note, that warrens has to host huge almost 3m big trolls. It seems quite small at the moment."): a troll
+# hold's hollows stand for trolls about 3 m tall (Trix, 3.75 m). One unit is one metre (docs/current/assets-and-models.md): passages about
+# 4.6 m high and 4 m and more across, chambers near 6 m, a high hall 7.4.
+FOLK_SIZE = {"": Size(), "troll": Size(height=1.32, plan=1.22, way=1.3, head=1.5)}
+# A troll hold: its area's name or its own names trolls (the Troll Warrens; Troll Lair, Troll Burrow, Lair of the Hill Trolls...).
+TROLL_WORDS = re.compile(r"\btrolls?\b|\btroll(?:-|'s\b)|\btrollish\b", re.I)
+
+
+def folk_of(name, area):
+    """Who a room was dug for: "troll" where its area or its name names trolls, else ""."""
+    return "troll" if TROLL_WORDS.search(area or "") or TROLL_WORDS.search(name or "") else ""
 OWNED_KITS = {"": "natural", "cut_rock": "rough"}
 FINISHES = ("natural", "rough", "finished")
 CAVE_TERRAINS = ("TUNNEL", "CAVERN", "INDOORS")
@@ -147,6 +170,7 @@ class Room:
     tone: str = ""           # what its text says of its rock (tone.TONES)
     stone: str = ""          # what its text makes its walls: "ice" or "" (tone.stone_of_text(); the frame's stone, tone.stone_of())
     named_growth: bool = False   # its text names dripstone: it grows more (formations.py)
+    folk: str = ""                 # who it was dug for, by the area's or its own name (folk_of(), FOLK_SIZE): "troll" or ""
     ground: tuple = ("", "")       # (walls, floor) its words dig through earth or mud (tone.ground_of_text(), FEAT.453 B)
     overlays: dict = field(default_factory=dict)   # {overlay: 0..1} its words lay over its rock (tone.overlays_of_text(), FEAT.453)
     tint: tuple = (1.0, 1.0, 1.0)  # its surface's colour over the frame's rock, in linear light (tone.tint_of(); set by step.py)
@@ -160,6 +184,18 @@ class Room:
     @property
     def half(self):
         return (self.width * CELL / 2, self.height * CELL / 2)
+
+    @property
+    def form(self):
+        """The shape of its hollow (field.FINISHES): its finish, a burrow where earth or mud walls are dug rough or left natural (FEAT.453 B)."""
+        if self.owner in ("natural", "rough") and self.ground[0]:
+            return "burrow"
+        return self.owner
+
+    @property
+    def size(self):
+        """How much bigger its hollow is drawn for who lives there (FOLK_SIZE)."""
+        return FOLK_SIZE[self.folk]
 
     @property
     def wet(self):
@@ -553,6 +589,7 @@ def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot
         room.named_growth = bool(GROWTH_WORDS.search(names[k].get("desc", "") if k in names else ""))
         room.stone = tone.stone_of_text(names[k].get("desc", "") if k in names else "")
         room.overlays = tone.overlays_of_text(names[k].get("desc", "") if k in names else "")
+        room.folk = folk_of(names[k].get("name", ""), names[k].get("area", "")) if k in names else ""
         room.ground = tone.ground_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.art_sides = art.get(k, ())
     place = Place(frame, rooms, top=float(pilot.get("top", 2.6)))
