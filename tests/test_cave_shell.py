@@ -175,6 +175,30 @@ class Rules(unittest.TestCase):
         one = tone.layers_at(StoreyField(place([room(1, 10, 10)]), 0), np.array([165.0]), np.array([165.0]))
         self.assertEqual(list(one[0, :3]), [0, 0, 255])
 
+    def test_earth_and_mud_are_what_the_hollow_is_dug_through_never_a_likeness_or_a_heap(self):
+        """FEAT.453 B, the rooms' own sentences (by id): earth beside what holds the room, dug through it, or in its name; mud where it is
+        named wet or is mud or clay; a floor alone is the floor's."""
+        cases = {
+            "6858": ("Lair of the Earth Trolls", "Crude wooden supports hold up a massive ceiling of hard dirt and roots.", ("earth", "earth")),
+            "115414": ("Tunnel", "The walls, though hard, seem to be made of densely packed earth rather than rock.", ("earth", "earth")),
+            "7264": ("Earth Tunnel", "", ("earth", "earth")),
+            "1569": ("Muddy Tunnel", "", ("mud", "mud")),
+            "108895": ("Tunnel", "A small tunnel has been dug out through the dark soil, just below the great roots of Mirkwood.", ("earth", "earth")),
+            "102012": ("Earthy Den", "Within this den are earthen walls made of natural clay.", ("mud", "mud")),
+            "18784": ("Hall", "This massive chamber was carved out of rock as dark as wet earth.", ("", "")),
+            "34441": ("Passage", "Every potential passage looks completely choked by huge piles of stone and dirt.", ("", "")),
+            "121493": ("Rocky Cavern", "A tear-shaped cavern is here beneath the earth.", ("", "")),
+            "6854": ("Tunnel", "Splayed footprints line the dirt floor, with the occasional bone or excrement as well.", ("", "earth")),
+            "6860": ("A Stone Stair", "You are on a rough hewn staircase that is cut through the living rock.", ("", "")),
+        }
+        for key, (name, desc, want) in cases.items():
+            self.assertEqual(tone.ground_of_text(name, desc), want, key)
+        dug = room(1, 0, 0, owner="rough", ground=("earth", "earth"))
+        self.assertEqual((tone.surface_of(dug), tone.floor_surface_of(dug)), ("earth", "earth"))
+        floor_only = room(1, 0, 0, owner="rough", ground=("", "mud"))
+        self.assertEqual((tone.surface_of(floor_only), tone.floor_surface_of(floor_only)), ("hewn", "mud"))
+        self.assertEqual(tone.surface_of(room(1, 0, 0, stone="ice", ground=("earth", "earth"))), "ice")
+
     def test_overlays_need_their_rock_named_and_blend_like_tones(self):
         self.assertEqual(tone.overlays_of_text("Water drips down the walls, which are thick with moss."), {"wet": 1.0, "moss": 1.0})
         self.assertEqual(tone.overlays_of_text("The air is damp. Moss grows on a log."), {})

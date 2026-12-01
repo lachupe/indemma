@@ -44,3 +44,17 @@ Sources (fetched 2026-11-30; the zips, every map and the contact sheets kept in 
 - https://ambientcg.com/view?id=Rock050 (https://ambientcg.com/get?file=Rock050_1K-JPG.zip)
 
 Licence: CC0 1.0 Universal, as the files above. Made again by `python3 tools/pack_cave_stone.py` (channels merged only, no other change).
+
+## Cave stone: earth and mud (FEAT.453 B, 2026-12-01)
+
+Picked by look by the Caves session from eight ambientCG Ground candidates (keep/downloads/cc0-cave-earth-2026-12-01, PROVENANCE.md):
+**Ground103** for packed earth (the Troll Warrens' "hard dirt"), **Ground051** for mud and clay (the Road to Tharbad's burrows). The cave
+shell draws them where a room's words dig it through earth (`bake/cave_shell/tone.py` `ground_of_text()`). Packed by
+`tools/pack_cave_stone.py` as the stones above.
+
+| File | Made from | Channels |
+| --- | --- | --- |
+| `earth_albedo_height.png` (1024) | ambientCG **Ground103** 1K-JPG: Color, Displacement | rgb colour, a height |
+| `earth_normals.png` (1024) | Ground103 NormalGL | rg normal x, y; b 128, a 255 |
+| `mud_albedo_height.png` (1024) | ambientCG **Ground051** 1K-JPG: Color, Displacement | rgb colour, a height |
+| `mud_normals.png` (1024) | Ground051 NormalGL | rg normal x, y; b 128, a 255 |

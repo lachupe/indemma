@@ -244,6 +244,9 @@ const MAPS_KEY: String = "#mountain maps"
 const STONE_MAPS: Dictionary[String, Dictionary] = {
 	"ice": {"rock_map": "res://assets/mountain/ice_albedo_height.png", "rock_normals": "res://assets/mountain/ice_normals.png"},
 	"hewn": {"rock_map": "res://assets/mountain/hewn_albedo_height.png", "rock_normals": "res://assets/mountain/hewn_normals.png"},
+	# FEAT.453 B: ambientCG Ground103, packed earth; Ground051, mud and clay (keep/downloads/cc0-cave-earth-2026-12-01).
+	"earth": {"rock_map": "res://assets/mountain/earth_albedo_height.png", "rock_normals": "res://assets/mountain/earth_normals.png"},
+	"mud": {"rock_map": "res://assets/mountain/mud_albedo_height.png", "rock_normals": "res://assets/mountain/mud_normals.png"},
 }
 
 ## The material of a rock tinted `base`: the palette material's parameters, so that its see-through twin

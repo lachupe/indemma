@@ -85,7 +85,7 @@ def at(f, px, py):
 # or more. LAYERS is the order of the game's texture array (the file's header names it; the game reads the pictures by name,
 # RockMass.STONE_MAPS); "" is the land's own rock. Each point carries the two surfaces that weigh most round it and how much of the
 # first shows (layers_at()).
-LAYERS = ("", "ice", "hewn")
+LAYERS = ("", "ice", "hewn", "earth", "mud")
 # Over any surface, by the words: how wet the rock is and how mossy (FEAT.453 step 5's overlays; the census: wet 476 rooms, moss 109).
 # The file has four (OVERLAYS); organic (roots, slime, fungus) and mineral (ore, crystal) come with their surfaces.
 OVERLAYS = ("wet", "moss", "organic", "mineral")
@@ -94,15 +94,53 @@ OVERLAY_WORDS = {"wet": r"\b(wet|damp\w*|dripping|drips?|slick|glisten\w*|trickl
 
 
 def surface_of(room):
-    """The surface of a room's walls and ceiling (LAYERS): ice where its words make it ice, hewn where hands cut it, else the land's rock."""
+    """The surface of a room's walls and ceiling (LAYERS): ice where its words make it ice, earth or mud where they dig it through earth
+    (ground_of_text()), hewn where hands cut it, else the land's rock."""
     if room.stone == "ice":
         return "ice"
+    if getattr(room, "ground", ("", ""))[0]:
+        return room.ground[0]
     return "hewn" if room.owner in HEWN_FINISHES else ""
 
 
 def floor_surface_of(room):
-    """The surface of a room's floor: its walls' (FEAT.453 B gives a floor its own where the words name only the floor)."""
-    return surface_of(room)
+    """The surface of a room's floor: earth or mud where its words lay it so, though its walls are rock (6854: "the dirt floor"), else its
+    walls'."""
+    floor = getattr(room, "ground", ("", ""))[1]
+    return floor if floor and room.stone != "ice" else surface_of(room)
+
+
+# FEAT.453 B (census: storage caves/feat453_earth_census.json, 278 rooms by a strict reading; the proposal's keyword count, 389 earth and
+# 151 clay and mud, holds every mention): a room dug through earth. The earth word must be what the hollow is made of: beside what holds the
+# room (EARTH_HOLDERS), dug or burrowed through it, or the room's name ("Earth Tunnel", "Muddy Hole"). Not a likeness ("rock as dark as wet
+# earth", 18784), a heap in the way ("piles of stone and dirt", 34441: a fall, not the walls), nor Middle-earth.
+EARTH = r"(?:earth(?:en)?|soil|dirt|loam|clay|mud(?:dy)?|silt)"
+EARTH_HOLDERS = r"(?:walls?|ceiling|roof|sides|tunnel|passage|burrow|hole|den|cave|cavern|chamber|lair|warren|floor|ground)"
+EARTH_NEAR = (re.compile(rf"\b{EARTH_HOLDERS}\b[^.;]{{0,40}}?\b(?:of|in|from|through|into)\b[^.;]{{0,18}}?\b{EARTH}\b"),
+              re.compile(rf"\b{EARTH}\b(?:[ ,-]+\w+){{0,2}}?[ ,-]+{EARTH_HOLDERS}\b"),
+              re.compile(rf"\b(?:dug|burrowed|tunnell?ed|carved|hollowed|scooped|excavated|delved)\b[^.;]{{0,30}}?\b(?:earth|soil|clay|dirt|mud)\b"))
+EARTH_NOT = re.compile(rf"\b(?:as \w+ as|like|resembl\w+|piles? of|heaps? of|mounds? of|choked (?:with|by))\b[^.;]{{0,25}}?\b{EARTH}\b"
+                       r"|\bmiddle-earth\b|\bon earth\b|\bthe earth (?:shakes|trembles|rumbles)"
+                       r"|\b(?:beneath|under|below|deep in(?:to)?|down into) the (?:earth|ground|soil)\b")     # underground, not of earth (121493)
+EARTH_WALLS = re.compile(r"\b(?:walls?|ceiling|roof|sides|tunnel|passage|burrow|hole|den|cave|cavern|chamber|lair|warren|dug|burrowed|tunnell?ed|"
+                         r"carved|hollowed|scooped|excavated|delved)\b")
+MUD = re.compile(r"\b(?:clay|mud\w*|silt|wet|damp|dripping|ooz\w*|sodden|slimy)\b")
+
+
+def ground_of_text(name, desc):
+    """(walls, floor) a room's words make of earth: "earth", "mud" (earth named wet, or mud and clay) or "" each. A floor alone ("a dirt
+    floor") is the floor's; any holder of the hollow beside it, or a dig through it, is the walls' and the floor's."""
+    walls = floor = ""
+    for s in [(name or "").lower()] + re.split(r"[.!?]+", " ".join((desc or "").lower().split())):
+        s = EARTH_NOT.sub(" ", s)
+        hits = [m.group(0) for p in EARTH_NEAR for m in p.finditer(s)]
+        if not hits:
+            continue
+        kind = "mud" if MUD.search(s) else "earth"
+        if any(EARTH_WALLS.search(h) for h in hits):
+            walls = walls or kind
+        floor = floor or kind
+    return walls, floor or walls
 
 
 def overlays_of_text(text):
