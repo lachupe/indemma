@@ -50,3 +50,8 @@ Implemented: slice 1, room details (room_details_window.gd): opens on the descri
 Validation: developer_words_smoke (order, fold, Copy menu), room_card_smoke, room_window_interaction_smoke, window_fit_smoke; quick_gate
 Next action: slice 2, thing and hover cards (storage/ui/feat436-438-plan.md)
 Blockers / unverified: no capture taken
+Slice 4, large map (branch feat/inplay-437-map): a frame along the large map's top (minimap.gd build_frame(),
+  update_frame()): the room looked at and its zone, Find a room… (the Map menu's entry), Recenter only while dragged
+  off the room, Map ▾ (the right-click menu's View and Map sections: camera presets, Go through, Discovery mode) and
+  Close (as M). The corner map has none. No legend drawn: the map has none today (a ticket of its own if wanted). Tests:
+  minimap_smoke (frame, Recenter, Map ▾, Close), group_minimap_smoke.
