@@ -6,8 +6,9 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Release build"
-stage: "gate"
+stage: "shots"
 branch: "feat/launcher-424-offline"
+stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.424 — Release launcher: picks the renderer and graphics preset on first start by test starts, then downloads and installs the packs and updates
