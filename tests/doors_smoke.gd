@@ -492,7 +492,7 @@ func check_named_doors(map: MapCatalogue, overlay: MapOverlay) -> String:
 	said.append(check_box_slab())
 	said.append(await check_cloth_door())
 	said.append(await check_furniture_door())
-	said.append(await check_lids())
+	said.append(await check_lids(map))
 	said.append(await check_unfound_named(map, overlay))
 	return "doors by name: " + ", ".join(said)
 
@@ -607,9 +607,14 @@ func check_furniture_door() -> String:
 	RoomDoors.set_door_open(view, "east", false, false)
 	return "a bookcase %.2fx%.2f on a turning wall" % [shelf.size.x, shelf.size.y]
 
-## Ways down closed by what their names say: a sarcophagus, roots and a carpet for lids, with no rails.
-func check_lids() -> String:
+## Ways down closed by what their names say: a sarcophagus, roots and a carpet for lids, with no rails. They are secret
+## ways, which draw no lid until found (RoomExits.hidden_hatch(), ADR 0039, MAPEDIT.1239), so found first (check_unfound_named() starts afresh).
+func check_lids(map: MapCatalogue) -> String:
 	var said: PackedStringArray = []
+	var rooms: Array[String] = ["100", "110", "120"]
+	for id: String in rooms:
+		map.discovery.learn(id, "down")
+	app.window.rebuild_rooms(rooms)
 	for pair: Array in [["100", "furniture"], ["110", "growth"], ["120", "cloth"]]:
 		if pair[1] != "cloth" and not NatureKit.available():
 			continue

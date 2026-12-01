@@ -61,3 +61,13 @@ Implemented: none
 Validation: none
 Next action: find where side_compose/side_kits learn `secret` for an edge, and add the face it is secret from.
 Blockers / unverified: how many one-sided secrets stand in kit walls on the shipped map (a census, first step).
+
+2026-12-02 01:00, the Release build session, branch fix/lids-775:
+- doors_smoke: green. Its three ways down (100 sarcophagus, 110 roots, 120 carpet) are HIDDEN doors, and since
+  MAPEDIT.1239 (ADR 0039) a secret way not found draws no lid (RoomExits.hidden_hatch()); the test predates that rule.
+  check_lids() now finds the three first (discovery.learn), so it checks the found lid's family, as the rule draws it.
+- side_one_drawer_smoke "117986:north no_record": not fixed here. The bake has the edge (edges.json.gz
+  `117986:north|`, closed, no room across, coarse "" by "short chain"), but side_pieces.bin neither lays pieces for
+  it nor holds it, so the client's edge_index lacks the key (SidePieces.drawer_of() -> no_record). Its east side is
+  Bree's hedge (117986:east|118006:west, kind hedge). The fix is in the bake (bake/side_pieces.py: why this edge gets
+  no pieces and no held reason since the breehedge3 bake a31f452d1) and needs a bake to show.
