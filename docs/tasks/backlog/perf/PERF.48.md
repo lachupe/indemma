@@ -6,6 +6,8 @@ priority: "P0"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "perf/bake-speed-c0"
 ---
 
 # PERF.48 — The world bake much faster: cave shell pooled, exact savings, empty-reach landings bake nothing, content keys, C++ where it keeps bytes
@@ -79,11 +81,32 @@ Package total (~54 min today) should fall to ~30 min for a typical landing.
 ## Handoff / resume
 
 Updated: 2026-12-01 CET
-Commit: none (draft outside the repository)
-Implemented: nothing; plan written.
-Validation: n/a
-Next action: Fable review of the plan; then slice A1 (cave shell frames in parallel).
-Blockers / unverified: the ID freeze (file after RENAME DONE); the stage-2 resume miss's cause is not yet found (plan F5).
+Branch: perf/bake-speed-c0 (steps 1 and 2 of the order below: H0 and C0), commits e50410b0a (H0) and 8c3bdbaff (C0)
+Implemented:
+- H0: `tools/cave_shell_identity.py` (make / check / show; tests/test_cave_shell_identity.py). Reference from main ef6f80f30 in
+  `<storage>/cave-shell-identity/reference.json` (copy `reference-ef6f80f30.json`): 7 frames, 439 blocks. After a world-changing
+  cave shell landing (FEAT.453's CSH6), remake it on the new main: `python3 tools/cave_shell_identity.py make --force`. For a
+  switched swap (C1b): `make --env SWITCH=0`, `check --env SWITCH=1`.
+- C0: bake/cave_shell/field.py, the review's four savings (room outline numbers once a field, vast() early out, one clearance()
+  per distance(), a patch's common part once).
+Validation: `check` IDENTICAL on all 7 frames (every unpacked and packed block, header row, zones; seed 0), quick set also seed 1.
+CPU seconds, one core, arch shared with other sessions (load 7-10):
+
+| Frame | Before (ef6f80f30) | After C0 | Ratio |
+|---|---|---|---|
+| space:goblin-town | 276.6 | 171.5 | 0.62 |
+| space:moria | 272.2 | 202.3 | 0.74 |
+| space:the-old-orc-caves | 7.6 | 5.3 | 0.70 |
+| space:dark-cave | 4.0 | 2.5 | 0.63 |
+| space:sloping-corridor | 1.5 | 1.3 | 0.88 |
+| space:the-zaugurz-outpost | 3.1 | 2.0 | 0.62 |
+| space:the-last-bridge-fortress | 3.1 | 2.2 | 0.70 |
+| total | 568.2 | 387.1 | 0.68 |
+
+`bake/stale.py`: stale from planes (code:planes and code:world, bake/cave_shell/field.py): the code key sees the change; the
+world is byte-identical on the frames checked, a full cave_shell.bin compare comes with the package bake.
+Next action: step 3, A1+A2 (the pool), after FEAT.453 lands and the reference is remade on it.
+Blockers / unverified: no full 602-frame compare (the package bake's compare.py is that proof); the stage-2 resume miss (plan F5).
 
 ## Order after the Fable review (2026-12-01, docs/tasks/bake-speed/fable-review.md; supersedes the plan's order)
 
@@ -98,5 +121,13 @@ Blockers / unverified: the ID freeze (file after RENAME DONE); the stage-2 resum
 6. The edge bake (205 s each release) profiled and threaded; verify in parallel.
 7. C++ (the user's third point) moves to the planes join and the edge bake after a profile. NOT the cave shell: on arch numpy's
    exp, ** and arctan2 differ from libm in about 5 % of values (measured), so a cave-shell kernel cannot keep the world identical.
+8. C1b (the user, 2026-12-01: "Well, call numpy from c++, if its not slowing us down much"): a C++ kernel for the cave field where
+   exp, ** and arctan2 come from numpy-identical routines: either batched numpy ufunc calls on whole arrays, or numpy's own
+   SVML-derived AVX-512 code linked into the kernel; never per-element Python calls. Built with -ffp-contract=off and no fast-math.
+   Proof: a parity test on 10^8 values per function, plus H0 (`tools/cave_shell_identity.py make --env SWITCH=0`, then
+   `check --env SWITCH=1`).
+9. T1: every package logs the bake time per stage, and the landing report flags a stage that grows more than about 20 %; each stage
+   gets a time budget. Measured from the package logs: the daily average went from 19 to 44 min between 11-24 (the cave shell entered
+   the release bake) and 11-29.
 Expected: a full release from about 37 to about 24-25 minutes after steps 1-3; the typical-landing target (at most 900 s) also needs
 steps 5-6 and the later incremental slices.
