@@ -63,3 +63,8 @@ Implemented: nothing
 Validation: none
 Next action: P1, P3, G1, K1, L1, A1, LO1 as one or two branches; X1 after a live look; X2 with the user
 Blockers / unverified: every finding read from code, none run
+X2 decided (the user, 2026-12-02, asked "Play now anyway: … should it offer it for a character in danger?"): "This
+  might be a good idea. If we can make sure that controls and/or transcript works". So: yes, Play now anyway, on the
+  condition that the commands (the command line and the movement keys) and the transcript work while the world is
+  still loading; to be built with the Play hold (ADR 0209), with a test that sends a command and reads MUME's reply
+  before the world is up.

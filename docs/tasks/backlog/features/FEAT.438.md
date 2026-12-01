@@ -51,3 +51,7 @@ Slice 1, data collection (branch feat/consent-438-data): the dialog leads with t
   with one new line while in: "To leave the program, press Leave below." The headings and that line are the only new
   words: the user approves the program's wording (FEAT.281). FEAT.442 (the consent as the guide's last page) can
   reuse SENT/WHEN/PRIVATE. Tests: finds_share_smoke (order, state first, the leave line), window_region_smoke.
+Opt out (branch fix/438-optout; the user, 2026-12-02, on "To leave the program, press Leave below": "I dont get it -
+  why leave? There should be an option to opt-out from the data capture."): while in, the button is Opt out (was
+  Leave) and the line says "To opt out of data collection, press Opt out below: nothing more is sent from this
+  install." Out of the program nothing is sent at all (When), with Join and Not now as before. Tests: finds_share_smoke.
