@@ -1017,8 +1017,13 @@ func _door_words(catalogue: MapCatalogue, id: String, direction: String, far: St
 ## (MapPresentation.secret_door()). A face with no exit of its own there (a one-way door, a Portal's far face) shows no way at all: it
 ## keeps the edge's door's secrecy. 11601 Warehouse's north (DOOR: the iron gates in plain view) is no secret, though the river's 11594
 ## south, the same door, is DOOR + HIDDEN.
+## A hand's `one_sided_doors` (MapPresentation.hand_face_secret()) wins over the map's flags: The Grand Hall of Red 3773's oak door, which
+## the map flags HIDDEN from both rooms, is a secret from the Courtyard 3769 only (MAPEDIT.600, FIX.775).
 func face_secret(id: String, direction: String) -> bool:
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
+	var hand: int = MapPresentation.hand_face_secret(catalogue, _overlay.get_ref() as MapOverlay, id, MapPresentation.SIDES.find(direction))
+	if hand != 0:
+		return hand > 0
 	var own: Dictionary = catalogue.exits_of(id).get(direction, {})
 	if MapPresentation.visible_exit(own):
 		return MapPresentation.secret_door(own)

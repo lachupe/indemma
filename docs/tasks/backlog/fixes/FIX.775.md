@@ -53,11 +53,27 @@ tools/quick_gate.sh with the side-kit bake tests and door tests the change touch
 - Pictures: <storage>/cities-icons/after-s1201l/out600, out600off.
 - D4 (the user, 2026-11-08) stays for two-sided secrets.
 
+## Work 2026-12-01 (Cities session, fix/one-sided-hand-face-775)
+
+The bake already lays secrecy per face (FIX.434, D4): bake/side_portals.py one_hidden()/shared() lay the door, its doorway and
+entrance row on the face that sees it, and the whole wall with the cover toward the hidden face. This works where the edge bake's
+`discovery.secret_a`/`secret_b` differ. Those come from EdgeWays.face_secret(), which read only the map's flags, so a hand's
+`one_sided_doors` never reached the bake: the map flags 3773/3769 HIDDEN on both exits, both faces were secret, and the wall ran
+whole.
+- Fix: MapPresentation.hand_face_secret() is the one reader of the hand's word. EdgeWays.face_secret() asks it first, so the edge
+  bake, the side passes and the client agree. MapPresentation.one_sided_face()'s hand half now calls it, not a copy.
+- Test: doors_smoke "A door the map hides from both rooms and a hand's one_sided_doors names from one is a secret from that face
+  only, for the client and the edge bake" (rooms 190/191).
+- Left: the client's own dressing for a one-sided secret (RoomDoors.dress_one_sided(), the slab with a timber leaf) still runs
+  beside the bake's per-face doorway. Whether the hall now shows the kit's doorway with the slab dressed, or the slab doubles,
+  is for the package bake's pictures (3773 `side south`, 3769 `side north`). If it doubles, the next step removes
+  dress_one_sided() for a kit face the bake opened.
+
 ## Handoff / resume
 
 Updated: 2026-12-01 (+01:00)
 Commit: none
 Implemented: none
 Validation: none
-Next action: find where side_compose/side_kits learn `secret` for an edge, and add the face it is secret from.
+Next action: after the package bake, pictures of 3773 `side south` and 3769 `side north`.
 Blockers / unverified: how many one-sided secrets stand in kit walls on the shipped map (a census, first step).
