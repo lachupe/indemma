@@ -44,3 +44,10 @@ Implemented: nothing
 Validation: the reds above on main 8aab442da
 Next action: read the first named smoke's log and find the cause
 Blockers / unverified: whether a red needs a bake to show its fix
+
+2026-12-02 ~02:10, the Release build session, branch fix/first-person-767:
+- first_person_smoke: green, both faults in the test. (1) "32/33 inside the room" held the crowd within a fixed 7 units
+  of the middle; they stood 7.04 off in a room whose floor reaches further. Now the room's own floor
+  (walker.floor_rect()). (2) "a click picks ... -1": the click reached #select and picked the scholar (41), but
+  #select sets the selection (TargetState.show(), the card's figure) and leaves the fight's target as it is; the test
+  still read targets.selected. Now shown_id().

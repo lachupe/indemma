@@ -87,7 +87,7 @@ func run() -> void:
 		{"id": 34, "name": "a dog", "type": "npc"}]]])
 	await settle(2)
 	var stand: Vector3 = app.walker.player_spot("5", "west")
-	var middle: Vector3 = app.window.center("5")
+	var floor: Rect2 = app.walker.floor_rect("5")
 	check(app.occupants.views.size() == 4, "the room's four are drawn")
 	for id: int in app.occupants.views:
 		var view: EntityView = app.occupants.views[id]
@@ -95,7 +95,7 @@ func run() -> void:
 		offset.y = 0.0
 		check(offset.dot(east) > 1.0, "%d stands ahead of the player: %s" % [id, offset])
 		check(facing_of(view).dot(-offset.normalized()) > 0.9, "%d faces the player" % id)
-		check(absf(view.position.x - middle.x) <= 7.0 and absf(view.position.z - middle.z) <= 7.0, "%d is inside the room" % id)
+		check(floor.has_point(Vector2(view.global_position.x, view.global_position.z)), "%d is inside the room: %s, its floor %s" % [id, view.global_position, floor])
 	app.link.feed([["Room.Chars.Set", []]])
 
 	# Up the stairs: out of the stairwell of the room above, and off it.
@@ -288,8 +288,8 @@ func run() -> void:
 	fps.pitch = -0.1
 	fps.orient()
 
-	# A click while looking picks whoever is under the crosshair as the target, wherever the pointer
-	# is: the press lands well to the left of the middle, where nobody stands.
+	# A click while looking picks whoever is under the crosshair as the selection (#select: the card's figure; the fight's
+	# target stays as it is), wherever the pointer is: the press lands well to the left of the middle, where nobody stands.
 	app.link.feed([["Room.Chars.Set", [{"id": 41, "name": "a scholar", "type": "npc"}]]])
 	# Aimed once the last walk is over and the eyes have caught up with the figure.
 	await wait_walk(actor)
@@ -305,8 +305,8 @@ func run() -> void:
 	press.button_index = MOUSE_BUTTON_LEFT
 	press.pressed = true
 	var aside: Vector2 = root.get_visible_rect().size * 0.5 - Vector2(200.0, 0.0)
-	check(app.occupants.pick(aside, fps.camera) < 0 and app.combat.targets.selected != 41,
-		"nobody stands where the pointer is, and the scholar is not picked yet: %d" % app.combat.targets.selected)
+	check(app.occupants.pick(aside, fps.camera) < 0 and app.combat.targets.shown_id() != 41,
+		"nobody stands where the pointer is, and the scholar is not picked yet: %d" % app.combat.targets.shown_id())
 	press.position = root.get_final_transform() * aside
 	press.global_position = press.position
 	Input.parse_input_event(press)
@@ -315,10 +315,10 @@ func run() -> void:
 	release.pressed = false
 	Input.parse_input_event(release)
 	await settle(2)
-	check(app.combat.targets.selected == 41, "a click picks the figure under the crosshair, not under the pointer: %d" % app.combat.targets.selected)
+	check(app.combat.targets.shown_id() == 41, "a click picks the figure under the crosshair, not under the pointer: %d" % app.combat.targets.shown_id())
 	# FIX.5: with the pointer free a left click picks whoever is under the pointer, as on the map,
 	# and leaves the pointer free; it used to take the pointer back and eat the click.
-	app.combat.targets.select(-1)
+	app.combat.targets.show(-1)
 	await key(KEY_ESCAPE)
 	check(not app.camera_controller.look.looking, "Escape frees the pointer")
 	var centre: Vector2 = root.get_visible_rect().size * 0.5
@@ -332,9 +332,9 @@ func run() -> void:
 		free_release.pressed = false
 		Input.parse_input_event(free_release)
 		await settle(2)
-		check(app.combat.targets.selected == int(spot[1]) and not app.camera_controller.look.looking and app.first_person,
+		check(app.combat.targets.shown_id() == int(spot[1]) and not app.camera_controller.look.looking and app.first_person,
 			"with the pointer free a left click %s picks what is under the pointer and leaves the pointer free: %d" % [
-				spot[2], app.combat.targets.selected])
+				spot[2], app.combat.targets.shown_id()])
 	# A right press and drag with the pointer free does not take it back: only Escape does (2026-09-30).
 	var hold := InputEventMouseButton.new()
 	hold.button_index = MOUSE_BUTTON_RIGHT
