@@ -6,9 +6,8 @@ priority: "P1"
 area: "caves"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "feat/cave-surfaces-453"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "gate"
+branch: "feat/cave-stains-453"
 ---
 
 # FEAT.453 — Cave and tunnel surfaces from the game's words: mixed surfaces in one hollow, earth and burrows, granite, marble, basalt and the rest
@@ -81,7 +80,10 @@ Implemented:
 Validation: tests/test_cave_shell.py (surfaces, overlays, tint, packing, earth rule by the rooms' sentences, troll size, burrow, halls);
 tests/cave_shell_file_smoke.gd; shader_compile_smoke headless and Forward+. Dry run of the Warrens frame (storage/caves/dry453b): hollow
 area median 1.23x main's, 6858 0.94x (it fills its cell round its way; ceiling 4.3 -> 7.4 m), 0 file faults.
-Next action: step 6 (stains and dirt) on a follow-up branch right after this hand-over; then B2, the dressing (dress_room(): roots, fungus, shoring, rubble, webs by the words; hand items exact and never displaced,
+- Step 6 (branch feat/cave-stains-453, on the A+B1 package): organic and mineral overlays by any sentence of a room's words, dirt on every
+  floor (tone.dirt_of(), stain_shape(): patches, toward the walls, worn off on the walking lines), CSH7 (a fifth overlay byte; CSH6 and
+  CSH5 still read); the shader's dirt, slime, fungus clumps and mineral streaks and crusts.
+Next action: hand step 6 over once the A+B1 package has landed; then B2, the dressing (dress_room(): roots, fungus, shoring, rubble, webs by the words; hand items exact and never displaced,
 FEAT.p-exact-hand-items); then step 3 (granite, marble, basalt, columnar).
 Follow-up for the user (a MAPEDIT question, not now; the Coordinator, 2026-12-01): 6858 Lair of the Earth Trolls fills its whole 16 m cell
 round its way already; more floor for the trolls' hall needs a map edit (a bigger cell or a joined room).
