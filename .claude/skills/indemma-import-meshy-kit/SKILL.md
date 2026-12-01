@@ -36,3 +36,5 @@ meshy` prints it on this machine; never write a machine's path into a catalogue;
 8. Commit on the branch (assets with `.import` files and `data/store.json`, by name; never `git add -A`) with a
    `Changelog:` trailer directly above Co-Authored-By (never edit CHANGELOG.md), then hand over "PLEASE LAND branch @ SHA"
    (skill indemma-gate-and-hand-over).
+
+**Textures (FEAT.148, PERF.47):** every picture a model brings imports VRAM-compressed with mipmaps, a normal map as a normal map, BC7 where `tools/texture_imports.py` names it (banners, foliage cards); lossless only under `assets/ui/` and a listed 2D folder, never a model picture (an orphan `<Model>_Image_N` beside a `.glb` counts as one). After the import run `python3 tools/texture_imports.py check` (`fix` repairs the `.import` files); `tools/store.sh push` refuses a pack that breaks it.

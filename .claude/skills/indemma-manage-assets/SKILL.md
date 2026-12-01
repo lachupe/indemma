@@ -40,3 +40,5 @@ the area music are library only (the user, 2026-11-30). Where things live: docs/
 The commands (which checkout, into the release, the closure check, reserve, retire, what the release holds):
 docs/manual/store-and-machine.md "The library and the release set". Commit `data/release/` on the same branch as the change
 that uses it; ask the user before retiring anything, one list at a time.
+
+**Textures (FEAT.148, PERF.47):** every picture a model brings imports VRAM-compressed with mipmaps, a normal map as a normal map, BC7 where `tools/texture_imports.py` names it (banners, foliage cards); lossless only under `assets/ui/` and a listed 2D folder, never a model picture (an orphan `<Model>_Image_N` beside a `.glb` counts as one). After the import run `python3 tools/texture_imports.py check` (`fix` repairs the `.import` files); `tools/store.sh push` refuses a pack that breaks it.

@@ -354,8 +354,14 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
    offers Rent at an inn, else Disconnect from MUME or Quit and drop equipment (confirmed twice).
 
 `ProfileScreen` makes or edits a profile: name, MUME character name, sex, side, race and subrace
-(`data/races.json`), class, body with a turning preview, and the Discovery section; a new profile may copy groups
-from My profile or another profile. Deleting moves the folder to `.deleted/`.
+(`data/races.json`), class, body, and the Discovery section. The body stands on a 320x440 stage left of the fields
+(160x220 where the room is narrow): a drag turns it, a row of buttons shows it standing, walking, sitting, resting, on
+guard, striking and casting, and left alone for 20 s it steps through those poses by itself every 6 s; a new profile may copy groups
+from My profile or another profile. Editing an existing profile shows its race, sex and side as fixed words, not
+pickers; the store's edit (`ProfileStore.EDITABLE_FIELDS`) never changes them (the user, 2026-12-01). The form puts
+identity and the body first, then Appearance (the HUD portrait, Use silhouette beside it), then Discovery and what a new
+profile copies; Back/Cancel and Save stay in the foot under the scroll. The list keeps a list's width, the form a
+workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.deleted/`.
 
 ## Room card, thing card and examine dialog
 
@@ -366,6 +372,11 @@ from My profile or another profile. Deleting moves the folder to `.deleted/`.
   MUME writes them, doors in brackets while shut; the secret doors' names on their own line only; a keeper's
   verbs. Ids, place coordinates and raw exit flags appear only in the Details window, and only with the developer
   switch on. A click on a row selects the figure as a click in the scene does (`InputController.select_figure()`); the row marked is the selection.
+- **Room details** (`RoomDetailsWindow`, the card's Details icon): the room's name as its title, then the description,
+  the exits, who is here and the features and services, the other short fields in columns, the note and saved
+  contents; "Drawn here" (Drawn, Missing, Read, not drawn) folded with its counts on the head; with the developer
+  switch on, the developer's part under its own fold, open to begin with. The head: Pin room (Pinned while pinned)
+  and one Copy menu (as text; as JSON with the developer switch on).
 - **Thing card** (`ThingCard`): a small card beside one figure or thing with the hover card's lines, MUME's sentence
   and its verbs as buttons. A left click opens it out of a fight; in a fight a click only selects (a container's or a
   corpse's card still opens). It closes on a second click, a click elsewhere, Escape, the camera moving, the subject

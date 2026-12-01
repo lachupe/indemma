@@ -68,16 +68,26 @@ func run() -> void:
 		check(not off.contains(word.to_lower()), "Developer off: room details does not show '%s'" % word)
 	check(off.contains("97016") and off.contains("a dusty trail") and off.contains("a hobbit"),
 		"Developer off: the map id, the exit's room and who is here stay: %s" % off.c_escape())
-	check(not window.json_button.is_visible_in_tree() and window.copy_button.is_visible_in_tree() and window.pin_button.is_visible_in_tree(),
-		"Developer off: Pin and Copy, no JSON")
+	check(not window.offers_json() and window.copy_button.is_visible_in_tree() and window.pin_button.is_visible_in_tree(),
+		"Developer off: Pin and the Copy menu, no JSON in it")
 	check(first_words(window).contains("A trail winds through the dust."), "it opens on the description: %s" % first_words(window).c_escape())
+	check(window.groups.get_child_count() > 1 and shown_words(window.groups.get_child(1) as Control).to_upper().contains("EXITS"),
+		"the exits come right after the description (FEAT.437)")
+	var inner := Label.new()
+	inner.text = "Drawn: a well"
+	var folded: Control = window.fold("Drawn here", inner, "Drawn 1")
+	window.groups.add_child(folded)
+	var head: Button = folded.get_node("FoldHead")
+	check(not inner.visible and head.text.contains("DRAWN HERE") and head.text.contains("Drawn 1"), "Drawn here stands folded, its count on the head")
+	head.button_pressed = true
+	check(inner.visible and window.open_folds.get("Drawn here", false), "a click opens it, and the window keeps it open")
 
 	window.set_developer(true)
 	await process_frame
 	var on: String = shown_words(window).to_lower()
 	for word: String in ["Stable key", "MMapper cell", "Room.Chars", "(97017)", "exit flags", "for developers", "Placement"]:
 		check(on.contains(word.to_lower()), "Developer on: room details shows '%s'" % word)
-	check(window.json_button.is_visible_in_tree(), "Developer on: the JSON button")
+	check(window.offers_json(), "Developer on: the Copy menu offers JSON")
 	check(first_words(window).contains("A trail winds through the dust."), "Developer on, it opens on the description too")
 	window.free()
 
