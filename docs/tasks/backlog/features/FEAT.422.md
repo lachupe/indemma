@@ -29,6 +29,8 @@ The laptop's start of a release build, first and second time, with the counts an
 ## Decisions and evidence
 
 - 2026-11-30, the laptop's try of R4: arch storage/tmp/release-r4/laptop-try/shots-gpu2 (t120, t300, t480).
+- 2026-12-01, the user (ADR 0209): online Play waits until the held shader set is compiled and the world around the
+  character's last known room is built; the logo screen's bar shows the warm-up; offline play does not wait.
 
 ## Handoff / resume
 
