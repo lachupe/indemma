@@ -39,8 +39,8 @@ The Debug build and ctest above on arch; the usual RelWithDebInfo ctest.
 ## Handoff / resume
 
 Updated: 2026-12-01 CET
-Commit: indemma-libs fix/debug-glibcxx-all (pending the Debug build)
+Commit: indemma-libs fix/debug-glibcxx-all cc92103dff64769f54796bab071c8c44fb26ae7d (main fast-forwards to it)
 Implemented: the top-level definition
-Validation: running
-Next action: Debug build + ctest, then PLEASE LAND (libs branch; main fast-forwards)
+Validation: arch: standalone Debug build links, ctest 28/28 passed (2026-12-01)
+Next action: land (libs main fast-forwards)
 Blockers / unverified: none
