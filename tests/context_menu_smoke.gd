@@ -48,6 +48,15 @@ func run() -> void:
 	await right_click(point)
 	check(app.room_context.visible and app.room_menu.room_id == "5", "Right-click opens room menu through viewport input")
 	check(app.room_context.get_item_text(1) == "Go to this room", "Requested action is present")
+	# FEAT.437 slice 9: a menu at a pointer flips at the window's edges and stays inside it (WindowPlace.menu_at()).
+	var area := Rect2(0, 0, 1000, 700)
+	check(WindowPlace.flipped(Vector2(100, 100), Vector2(200, 300), area) == Vector2(100, 100), "a menu opens right of and under the pointer")
+	check(WindowPlace.flipped(Vector2(950, 650), Vector2(200, 300), area) == Vector2(750, 350), "at the lower right it flips left and up")
+	check(WindowPlace.flipped(Vector2(950, 100), Vector2(200, 300), area) == Vector2(750, 100), "at the right edge it flips left only")
+	check(WindowPlace.flipped(Vector2(50, 650), Vector2(200, 900), area) == Vector2(50, 0), "a menu taller than the window stays inside it")
+	var menu_rect := Rect2(Vector2(app.room_context.position), Vector2(app.room_context.size))
+	check(Rect2(Vector2.ZERO, app.get_viewport().get_visible_rect().size).grow(1.0).encloses(menu_rect) or not app.room_context.is_embedded(),
+		"the room menu opens inside the window: %s" % menu_rect)
 	check(is_equal_approx(app.rig.yaw, yaw), "Click does not orbit")
 	app.room_context.hide()
 	check(app.body_view.current == "1", "Dismissing menu does not move")

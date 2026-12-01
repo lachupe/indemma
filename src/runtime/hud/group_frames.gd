@@ -1695,8 +1695,7 @@ func open_menu(id: int, at: Vector2) -> bool:
 			menu_names.append(name_of(member))
 			menu.add_check_item(name_of(member), MENU_TOGGLE + index)
 			menu.set_item_checked(menu.get_item_index(MENU_TOGGLE + index), choice_of(member) != ProfileGroupFramesScript.HIDDEN)
-	menu.reset_size()
-	menu.popup(Rect2i(Vector2i(at), Vector2i.ZERO))
+	WindowPlace.menu_at(menu, at)
 	return true
 
 func on_menu(id: int) -> void:

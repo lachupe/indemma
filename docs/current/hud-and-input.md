@@ -84,6 +84,11 @@ exist internally but are hidden ([HUD v1 §7](../specs/hud-v1.md#7-log-full-tran
 
 ## Menus and the menu registry
 
+In a drop-down the label, the key and the tick each stand in their own column: the key is drawn in the menu's key
+column as a switched-off shortcut, so the menu never acts on it (`EdgeMenu.show_key()`). A menu opened at the pointer
+(the room's, the group frames', the inventory's) opens through `WindowPlace.menu_at()`: flipped left or up at the
+window's edges and kept inside it (FEAT.437).
+
 There is no menu bar. Every entry is registered in one `MenuRegistry` (`hud.menu.registry`) by the feature that owns
 it, with a path, an order, an action, and optionally a tick state (`add_check`, `add_radio`), a greying condition
 (`.when()`) and the command whose key it shows (the key bound exactly to that command; spec rule 5). The top-level path names where it is shown:
