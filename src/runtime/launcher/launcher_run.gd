@@ -6,16 +6,22 @@ extends RefCounted
 #   CHECKING    the remote manifests are read and the plan made (LauncherInstaller)
 #   FETCHING    file N of M is downloading; bytes so far of the plan's total (the growing part is measured live)
 #   VERIFYING   a file's sha256 is being checked (`verifying_file`)
-#   RETRYING    a download broke or a host did not answer: one automatic try more after `retry_after_s`, then FAILED
-#               waits for a click (no endless retry: a player who is offline sees it at once)
+#   RETRYING    a download broke, or a host did not answer while nothing whole is installed: one automatic try more
+#               after `retry_after_s`, then FAILED waits for a click (no endless retry: a player who is offline sees it
+#               at once)
 #   SWITCHING   every file arrived and checked; the verified files are switched in
 #   AVAILABLE   "Update automatically" is off and the (signed) remote release has files to download: Update fetches
 #               them (update()), Play starts the installed release; nothing is downloaded without that click
-#   READY       the release is installed: Play starts the game
+#   READY       the release is installed: Play starts the game. Also when the update server cannot be reached (no DNS,
+#               no connection, no answer within LauncherHttpSource.ANSWER_MS, a server error; not a 404 delta) and a
+#               whole install is there: `offline`, the installed release starts, nothing fetched or switched, no
+#               automatic retry (the user, 2026-12-01: "the launcher should start without updates server being
+#               available!"); check() again is one click ("Check again")
 #   RESTARTING  the engine or the launcher itself changed: the new launcher is started and this one quits
 #   STARTING    the game was started (in the install folder, as its working directory) and the launcher quits
 #   FAILED      the install did not go through (`problem` says why): Retry; and Offline start when a whole earlier
-#               install is there (`can_start_offline`), the remote unreachable (`offline`) or a download broken
+#               install is there (`can_start_offline`): a download broke (also when the retry then found the remote
+#               gone), a sum or signature was refused. `offline` with nothing installed: the remote unreachable
 #
 # While the release before the last switch is kept (.previous/, until the game started on the new one), Go back
 # switches to it (installer.previous_release(), go_back()); the newer release is then held back until another is
@@ -53,7 +59,7 @@ var retry_after_s: float = 5.0
 var quit: Callable = func() -> void: pass
 ## Why the last check failed.
 var problem: String = ""
-## The remote could not be reached in the last check.
+## The remote could not be reached in the last check (READY on the installed release, or FAILED with nothing installed).
 var offline: bool = false
 ## The release installed (or being installed).
 var release: String = ""
@@ -135,13 +141,18 @@ func _check(fetch_files: bool) -> void:
 	if not config.problem.is_empty():
 		_fail(config.problem)
 		return
+	var whole: bool = can_start_offline()
 	var result: LauncherInstaller.Result = await installer.install(config.base_source(), config.delta_source(),
-		platform, windows, fetch_files)
+		platform, windows, fetch_files, whole)
+	if result.unreachable and whole:
+		_ready_offline("; ".join(result.refused))
+		return
 	if not result.ok and result.broken:
 		problem = "; ".join(result.refused)
 		_go(Step.RETRYING)
 		await _wait(retry_after_s)
-		result = await installer.install(config.base_source(), config.delta_source(), platform, windows, fetch_files)
+		result = await installer.install(config.base_source(), config.delta_source(), platform, windows, fetch_files,
+			can_start_offline())
 	if result.pending:
 		available_release = str(result.plan.manifest.get("release", ""))
 		available_bytes = result.plan.download_bytes()
@@ -154,9 +165,9 @@ func _check(fetch_files: bool) -> void:
 	if result.plan != null and result.plan.held:
 		var installed: ReleaseManifest = ReleaseManifest.read(root)
 		release = installed.release if installed != null else release
-	if not result.reached:
+	if result.unreachable:
 		offline = true
-		_fail("the release at %s could not be reached" % config.base)
+		_fail("the update server could not be reached: " + "; ".join(result.refused))
 		return
 	if not result.ok:
 		_fail("; ".join(result.refused) if not result.refused.is_empty() else "the update did not go through")
@@ -164,6 +175,16 @@ func _check(fetch_files: bool) -> void:
 	if result.plan.restart and OS.get_environment(RESTARTED_ENV) != "1":
 		restart()
 		return
+	_go(Step.READY)
+
+
+## The update server could not be reached and a whole install is there: READY on the installed release, nothing
+## fetched or switched (ADR 0207, never backwards), no automatic retry; `why` stays in `problem` for the window's details.
+func _ready_offline(why: String) -> void:
+	offline = true
+	problem = why
+	var installed: ReleaseManifest = ReleaseManifest.read(root)
+	release = installed.release if installed != null else ""
 	_go(Step.READY)
 
 

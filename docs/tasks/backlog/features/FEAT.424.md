@@ -6,9 +6,8 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Release build"
-stage: "shots"
-branch: "feat/launcher-424-s3"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "gate"
+branch: "feat/launcher-424-offline"
 ---
 
 # FEAT.424 — Release launcher: picks the renderer and graphics preset on first start by test starts, then downloads and installs the packs and updates
@@ -137,6 +136,21 @@ Wayland and X11; a Windows start.
   - Filed: FIX.760 (the Windows checks, review finding 13), FEAT.450 (the launcher as one archive per platform with its
     default sources compiled in). zstd downloads stay slice 4.
 
+- 2026-12-01, the user: **"Btw, the launcher should start without updates server being available!"** Built (slice 3b,
+  branch feat/launcher-424-offline): the update check (a manifest or signature read) gives a host
+  `LauncherHttpSource.ANSWER_MS` = 5 s to resolve, connect and begin to answer, apart from the 30 s idle limit of a
+  download in progress. When the base or the delta cannot be read (no DNS, no connection, no answer in time, a server
+  error; NOT a 404 delta, which is "no delta") and a whole install is there (`can_start_offline`), the launcher is
+  READY at once on the installed release: Play, the quiet line "Update server not reachable - playing <release>" and a
+  "Check again" link (one click, no automatic loop); no automatic retry and no failure screen, the same with "Update
+  automatically" on or off. Nothing is fetched or switched then (ADR 0207, never backwards): also a reachable base
+  with a newer release is not installed while its delta does not answer. Nothing installed: as before (one automatic
+  retry, then Retry; nothing to start). A download that breaks mid-way keeps its one automatic retry and Retry /
+  Offline start (also when that retry then finds the server gone).
+  Worker's (reversible): the 5 s is one deadline for connect and first byte per request (a redirect hop starts its
+  own); a signature that cannot be read counts as unreachable like its manifest; a download's connect and first byte
+  keep the 30 s limit.
+
 ## Handoff / resume
 
 Updated: 2026-12-01 CET
@@ -155,6 +169,10 @@ Validation: tests/launcher_install_smoke.gd (93 checks), tests/launcher_run_smok
   tests/test_release_packer.py. Real check: a full build.sh (signed), then a launcher-only folder installed it through
   a local HTTP server (Godot verified the openssl signature; 2 files adopted, the executable copied, 3.96 GB fetched),
   a second launcher fetched nothing, the installed game loaded every pack headless.
+Slice 3b (feat/launcher-424-offline): the quick offline start above; tests in launcher_run_smoke (a closed port on
+  127.0.0.1: READY in under 3 s, no retry, Check again, Play; automatic off; delta down with a newer base: nothing
+  fetched; nothing installed: FAILED with Retry; a short download retried once), launcher_http_smoke (503 and a
+  silent host FAILED within the answer limit; the limit at most 5 s), launcher_install_smoke (`unreachable`).
 Next action: (4) zstd downloads (ADR 0193); (5) the graphics check (after FIX.730 and R5b); (6) the data-collection
   question writing install.cfg; FIX.760 (Windows); FEAT.450 (one archive per platform, compiled default sources).
 Blockers / unverified: TLS against GitHub and R2 untested (the local check spoke http to 127.0.0.1 through

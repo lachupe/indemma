@@ -269,6 +269,7 @@ func installs_end_to_end() -> void:
 		LauncherFolderSource.new(releases.path_join("not-reachable")), PLATFORM, false)
 	check(not unreadable.ok and unreadable.fetched.is_empty() and "cannot be read" in "; ".join(unreadable.refused),
 		"a delta that cannot be read while a delta is installed fails the check: %s" % "; ".join(unreadable.refused))
+	check(unreadable.unreachable, "said as unreachable (the launcher then starts the installed release)")
 	check_eq(ReleaseManifest.read(install).release, "r4", "and the install stays on the delta's release")
 	check_eq(installed_text(install, "packs/props.pck"), long_props.reverse(), "with the delta's pack")
 	var garbled: String = releases.path_join("d-garbled")
