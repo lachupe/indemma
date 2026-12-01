@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-01 — Caves draw several surfaces in one hollow (rock, ice, hewn, earth, mud) by their rooms' words, with wet and moss over any of them; earth-dug tunnels take a round, lumpy burrow shape; troll holds (the Warrens and troll lairs) are sized for trolls.
+
 ## 2026-12-01 — Play offline's list is shorter (name, role, Discovery) with the details under it and Back beside Play.
 
 ## 2026-12-01 — The cave shell bakes on all cores, big caves split by storey and hidden way: the whole step from about 9 minutes to about 2, byte for byte the same.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-11-30 — Hand-over check: a branch waiting for the bake is no longer refused because a test it adds is red before the bake (FIX.728)
 
 ## 2026-11-30 — A ring now drains round an effect's icon where its length is known: solid where your character's own past lengths are measured, dimmed and dashed where only the community's timing is known, and a "!" once it runs past its usual time.
-
-## 2026-11-30 — On a first start the data collection question no longer covers the start panel: it is asked once, after the first login, when nothing is going on.
