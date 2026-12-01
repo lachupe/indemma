@@ -6,8 +6,8 @@ priority: "P2"
 area: "rooms/client"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (medium): handoff says landed/fixed and names main commit b75047637"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.446 — Client leftovers: secret cover, unbaked slab, city and gate decided at runtime, loosened tests, stale records
@@ -44,3 +44,13 @@ Next action: not done here: the city's own sides, FIX.441's parapet check, origi
 Blockers / unverified: none
 
 Capture rooms: 11532, 12917, 12926
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: only 11532 was captured; its north shows a closed arched door, but a grey slab leans beside it, which may be the placeholder slab, and the handoff says the city sides, parapet check and re-look at 12917/12926 were not done.
+
+Look at: Tharbad 11532 north from both faces (hidden face shows no doorway, the leaning grey slab), and rooms 12917 and 12926, which were not pictured.
+
+Pictures:

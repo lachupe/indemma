@@ -45,6 +45,12 @@ Implemented: nothing
 Validation: none
 Next action: build it in the order above
 Blockers / unverified: none
+Slice 1, data collection (branch feat/consent-438-data): the dialog leads with the state ("You are not in the
+  program." and the ask, or "You are in the program. Thank you!"), then FEAT.281's sentences unchanged in three parts
+  under the headings What is sent, When, What stays private; Not now and Join while out, Stay in and Leave while in,
+  with one new line while in: "To leave the program, press Leave below." The headings and that line are the only new
+  words: the user approves the program's wording (FEAT.281). FEAT.442 (the consent as the guide's last page) can
+  reuse SENT/WHEN/PRIVATE. Tests: finds_share_smoke (order, state first, the leave line), window_region_smoke.
 Slice 5, the check pass (branch feat/check-438-regions): window_region_smoke now holds every window whole inside the
   free region beside the room panel, not only on the screen, at 1280x800 and 1920x1080 (the review had the shop +68 px
   and account +118 px over at 1280x800; FIX.739's fit_room() had already closed that, and the check now keeps it). The

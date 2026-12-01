@@ -6,9 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
+stage: "fixing"
 branch: "fix/readings-light-fresh"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.755 — readings_light.json has no freshness guard: its tints went stale against the region palettes (126 rooms)
@@ -37,3 +37,13 @@ python3 -m pytest tests/test_readings_light_fresh.py tests/test_readings_materia
 - 2026-12-01, Blue Mountains session (the coordinator: "file it as a FIX and take it next"): the materials guard's pattern, made one
   function in bake/overlay_layer.py rather than a second copy.
 - The layer is run again only after s1201b lands, so this branch does not fight fix/room-lamps-smoke's own run of it.
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: '126' in the title is a count of rooms, not a room id; room 126 is an elven trapper's stone-floored house, which says nothing about stale tints. The ticket is a freshness guard in code with no visible effect.
+
+Look at: the freshness test tests/test_readings_light_fresh.py and the readings_light.json header on main; no picture can judge this
+
+Pictures:

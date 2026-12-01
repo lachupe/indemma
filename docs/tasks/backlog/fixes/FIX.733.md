@@ -6,8 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 8b045ad15 (2026-11-30) names it; nothing reopened it (ticket cleanup 2026-12-01)"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.733 — Side land: a notch cuts a third room's stand its way's strip crosses (97983 ground seam, s1130h)
@@ -50,3 +50,13 @@ Implemented: own_loose() and owners_of() in bake/side_land.py, with a rule test.
 Validation: unit tests above; no bake (workers do not bake), so the package bake is the proof.
 Next action: the Coordinator adds the branch to s1130h's resume.
 Blockers / unverified: whether the five notches' ways now read steep:held in the bake's side_land report (more steep pairs: watch steep_after).
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: 97983 shows the rock pillar's grass top with the body on it and a stone south cliff with a ladder; the north rim is covered with boulders and seen far off, so a 2.73 notch or its absence cannot be told from these pictures.
+
+Look at: room 97983, a low view of the pillar's north edge above the way 97603-97606, and the s1130h bake's ground_seams count
+
+Pictures:
