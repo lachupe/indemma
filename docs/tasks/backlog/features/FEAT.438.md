@@ -45,3 +45,9 @@ Implemented: nothing
 Validation: none
 Next action: build it in the order above
 Blockers / unverified: none
+Slice 2, request picture (branch feat/consent-438-picture): the answers say what they do, Attach picture and Send
+  without picture; the lasting choice is its own labelled check under the question ("Do the same for every later
+  request (Settings › Data and logs)"): ticked, Attach is Always and Send without is Never. Escape and the close send
+  this request without a picture and keep nothing. The question already names the view: the 3D view as it was at
+  #createticket, no windows, chat or log. Tests: request_picture_smoke (the buttons, Send without + ticked = Never),
+  mapedit_request_smoke.
