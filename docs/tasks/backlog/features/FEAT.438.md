@@ -45,3 +45,10 @@ Implemented: nothing
 Validation: none
 Next action: build it in the order above
 Blockers / unverified: none
+Slice 3, developer panels (branch feat/dev-438-panels): a count under each search -- the props editor's kinds ("N of M
+  kinds", "M kinds" unsearched) and the Mobs panel ("N in the room · type to search everything met", "N found",
+  "Nothing met matches …"). Found already in place, so not changed: the props editor's header with the file, undo,
+  redo and Save stays put while the column scrolls (edit and save always visible); its selection line always says
+  what is selected or "Nothing in the room selected". Not done here: regrouping the Mobs panel's model, file and
+  provenance and the player windows' look (a restyle of two developer tools; left for FIX.776's medium list).
+  Tests: editor_kind_search_smoke, mob_panel_smoke (the count lines).

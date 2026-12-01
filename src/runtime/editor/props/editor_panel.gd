@@ -50,6 +50,8 @@ var save_button: Button
 var close_button: Button
 var filter := LineEdit.new()
 var kinds := ItemList.new()
+## How many kinds the search shows of all (FEAT.438 slice 3).
+var kinds_count := Label.new()
 var add_button: Button
 var add_hint := Label.new()
 var warning := Label.new()
@@ -207,6 +209,10 @@ func _ready() -> void:
 	filter.text_changed.connect(func(_text: String) -> void: fill_kinds())
 	filter.text_submitted.connect(func(_text: String) -> void: add_chosen())
 	adding.add_child(filter)
+	kinds_count.name = "KindsCount"
+	kinds_count.add_theme_font_size_override("font_size", SMALL_SIZE)
+	HudStyle.tint(kinds_count, &"text_dim")
+	adding.add_child(kinds_count)
 	kinds.custom_minimum_size.y = 180
 	kinds.focus_mode = Control.FOCUS_NONE
 	kinds.item_activated.connect(func(_index: int) -> void: add_chosen())
@@ -347,6 +353,8 @@ func fill_kinds() -> void:
 			continue
 		kinds.add_item("%s · %s" % [kind.replace("_", " "), where])
 		kinds.set_item_metadata(kinds.item_count - 1, kind)
+	var found: int = kinds.item_count
+	kinds_count.text = ("%d kinds" % names.size()) if query.is_empty() else "%d of %d kinds" % [found, names.size()]
 	if kinds.item_count == 0:
 		kinds.add_item("No kind matches \"%s\". Try fewer letters." % filter.text.strip_edges())
 		kinds.set_item_disabled(0, true)

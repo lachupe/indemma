@@ -23,6 +23,8 @@ var database: MobDatabase
 var creatures: CreatureCatalogue
 var chars: RoomChars
 var filter := LineEdit.new()
+## How many the list shows, and of what (FEAT.438 slice 3): "3 in the room", "12 found of 840 met".
+var count_label := Label.new()
 var list := ItemList.new()
 var facts := RichTextLabel.new()
 var provenance := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
@@ -72,6 +74,10 @@ func _init() -> void:
 	filter.keep_editing_on_text_submit = true
 	filter.text_changed.connect(func(_text: String) -> void: refresh())
 	column.add_child(filter)
+	count_label.name = "Count"
+	count_label.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	HudStyle.tint(count_label, &"text_dim")
+	column.add_child(count_label)
 	list.custom_minimum_size.y = 110
 	list.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	HudStyle.keep_keys_away(list)
@@ -164,6 +170,12 @@ func refresh_if_visible() -> void:
 	if visible:
 		refresh()
 
+## The count line: the room's creatures without a search, else how many the search found.
+static func count_words(in_room: int, shown: int, wanted: String) -> String:
+	if wanted.is_empty():
+		return "%d in the room · type to search everything met" % in_room
+	return "%d found" % shown if shown > 0 else "Nothing met matches \"%s\"" % wanted
+
 ## The room's creatures first, then, with a filter typed, everything else that matches it.
 func refresh() -> void:
 	if database == null:
@@ -190,6 +202,7 @@ func refresh() -> void:
 		for key: String in database.search(wanted):
 			if not key in _keys:
 				add_row(key, "")
+	count_label.text = count_words(here.size(), _keys.size(), wanted)
 	if selected.is_empty() or not selected in _keys:
 		selected = _keys[0] if not _keys.is_empty() else ""
 	var index: int = _keys.find(selected)
