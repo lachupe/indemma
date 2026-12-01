@@ -229,3 +229,8 @@ Blockers / unverified: the causes of the black blocks and the tracery seams; whe
 Waits on model: module:bm-knotwork-frieze, module:bm-pillar-knot-band, module:bm-relief-panel (the user 2026-12-01, agreed: "A dwarven
   set of the knotwork frieze, the pillar bands and recessed relief panels. This changes the most for the least work: every hall gets it
   at once"), prop:bm-reflecting-pool, prop:bm-gem-tapestry, prop:bm-dwarven-shopfront, prop:bm-dwarven-lamp-post.
+State 2026-12-01 (parked for the rename hold, feat/torch-lights): FireLights pool built (src/runtime/render/fire_lights.gd: 6 flickering
+  lights at the fires nearest the character, shadows on the 2 nearest on Forward+), wall lantern and gem chandelier burn candles; not yet
+  captured, perf-measured or gated. Review notes: <storage>/bm-halls/review-1201/FINDINGS.md. Next: capture review-1201 (main) and
+  torch-1201 (this branch) one after the other, pair them with the concepts for the user; find why the stone jewel trees draw black;
+  perf before/after; gate and hand over. Then the picture batch for the requested rows above, and the room-by-room prop groups.
