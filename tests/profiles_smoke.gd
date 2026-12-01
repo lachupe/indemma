@@ -534,6 +534,13 @@ func app_checks(map_path: String) -> void:
 	await settle(2)
 	check(screen.visible and screen.picker.visible, "reopened, the screen lists the profiles")
 	check(screen.cancel_button.visible and screen.delete_button.disabled, "the profile being played can be closed back to, not deleted")
+	# FEAT.436: Continue alone in the foot; Edit and Move aside… by the selected profile; New profile… at the list's head.
+	check(screen.continue_button.get_parent().get_children().filter(func(c: Node) -> bool: return c is Button).size() == 1
+		and screen.selection_row.is_ancestor_of(screen.delete_button) and screen.selection_row.is_ancestor_of(screen.edit_button)
+		and screen.delete_button.text == "Move aside…" and screen.selection_label.text.ends_with("(playing now)"),
+		"the foot holds Continue alone; the selection's row names it, with Edit and Move aside…: %s" % screen.selection_label.text)
+	screen.ask_delete()
+	check(not screen.confirm_row.visible, "the profile being played is not moved aside")
 	await send(KEY_ENTER)
 	check(not screen.visible and str(app.profile.get("slug", "")) == "testa", "Enter continues with the chosen profile")
 
