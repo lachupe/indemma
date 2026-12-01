@@ -1018,7 +1018,7 @@
      "kind": "fall",
      "top": "7135",
      "foot": "6969",
-     "drop": 4.1
+     "drop": 7.9
     },
     {
      "kind": "fall",
@@ -1029,7 +1029,7 @@
    ],
    "evidence": {
     "study": "mume3d-knowledge readings/rivendell-2026-11-29/STUDY.md (water faults: the great fall drawn at 7065->7064, the rapids level); storage cities-icons rivendell-plan-1129.md step 1",
-    "drop": "7058: 'a lofty waterfall which rumbles in the deep gorge far below'; 8026 (inside): 'the Bruinen falls several hundred yards into a frothy cauldron'. The fall runs from Nearing a Waterfall 7135 over the Roaring Waterfall 7136 (a fall deathtrap) and the vale cell (386,-76) to the Rapids 6969 (the planes' channel 7135 to 6969, its lip midway at 7136's west side). Its drop is what the water may lose and still stand over the Bruinen downstream (the Meeting of the Forks 6303 at 8.2, six cells west): 4.1 here (13.9 at the top less 4.1 sets the Rapids 6969 at its stated 9.8: a fall's foot is its top's level less the drop; 4.0 left it 9.9, s1129m verify), the rapids 1.2 (FALL_LEAST, a curtain: 6969 'the river churns'); a tenth of several hundred feet (30+) would need the rims raised or the lower Bruinen sunk (ADR 0171)."
+    "drop": "7058: 'a lofty waterfall which rumbles in the deep gorge far below'; 8026 (inside): 'the Bruinen falls several hundred yards into a frothy cauldron'. The fall runs from Nearing a Waterfall 7135 over the Roaring Waterfall 7136 (a fall deathtrap) and the vale cell (386,-76) to the Rapids 6969 (the planes' channel 7135 to 6969, its lip midway at 7136's west side). Its drop is what the water may lose and still stand over the Bruinen downstream (the Meeting of the Forks 6303 at 8.2, six cells west): 4.1 here (13.9 at the top less 4.1 sets the Rapids 6969 at its stated 9.8: a fall's foot is its top's level less the drop; 4.0 left it 9.9, s1129m verify), the rapids 1.2 (FALL_LEAST, a curtain: 6969 'the river churns'); a tenth of several hundred feet (30+) would need the rims raised or the lower Bruinen sunk (ADR 0171). 2026-12-01 (the user chose \"Both, raise the rims and sink the Bruinen\", then \"Sink through the Ford (Recommended)\"): the Bruinen from the Rapids down past the Ford to 15609 sunk (HS statements of MAPEDIT.903), so the great fall drops 7.9 (13.9 to the Rapids at 6.0) and the rapids 1.2 (to 4.8); the rims round the gorge raised up to 8, so the gorge stands about 25 deep at the falls."
    },
    "reason": "MAPEDIT.903 / FIX.308 step 1 (the user, 2026-11-17: \"the water east and watern west is same level. While the rivendell sits on at least two rapids and waterfalls, east and west\"; 2026-11-29: \"prepare the valley according to the lore\"): the great fall at 7136 and the rapids at 6969 as fall facts (bake/water_falls.py lowers the foot and the water downstream; never a bank raised). Undo: drop this entry and put HS.73-76 back.",
    "author": "the user (2026-11-29, Cities Icons)",
