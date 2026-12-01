@@ -19,11 +19,9 @@ extends RefCounted
 ## must read (the user's rule: nothing darkens the view). The piece keeps its hue and the room's palette, only its light is raised to this (lift()).
 const LEAST_BRIGHTNESS: float = 0.45
 
-## A part's `rise` (FIX.308, the user 2026-12-01: "let the houses climb a bit"): a house of a town on its hill's flank stands that much over
-## the bed on a terrace of laid stone (terrace()), its walk TERRACE_WALK round it; the schema keeps a rise in 0..GemSchema.RISE_MOST.
-const TERRACE_WALK: float = 0.6
-## The terrace's stone, under the room's palette: the grey-brown of a dry-laid field wall.
-const TERRACE_STONE: Color = Color(0.6, 0.56, 0.5)
+## A part's `rise` (FIX.308, the user 2026-12-01: "let the houses climb a bit"): a house stands that much over the bed, on nothing but its
+## own footing (the user, 2026-12-01, of a stone block under it: "Better without this thing then with it"; then "Lower the houses": a rise
+## stays within what the house's own footing hides). The schema keeps a rise in 0..GemSchema.RISE_MOST.
 
 ## The node the gem stands under, in the room's view.
 const NODE_NAME: String = "Gem"
@@ -74,9 +72,6 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		lift(node, view)
 		node.transform = part_spot(p, float(row.get("sink", 0.0))) * node.transform
 		holder.add_child(node)
-		var step: MeshInstance3D = terrace(p, float(row.get("sink", 0.0)), view.kit_tint)
-		if step != null:
-			holder.add_child(step)
 	var ring: Node3D = PalisadeRing.of_row(row)     # its enclosure, as the bake decided it (gates on its ways in)
 	if ring != null:
 		holder.add_child(ring)
@@ -222,26 +217,6 @@ static func part_spot(part: Dictionary, sink: float) -> Transform3D:
 	var own: float = float(NatureKit.entry_of(str(part.get("piece", ""))).get("sink", 0.0))
 	var place := Vector3(-float(at[0]), sink - own * scale + float(part.get("rise", 0.0)), float(at[1]))
 	return Transform3D(Basis(Vector3.UP, deg_to_rad(float(part.get("turn", 0.0)))).scaled(Vector3.ONE * scale), place)
-
-## The terrace a part with a `rise` stands on (null without one): a block of laid stone from just under the bed up to the rise, as wide
-## and deep as the piece (its imported_pieces record at its scale) and TERRACE_WALK more on every side, turned with it.
-static func terrace(part: Dictionary, sink: float, tint: Color) -> MeshInstance3D:
-	var rise: float = float(part.get("rise", 0.0))
-	if rise <= 0.0:
-		return null
-	var record: Dictionary = NatureKit.entry_of(str(part.get("piece", "")))
-	var scale: float = float(part.get("scale", 1.0))
-	var width: float = float(record.get("width", 1.0)) * scale + 2.0 * TERRACE_WALK
-	var depth: float = float(record.get("depth", record.get("width", 1.0))) * scale + 2.0 * TERRACE_WALK
-	var below: float = 0.1      # let into the bed, so no seam shows at its foot
-	var block := MeshInstance3D.new()
-	block.name = "Terrace"
-	block.mesh = ShapeLibrary.make_box(Vector3(width, rise + below, depth))
-	var at: Array = part["at"]
-	block.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(float(part.get("turn", 0.0)))),
-		Vector3(-float(at[0]), sink + (rise - below) * 0.5, float(at[1])))
-	block.material_override = Palette.shade(null, tint * TERRACE_STONE, 1.0, 0.0, Palette.DETAIL_ROCK)
-	return block
 
 ## The height a room ATOP the gem stands at over the model's bottom (the gem's floor), and where that is in the room's frame: the
 ## row's `floors` less the model's bottom. A rule the smoke holds: the two meet within 0.05.

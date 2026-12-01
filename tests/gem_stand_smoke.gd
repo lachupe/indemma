@@ -65,20 +65,11 @@ func run() -> void:
 	check(absf(part.origin.y) <= 1e-4, "a part stands on the bed: %.3f" % part.origin.y)
 	check(part.origin.x > spot.origin.x + 2.9 and part.origin.z < -0.9, "a part stands at its place, east and north of the middle: %s" % part.origin)
 	check(absf(part.basis.get_scale().x - 0.5) <= 1e-4, "at its scale")
-	check(GemStand.terrace(flat["parts"][0], float(flat["sink"]), Color.WHITE) == null, "a part with no rise stands on no terrace")
-	# FIX.308: a part with a `rise` stands that much over the bed, on a terrace of stone from the bed up to its foot
+	# FIX.308: a part with a `rise` stands that much over the bed
 	var risen: Dictionary = (flat["parts"][0] as Dictionary).duplicate()
 	risen["rise"] = 1.2
 	var up: Transform3D = GemStand.part_spot(risen, float(flat["sink"]))
 	check(absf(up.origin.y - GemStand.part_spot(flat["parts"][0], float(flat["sink"])).origin.y - 1.2) <= 1e-4, "a risen part stands its rise higher: %.3f" % up.origin.y)
-	var step: MeshInstance3D = GemStand.terrace(risen, float(flat["sink"]), Color.WHITE)
-	check(step != null, "a risen part stands on a terrace")
-	if step != null:
-		var box: AABB = step.transform * step.get_aabb()
-		check(absf(box.end.y - (float(flat["sink"]) + 1.2)) <= 1e-3, "the terrace's top is the part's foot: %.3f" % box.end.y)
-		check(box.position.y < float(flat["sink"]), "the terrace reaches down into the bed: %.3f" % box.position.y)
-		check(Vector2(box.get_center().x, box.get_center().z).is_equal_approx(Vector2(up.origin.x, up.origin.z)), "the terrace stands under the part")
-		step.free()
 	_floor_model(surface)
 	_old_drawing(row)
 	_front()
