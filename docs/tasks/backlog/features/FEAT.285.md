@@ -244,3 +244,11 @@ The user on the gallery, 2026-12-01: "I liked this rough hewn ceiling on your se
 The user, 2026-12-01: "Mist of the rendered images had higher ceiling btw" -> the great halls get height: a `ceiling_rise` hand
   value per hall (the knob the statue halls use, 12 rooms at 20) where no room stands over it; under a storey the vault is held
   down (room_ceiling STOREY_GAP), so those halls need a map look (storeys) first, room by room.
+State 2026-12-01 evening (feat/torch-lights, before a compaction): gallery sent (<storage>/bm-halls/review-1201/gallery, findings in
+  FINDINGS.md there); a Fable review of prop placing and allocation runs read-only, its report lands in
+  <storage>/advice-2026-12-01-props/REVIEW.md. Next, in order: (1) great-hall ceilings in room_ceiling.gd: rough-hewn panels
+  between the existing vault ribs (build_vault/add_springing_ribs ~1698-1860), pilasters under each rib down the walls, and a
+  ceiling_rise per hall where no room stands over it (list the capped halls for the user); (2) hide the mossy `archway` in the 15
+  BM rooms until prop:bm-dwarven-archway exists; (3) stone tree texture seams (dilate islands) or wait for the faceted tree;
+  (4) brighter FireLights + pillar torches; (5) one picture round, perf before/after, gate, PLEASE LAND. Then the picture batch
+  for the requested rows.
