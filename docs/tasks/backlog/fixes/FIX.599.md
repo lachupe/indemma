@@ -1,13 +1,11 @@
 ---
 id: "FIX.599"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: bcd3004db (2026-11-22) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.599 — Verifier red: Door looks on the made-up maps: a plain outdoor door now reads fence, hidden doors are no flush leaf (outdoor_doors, door_words)

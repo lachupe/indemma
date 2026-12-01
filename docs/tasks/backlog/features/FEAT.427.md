@@ -1,14 +1,11 @@
 ---
 id: "FEAT.427"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
-stage: "shots"
-branch: "feat/mumecore-godot"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+owner: "unassigned"
 ---
 
 # FEAT.427 — Rename the core's Godot wrapper: native/mume_core and libmume_core to mumecore_godot, class MumeCore to MumeCoreGodot

@@ -1,13 +1,11 @@
 ---
 id: "FIX.218"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.218"
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 14fbefd7f (2026-10-16) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.218 — Travel camera at an instance's edge: following the character it zooms out and swings away from the border

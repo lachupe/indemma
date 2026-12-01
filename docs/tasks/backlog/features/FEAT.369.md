@@ -1,13 +1,11 @@
 ---
 id: "FEAT.369"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "gameplay/input"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: ba9b806fa (2026-11-28) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.369 — Client language 4: read-only game data ($gmcp.*, $map.door.* by Discovery setting) and #door

@@ -6,8 +6,8 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed 2026-11-28; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "user"
+stage_note: "no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)"
 ---
 
 # FEAT.361 — Miniature wall detectors as bake-verify warn bands (FEAT.360 classes a-d into data/count_bands.json)

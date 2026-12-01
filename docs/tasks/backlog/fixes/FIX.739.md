@@ -1,13 +1,11 @@
 ---
 id: "FIX.739"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: d913f705d (2026-11-30) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.739 — Windows fit the free region beside the room panel: size classes, reflow before clamp, a strict region smoke

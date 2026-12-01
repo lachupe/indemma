@@ -6,8 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 6f5c7fef9 (2026-11-25) names it; nothing reopened it (ticket cleanup 2026-12-01)"
+stage: "user"
+stage_note: "no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)"
 ---
 
 # FIX.633 — side_draw_smoke red on main: Invalid access to 'fields' in is_deathtrap

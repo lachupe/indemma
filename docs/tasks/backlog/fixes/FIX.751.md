@@ -6,8 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "UI Fixes (arch)"
-stage: "shots"
-stage_note: "landed on main: e04b71825 (2026-12-01) names it; nothing reopened it (ticket cleanup 2026-12-01)"
+stage: "user"
+stage_note: "no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)"
 ---
 
 # FIX.751 — quiet_looks_smoke red on main: its automatic commands wait on FIX.714's quiet gate that the smoke never lets pass
