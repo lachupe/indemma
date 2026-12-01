@@ -353,7 +353,11 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
 
 `ProfileScreen` makes or edits a profile: name, MUME character name, sex, side, race and subrace
 (`data/races.json`), class, body with a turning preview, and the Discovery section; a new profile may copy groups
-from My profile or another profile. Deleting moves the folder to `.deleted/`.
+from My profile or another profile. Editing an existing profile shows its race, sex and side as fixed words, not
+pickers; the store's edit (`ProfileStore.EDITABLE_FIELDS`) never changes them (the user, 2026-12-01). The form puts
+identity and the body first, then Appearance (the HUD portrait, Use silhouette beside it), then Discovery and what a new
+profile copies; Back/Cancel and Save stay in the foot under the scroll. The list keeps a list's width, the form a
+workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.deleted/`.
 
 ## Room card, thing card and examine dialog
 

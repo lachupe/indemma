@@ -31,7 +31,13 @@ const ProfileRacesScript = preload("res://src/runtime/profile/profile_races.gd")
 const AvatarPicker = preload("res://src/runtime/hud/avatar_picker.gd")
 const AvatarCatalogue = preload("res://src/runtime/profile/avatar_catalogue.gd")
 
+## The list's width; the creation and edit view is a workspace (HudStyle.WORKSPACE_WIDTH, FEAT.436), fitted to the room
+## (fit_room()).
 const WIDTH: float = 540.0
+const CREATION_WIDTH: float = HudStyle.WORKSPACE_WIDTH.x
+## What an existing profile's edit view says under its fixed race, sex and side (the user, 2026-12-01: "There should be
+## not much selection for an existing char btw - race, sex, side are chosen").
+const FIXED_WORDS: String = "Race, sex and side stay as the profile was made. For another, make a new profile."
 const PREVIEW_SIZE := Vector2i(160, 220)
 ## Render above the display size so the face and thin trim survive UI scaling.
 const PREVIEW_RENDER_SIZE := PREVIEW_SIZE * 4
@@ -63,6 +69,18 @@ var avatar_picker := AvatarPicker.new()
 var _start_controls: Array[Control] = []
 ## The other profile's row, shown only for Another profile.
 var _other_controls: Array[Control] = []
+## The Sex, Side, Race and Subrace rows: pickers for a new profile, hidden while an existing one is edited.
+var _identity_controls: Array[Control] = []
+## The edit view's fixed identity rows (identity_line and its note), hidden for a new profile.
+var _fixed_controls: Array[Control] = []
+## An existing profile's race, sex and side as words ("Orc · Male · Shadow").
+var identity_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
+var identity_note := HudStyle.text(FIXED_WORDS, HudStyle.TINY_SIZE, &"text_dim")
+## The headings over the appearance (portraits) and the settings parts of the creation view.
+var appearance_heading := HudStyle.text("Appearance", HudStyle.SMALL_SIZE, &"title")
+var settings_heading := HudStyle.text("Discovery and settings", HudStyle.SMALL_SIZE, &"title")
+## The most room the window has (WindowPlace.room(), fit_room()), or zero before it is told.
+var _room := Vector2.ZERO
 var delete_button := Button.new()
 var cancel_button := Button.new()
 ## The row for the selected profile under the list: its name, Edit and Move aside… (FEAT.436).
@@ -166,7 +184,8 @@ func bind(profiles: ProfileStoreScript, table: ProfileRacesScript) -> void:
 
 func build_picker() -> void:
 	picker.add_theme_constant_override("separation", 6)
-	list.custom_minimum_size = Vector2(WIDTH - 28.0, 150.0)
+	list.custom_minimum_size = Vector2(0.0, 150.0)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	list.item_activated.connect(func(_index: int) -> void: continue_selected())
 	list.item_selected.connect(func(_index: int) -> void: update_picker_buttons())
@@ -235,12 +254,21 @@ func build_creation() -> void:
 	character_field.text_changed.connect(func(_text: String) -> void: validate())
 	character_field.text_submitted.connect(func(_text: String) -> void: create_profile())
 	add_field(grid, "Character", character_field)
+	# FEAT.436 (the dialogs review): identity and appearance first, Discovery and what is copied below. An existing
+	# profile's race, sex and side are words, not pickers (FIXED_WORDS).
+	identity_line.name = "Identity"
+	identity_line.clip_text = true
+	add_field(grid, "Identity", identity_line)
+	_fixed_controls.append_array([grid.get_child(grid.get_child_count() - 2), identity_line])
+	identity_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	grid.add_child(Control.new())
+	grid.add_child(identity_note)
+	_fixed_controls.append_array([grid.get_child(grid.get_child_count() - 2), identity_note])
 	sex.add_item("Male")
 	sex.add_item("Female")
-	add_field(grid, "Sex", sex)
-	add_field(grid, "Side", side)
-	add_field(grid, "Race", race)
-	add_field(grid, "Subrace", subrace)
+	for pair: Array in [["Sex", sex], ["Side", side], ["Race", race], ["Subrace", subrace]]:
+		add_field(grid, str(pair[0]), pair[1] as Control)
+		_identity_controls.append_array([grid.get_child(grid.get_child_count() - 2), pair[1] as Control])
 	add_field(grid, "Class", klass)
 	var body_row := HBoxContainer.new()
 	body_row.add_theme_constant_override("separation", 4)
@@ -253,6 +281,18 @@ func build_creation() -> void:
 	body_row.add_child(body_label)
 	body_row.add_child(body_next)
 	add_field(grid, "Body", body_row)
+	build_preview()
+	row.add_child(preview)
+	body.add_child(appearance_heading)
+	avatar_picker.selected.connect(follow_avatar_body)
+	body.add_child(avatar_picker)
+	body.add_child(settings_heading)
+	grid = GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 5)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(grid)
 	add_field(grid, "Discovery", discovery)
 	for words: String in START_NAMES:
 		start_from.add_item(words)
@@ -287,10 +327,6 @@ func build_creation() -> void:
 	klass.item_selected.connect(func(_index: int) -> void: class_changed())
 	sex.item_selected.connect(func(_index: int) -> void: fill_bodies())
 	subrace.item_selected.connect(func(_index: int) -> void: refresh_avatars())
-	build_preview()
-	row.add_child(preview)
-	avatar_picker.selected.connect(follow_avatar_body)
-	body.add_child(avatar_picker)
 	problem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(problem)
 	# [Back/Cancel] [Create]: dismiss left of the primary (FEAT.239).
@@ -348,6 +384,19 @@ func build_preview() -> void:
 func resize_preview() -> void:
 	preview_viewport.size = Vector2i(preview.size.max(Vector2(PREVIEW_SIZE)) * 4.0)
 
+## Told the most room the window has before it is placed (WindowPlace, FIX.739): the list keeps a list's width, the
+## creation and edit view a workspace's, each fitted to the room.
+func fit_room(room: Vector2) -> void:
+	_room = room
+	fit_width()
+
+func fit_width() -> void:
+	var preferred: float = CREATION_WIDTH if creation.visible else WIDTH
+	var wanted: float = HudStyle.fitted_width(preferred, _room.x, HudStyle.COMPACT_WIDTH.x) if _room.x > 0.0 else preferred
+	if not is_equal_approx(custom_minimum_size.x, wanted):
+		custom_minimum_size.x = wanted
+		reset_size()
+
 # -- Opening and closing --------------------------------------------------------------------
 
 ## Shows the picker where there are profiles to pick from, and the creation view where there are
@@ -384,6 +433,7 @@ func show_picker() -> void:
 	title.text = "Profiles"
 	picker.visible = true
 	creation.visible = false
+	fit_width()
 	confirm_row.visible = false
 	name_field.release_focus()
 	clear_preview()
@@ -410,11 +460,15 @@ func show_creation() -> void:
 	name_field.editable = true
 	name_field.tooltip_text = ""
 	create_button.text = "Create profile"
-	for control: Control in _start_controls:
+	for control: Control in _start_controls + _identity_controls:
 		control.visible = true
+	for control: Control in _fixed_controls:
+		control.visible = false
+	settings_heading.text = "Discovery and settings"
 	title.text = "New profile"
 	picker.visible = false
 	creation.visible = true
+	fit_width()
 	cancel_button.visible = false
 	back_button.visible = store != null and not store.list().is_empty()
 	back_button.text = "Back"
@@ -627,11 +681,23 @@ func edit_selected() -> void:
 		body_index = kept_model
 		show_body()
 	discovery.show_profile(profile)
-	for control: Control in _start_controls + _other_controls:
+	for control: Control in _start_controls + _other_controls + _identity_controls:
 		control.visible = false
+	for control: Control in _fixed_controls:
+		control.visible = true
+	identity_line.text = identity_words()
+	settings_heading.text = "Discovery"
 	avatar_picker.configure(values(), str(profile.get("avatar_id", "")))
 	validate()
 	character_field.grab_focus()
+
+## The edited profile's race (and subrace), sex and side as one line: "Orc · Male · Shadow".
+func identity_words() -> String:
+	var race_words: String = str(races.race(current(race, race_ids)).get("name", current(race, race_ids)))
+	if not subrace.disabled and subrace.selected >= 0:
+		race_words += " (%s)" % subrace.get_item_text(subrace.selected)
+	var side_words: String = side.get_item_text(side.selected) if side.selected >= 0 else ""
+	return " · ".join(PackedStringArray([race_words, sex.get_item_text(maxi(sex.selected, 0)), side_words]))
 
 func refresh_avatars() -> void:
 	avatar_picker.configure(values(), avatar_picker.selected_id)
