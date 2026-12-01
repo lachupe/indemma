@@ -133,6 +133,13 @@ func give() -> bool:
 
 ## The figure's verbs on the right, one button each (ThingCard.figure_verbs() less Examine).
 var actions := VBoxContainer.new()
+## The marks (friend, foe, ...), in a row of their own under everything (FEAT.437: "common verbs by the subject, the rest
+## in a foot").
+var foot := HFlowContainer.new()
+## The card's two columns side by side; the action column goes under the left one where the region is narrow (stack()).
+var body := HBoxContainer.new()
+## Whether the action column stands under the left one now.
+var stacked: bool = false
 ## Over the equipment: "<Owner> is using:" and the button switching the list and the doll (decision 8).
 var gear_head := HBoxContainer.new()
 var gear_title := Label.new()
@@ -190,7 +197,6 @@ func _init() -> void:
 	HudStyle.keep_keys_away(card)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_theme_constant_override("separation", 3)
-	var body := HBoxContainer.new()
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_theme_constant_override("separation", 10)
 	card.add_child(body)
@@ -226,7 +232,9 @@ func _init() -> void:
 	stats_box.name = "Stats"
 	stats_box.add_theme_constant_override("separation", 0)
 	consider_line.name = "Consider"
-	for line: Control in [short_line, stats_box, condition_line, health, consider_line, description_line]:
+	# FEAT.437 (the dialogs review, page 7: "Examine: name, condition and facts, then prose and equipment"): the
+	# condition and its bar first, what is known of the creature, then its line in the room and its description.
+	for line: Control in [condition_line, health, consider_line, stats_box, short_line, description_line]:
 		if line is Label:
 			(line as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			line.custom_minimum_size = Vector2(WIDTH - 20.0, 0.0)
@@ -270,6 +278,11 @@ func _init() -> void:
 	peek_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	peek_box.add_theme_constant_override("separation", 0)
 	column.add_child(peek_box)
+	foot.name = "Foot"
+	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	foot.add_theme_constant_override("h_separation", 4)
+	foot.add_theme_constant_override("v_separation", 3)
+	column.add_child(foot)
 	add_child(card)
 
 func bind_contexts(contexts: Contexts) -> void:
@@ -569,9 +582,10 @@ func body_model() -> String:
 ## The figure's verbs on the right, keeper role verbs first as ThingCard.figure_verbs() orders them; Examine is what
 ## opened the dialog. A press is a press on the thing card's button (ThingCard.take_figure()).
 func build_actions() -> void:
-	for child: Node in actions.get_children():
-		actions.remove_child(child)
-		child.queue_free()
+	for holder: Container in [actions, foot]:
+		for child: Node in holder.get_children():
+			holder.remove_child(child)
+			child.queue_free()
 	if thing_card == null or figure < 0:
 		return
 	var consider_added: bool = false
@@ -586,11 +600,6 @@ func build_actions() -> void:
 		if (verb["kind"] == SubjectVerbs.MARK or str(verb["id"]) in ["say", "tell", "follow", "protect"]) and not give_added:
 			give_added = true
 			actions.add_child(special_button("give", "Give", "opens your inventory to give something to them", give))
-		if verb["kind"] == SubjectVerbs.MARK and actions.get_child_count() > 0 and not actions.get_child(actions.get_child_count() - 1) is HSeparator \
-				and not marks_started():
-			var line := HSeparator.new()
-			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			actions.add_child(line)
 		var button := Button.new()
 		button.name = str(verb["id"])
 		button.text = str(verb["text"])
@@ -600,7 +609,7 @@ func build_actions() -> void:
 		button.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 		HudStyle.keep_keys_away(button)
 		button.pressed.connect(take.bind(verb))
-		actions.add_child(button)
+		(foot if verb["kind"] == SubjectVerbs.MARK else actions).add_child(button)
 	if not consider_added:
 		actions.add_child(special_button("consider", "Consider", "asks MUME how the fight would go; the verdict stands under the health", consider))
 	if not give_added:
@@ -620,10 +629,23 @@ func special_button(id: String, text: String, hint: String, press: Callable) -> 
 	return button
 
 func marks_started() -> bool:
-	for child: Node in actions.get_children():
-		if str(child.name).begins_with("mark."):
-			return true
-	return false
+	return foot.get_child_count() > 0
+
+## The action column beside the left one, or under it where the region is narrower than both (FEAT.437, "stack when
+## narrow").
+func stack(narrow: bool) -> void:
+	if narrow == stacked and actions.get_parent() != null:
+		return
+	stacked = narrow
+	if actions.get_parent() != null:
+		actions.get_parent().remove_child(actions)
+	if narrow:
+		column.add_child(actions)
+		column.move_child(actions, foot.get_index())
+		actions.custom_minimum_size = Vector2.ZERO
+	else:
+		body.add_child(actions)
+		actions.custom_minimum_size = Vector2(ACTIONS_WIDTH, 0.0)
 
 ## A verb's button pressed: what the room menu's item did. The row of buttons is made again from the figure's state.
 func take(verb: Dictionary) -> void:
@@ -710,6 +732,7 @@ func place() -> void:
 			region = board.dialog_region(Vector2(WIDTH + ACTIONS_WIDTH + 40.0, 0.0))
 		if region.has_area():
 			bounds = region
+	stack(bounds.size.x < WIDTH + ACTIONS_WIDTH + 30.0 + 2.0 * MARGIN)
 	scroll.custom_minimum_size = Vector2.ZERO
 	var on_doll: bool = doll != null and doll.visible
 	if on_doll:
