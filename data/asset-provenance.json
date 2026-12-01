@@ -24280,6 +24280,76 @@
 			]
 		},
 		{
+			"id": "ambientcg-cave-ice-hewn-2026-11-30",
+			"name": "ambientCG Ice001 and Rock050 (the cave shell's ice and hewn rock, B9; the user's CC0 picks, 2026-11-30)",
+			"author": "ambientCG (Lennart Demes)",
+			"url": "https://ambientcg.com/view?id=Ice001 ; https://ambientcg.com/view?id=Rock050",
+			"license": "CC0 1.0 Universal (https://docs.ambientcg.com/license/)",
+			"attribution_required": false,
+			"imported": "assets/mountain",
+			"imported_formats": [
+				"png"
+			],
+			"added": "2026-11-30",
+			"files": [
+				{
+					"path": "assets/mountain/ice_albedo_height.png",
+					"bytes": 2181059,
+					"sha256": "ab7bc81b09a1d562f5a64bbdfca05b6f7845be05cd73a92fe7a5d62babd62c4c"
+				},
+				{
+					"path": "assets/mountain/ice_normals.png",
+					"bytes": 1265416,
+					"sha256": "dc17b399a49923830e42369637109825ccd9800f9fa4f285140fb65950116e74"
+				},
+				{
+					"path": "assets/mountain/hewn_albedo_height.png",
+					"bytes": 2839127,
+					"sha256": "3109efc6ff299a1732184d6bbfa6d8c2ba2f22da7372e2772fd4206c32aac486"
+				},
+				{
+					"path": "assets/mountain/hewn_normals.png",
+					"bytes": 2222108,
+					"sha256": "85e47d367be43dae6a1ce16479390215eb5d871e3bcb35885d7c7a8eec06ed43"
+				}
+			]
+		},
+		{
+			"id": "ambientcg-cave-earth-2026-12-01",
+			"name": "ambientCG Ground103 and Ground051 (the cave shell's packed earth and mud, FEAT.453 B)",
+			"author": "ambientCG (Lennart Demes)",
+			"url": "https://ambientcg.com/view?id=Ground103 ; https://ambientcg.com/view?id=Ground051",
+			"license": "CC0 1.0 Universal (https://docs.ambientcg.com/license/)",
+			"attribution_required": false,
+			"imported": "assets/mountain",
+			"imported_formats": [
+				"png"
+			],
+			"added": "2026-12-01",
+			"files": [
+				{
+					"path": "assets/mountain/earth_albedo_height.png",
+					"bytes": 2616582,
+					"sha256": "6037cc7bc4b814d53854a050d125ae6650b57463a6eb7a06a90d9391b6390788"
+				},
+				{
+					"path": "assets/mountain/earth_normals.png",
+					"bytes": 2007340,
+					"sha256": "d939b2f75a62b569f3ad3084234d96b4eb2b9ae20b0dabef27fd0275d9aa576a"
+				},
+				{
+					"path": "assets/mountain/mud_albedo_height.png",
+					"bytes": 1886260,
+					"sha256": "f0346db2ebc81f13e66fb1899811561ba352cee3fe87d92342a922fe07013975"
+				},
+				{
+					"path": "assets/mountain/mud_normals.png",
+					"bytes": 2106299,
+					"sha256": "c41f8dd8cc35b892ec540b8e38efeee179d86a095d43fbd90a6f81ac95751d40"
+				}
+			]
+		},
+		{
 			"id": "mesh2motion-animations",
 			"name": "Mesh2Motion -- animation sets (human base, addon, mocap; fox, horse, spider, snake, shark, dragon, bird, kaiju)",
 			"author": "Mesh2Motion contributors (github.com/Mesh2Motion/mesh2motion-app)",
