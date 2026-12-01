@@ -9,7 +9,7 @@ which a headless import never does. Lossless textures sit in the card as RGBA8: 
     tools/texture_imports.py check [--root=assets]                       # every model picture that breaks the rule; exit 1
     tools/texture_imports.py fix   [--root=assets] [--only=assets/props/meshy-rustic]   # rewrites only those settings
 
-Only compress/mode, mipmaps/generate and (normal maps) compress/normal_map change, and the remap (path.s3tc, metadata,
+Only compress/mode, mipmaps/generate (a banner's colour picture and a foliage card: compress/high_quality, BC7, PERF.47) and (normal maps) compress/normal_map change, and the remap (path.s3tc, metadata,
 dest_files) is written whole, as Godot's own import writes it: every other line, the uid included, is kept. A .import
 without its remap does not load although .godot/imported holds the texture; the store's packs carry .import files, so
 such a copy pushed once comes back with every pull (Fornost's parts drew as nothing, 2026-11-25..28). Not touched:
@@ -18,6 +18,7 @@ rule as a colour picture, PERF.47), an .import with detect_3d/compress_to=0 (som
 the picture bytes themselves (in a worktree they are hard links: only .import files are written).
 """
 import argparse
+import fnmatch
 import hashlib
 import json
 import pathlib
@@ -33,6 +34,12 @@ SKIP_DIRS = ("ui",)  # directly under the root: 2D pictures stay lossless
 IMPORT = '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\ncompress/mode=2\nmipmaps/generate=true\n'
 WANT = (("compress/mode", "2"), ("mipmaps/generate", "true"))
 NORMAL = ("compress/normal_map", "1")
+# BC7 (Godot's `high_quality`: BPTC instead of S3TC, the same size, no 4-colour blocks) for the pictures where a block
+# artefact shows (PERF.47, the coordinator's call 2026-12-01: foliage cards and banners only; reversible: empty these).
+HIGH_QUALITY = ("compress/high_quality", "true")
+HQ_NAME = re.compile(r"banner", re.I)  # a model colour picture whose model name has it: Banner_Red_Eye_Image_0.jpg
+HQ_FILES = ("nature/megakit-bushes/*.png", "nature/quaternius-megakit/glTF/*.png")  # foliage cards, under the root
+HQ_SKIP = re.compile(r"(?i)bark|normal")  # the pictures of those folders that are not alpha cards
 
 
 def glb_document(path):
@@ -83,8 +90,18 @@ def setting(text, key):
     return match.group(1) if match else None
 
 
-def wanted(is_normal):
-    return WANT + ((NORMAL,) if is_normal else ())
+def wanted(is_normal, hq=False):
+    return WANT + ((NORMAL,) if is_normal else ()) + ((HIGH_QUALITY,) if hq and not is_normal else ())
+
+
+def wants_hq(picture):
+    """True for a picture the BC7 rule names: a banner model's colour picture (the caller drops normal maps), or a
+    foliage card of HQ_FILES."""
+    picture = pathlib.Path(picture)
+    res = res_path(picture)
+    if any(fnmatch.fnmatchcase(res, "res://assets/" + pattern) for pattern in HQ_FILES):
+        return not HQ_SKIP.search(picture.name)
+    return bool(HQ_NAME.search(picture.stem.rsplit("_Image_", 1)[0])) and "_Image_" in picture.stem
 
 
 STALE = re.compile(r"(?m)^(path(\.[a-z0-9_]+)?=.*\n|dest_files=.*\n|generator_parameters=\{\n[^}]*\}\n|metadata=\{\n[^}]*\}\n)")
@@ -105,30 +122,38 @@ def res_path(picture):
     return "res://" + picture.relative_to(base).as_posix()
 
 
-def imported(res):
+def imported(res, hq=False):
     """The file Godot's texture importer writes for a VRAM picture: <file>-<md5 of the res path>.s3tc.ctex. The project
-    imports only the desktop formats (s3tc_bptc; no etc2_astc in project.godot)."""
-    return "res://.godot/imported/%s-%s.s3tc.ctex" % (res.rsplit("/", 1)[-1], hashlib.md5(res.encode()).hexdigest())
+    imports only the desktop formats (s3tc_bptc; no etc2_astc in project.godot). A high_quality one is `.bptc.ctex`."""
+    return "res://.godot/imported/%s-%s.%s.ctex" % (res.rsplit("/", 1)[-1], hashlib.md5(res.encode()).hexdigest(),
+                                                    "bptc" if hq else "s3tc")
 
 
-def remap_complete(text, res):
-    return (setting(text, "path.s3tc") == '"%s"' % imported(res) and setting(text, "source_file") == '"%s"' % res
-            and setting(text, "dest_files") == '["%s"]' % imported(res))
+def remap_complete(text, res, hq=False):
+    key = "path.bptc" if hq else "path.s3tc"
+    other = "path.s3tc" if hq else "path.bptc"
+    return (setting(text, key) == '"%s"' % imported(res, hq) and setting(text, other) is None
+            and setting(text, "source_file") == '"%s"' % res and setting(text, "dest_files") == '["%s"]' % imported(res, hq))
 
 
-def rewrite(text, is_normal, res):
+def rewrite(text, is_normal, res, hq=False):
     """The .import by the rule for the picture at `res`: settings, then the remap Godot writes for them."""
-    if stale_remap(text) or any(setting(text, k) != v for k, v in wanted(is_normal)) or not remap_complete(text, res):
+    hq = hq and not is_normal
+    if (stale_remap(text) or any(setting(text, k) != v for k, v in wanted(is_normal, hq))
+            or (not hq and setting(text, HIGH_QUALITY[0]) == HIGH_QUALITY[1]) or not remap_complete(text, res, hq)):
         text = STALE.sub("", text)  # the old import outputs; the right remap follows (uid kept)
     else:
         return text
-    for key, value in wanted(is_normal):
+    if not hq and setting(text, HIGH_QUALITY[0]) == HIGH_QUALITY[1]:
+        text = re.sub(r"(?m)^%s=.*$" % re.escape(HIGH_QUALITY[0]), "%s=false" % HIGH_QUALITY[0], text)
+    for key, value in wanted(is_normal, hq):
         if setting(text, key) is None:
             text = text.rstrip("\n") + "\n%s=%s\n" % (key, value)
         else:
             text = re.sub(r"(?m)^%s=.*$" % re.escape(key), "%s=%s" % (key, value), text)
-    dest = imported(res)
-    remap = 'path.s3tc="%s"\nmetadata={\n"imported_formats": ["s3tc_bptc"],\n"vram_texture": true\n}\n' % dest
+    dest = imported(res, hq)
+    remap = 'path.%s="%s"\nmetadata={\n"imported_formats": ["s3tc_bptc"],\n"vram_texture": true\n}\n' % (
+        "bptc" if hq else "s3tc", dest)
     anchor = re.search(r'(?m)^uid=.*\n', text) or re.search(r'(?m)^type=.*\n', text) or re.search(r'(?m)^importer=.*\n', text)
     text = text[:anchor.end()] + remap + text[anchor.end():]
     deps = 'source_file="%s"\ndest_files=["%s"]\n' % (res, dest)
@@ -140,15 +165,18 @@ def rewrite(text, is_normal, res):
     return text
 
 
-def breaks(settings, is_normal):
+def breaks(settings, is_normal, hq=False):
     """The settings of an .import that break the rule, or [] (also when someone chose compress_to=0)."""
     text = settings.read_text()
     if setting(text, "detect_3d/compress_to") == "0":
         return []
-    broken = [key for key, value in wanted(is_normal) if setting(text, key) != value]
+    hq = hq and not is_normal
+    broken = [key for key, value in wanted(is_normal, hq) if setting(text, key) != value]
+    if not hq and setting(text, HIGH_QUALITY[0]) == HIGH_QUALITY[1]:
+        broken.append(HIGH_QUALITY[0])
     if stale_remap(text):
         broken.append("stale remap")
-    elif not remap_complete(text, res_path(settings.with_suffix(""))):
+    elif not remap_complete(text, res_path(settings.with_suffix("")), hq):
         broken.append("no remap")
     return broken
 
@@ -181,9 +209,22 @@ def scan(root, only=None):
             if not settings.exists():
                 missing.append(picture)
                 continue
-            broken = breaks(settings, is_normal)
+            broken = breaks(settings, is_normal, wants_hq(picture))
             if broken:
                 findings.append((picture, broken, is_normal))
+    # Foliage cards stand beside .gltf files, not .glb ones: named by HQ_FILES, never a normal map.
+    base = pathlib.Path(only).resolve() if only else root
+    for pattern in HQ_FILES:
+        for picture in sorted(root.glob(pattern)):
+            if not picture.is_relative_to(base) or HQ_SKIP.search(picture.name):
+                continue
+            settings = picture.with_name(picture.name + ".import")
+            if not settings.exists():
+                missing.append(picture)
+                continue
+            broken = breaks(settings, False, True)
+            if broken:
+                findings.append((picture, broken, False))
     return findings, strays, missing
 
 
@@ -194,9 +235,9 @@ def compress_pictures(model):
     for picture, is_normal in pictures.items():
         settings = picture.with_name(picture.name + ".import")
         if not settings.exists():
-            settings.write_text(rewrite(IMPORT, is_normal, res_path(picture)))
-        elif breaks(settings, is_normal):
-            settings.write_text(rewrite(settings.read_text(), is_normal, res_path(picture)))
+            settings.write_text(rewrite(IMPORT, is_normal, res_path(picture), wants_hq(picture)))
+        elif breaks(settings, is_normal, wants_hq(picture)):
+            settings.write_text(rewrite(settings.read_text(), is_normal, res_path(picture), wants_hq(picture)))
 
 
 def refuse(root, folders, stop):
@@ -222,13 +263,13 @@ def main():
     only = (ROOT / args.only).resolve() if args.only else None
     findings, strays, missing = scan(root, only)
     for picture in strays:
-        print("note: not named by its .glb (follows the rule as colour): %s" % picture, file=sys.stderr)
+        print("warning: not named by its .glb: %s" % picture, file=sys.stderr)
     for picture in missing:
         print("warning: no .import yet (import once first): %s" % picture, file=sys.stderr)
     if args.command == "fix":
         for picture, _, is_normal in findings:
             settings = picture.with_name(picture.name + ".import")
-            settings.write_text(rewrite(settings.read_text(), is_normal, res_path(picture)))
+            settings.write_text(rewrite(settings.read_text(), is_normal, res_path(picture), wants_hq(picture)))
         print("fixed %d .import files (%d normal maps); %d strays, %d without .import" % (
             len(findings), sum(1 for f in findings if f[2]), len(strays), len(missing)))
         return 0
