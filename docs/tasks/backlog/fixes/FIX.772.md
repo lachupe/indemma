@@ -63,3 +63,6 @@ Implemented: nothing
 Validation: none
 Next action: P1, P3, G1, K1, L1, A1, LO1 as one or two branches; X1 after a live look; X2 with the user
 Blockers / unverified: every finding read from code, none run
+LO1 (branch fix/772-logoff-words): where there is no inn, the words say Disconnect from MUME leaves the character in
+  the game where it stands, where it can still be attacked; Disconnect stands left of Cancel, never where a primary
+  does, and Cancel has the keyboard (the default). Tests: log_off_smoke, window_frame_smoke.
