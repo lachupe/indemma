@@ -169,7 +169,8 @@ func contents(objects: Array) -> void:
 ## writes a list ("(Open)" for a disabled one), with Examine, which opened the dialog, put back before Ask or Tell.
 func dialog_words() -> PackedStringArray:
 	var words: PackedStringArray = []
-	for button: Node in app.examine_popup.actions.get_children():
+	# The verbs by the subject, then the marks in the foot row (FEAT.437).
+	for button: Node in app.examine_popup.actions.get_children() + app.examine_popup.foot.get_children():
 		# Consider and Give are the dialog's own buttons, not figure verbs (FEAT.58 step 2).
 		if button is Button and not str(button.name) in ["consider", "give"]:
 			words.append("(%s)" % (button as Button).text if (button as Button).disabled else (button as Button).text)
@@ -182,7 +183,7 @@ func dialog_words() -> PackedStringArray:
 
 ## A button of the open dialog pressed, by its text.
 func press_dialog(text: String) -> bool:
-	for button: Node in app.examine_popup.actions.get_children():
+	for button: Node in app.examine_popup.actions.get_children() + app.examine_popup.foot.get_children():
 		if button is Button and (button as Button).text == text:
 			(button as Button).pressed.emit()
 			return true
@@ -464,16 +465,18 @@ func in_the_game() -> void:
 		"a click on a figure in the scene picks it and opens its card: %s" % [changes])
 	check(link.sent.is_empty(), "opening a card sends nothing: %s" % [link.sent])
 	var orc_words: PackedStringArray = PackedStringArray(["Examine", "Ask", "Say"]) + MARKS
-	check(card.text().split("\n").slice(0, 3) == PackedStringArray(["A big orc", "A big orc is resting here.", "Resting"]) and read(card.verbs) == orc_words,
-		"it reads as the hover card does, with MUME's sentence under the name, and has the creature's verbs: %s | %s" % [card.text().replace("\n", " / "), read(card.verbs)])
+	check(card.text().split("\n").slice(0, 2) == PackedStringArray(["A big orc", "Resting"]) and card.text().ends_with("A big orc is resting here.")
+		and read(card.verbs) == orc_words,
+		"it reads as the hover card does, MUME's sentence last, and has the creature's verbs: %s | %s" % [card.text().replace("\n", " / "), read(card.verbs)])
 	var mob: Dictionary = chars.occupants[ORC2]
 	var hovered: Array[Dictionary] = HoverCard.describe(mob, app.occupants.database.entry(MobDatabase.key_of("a big orc")), {}, "", true)
 	var hover_lines: PackedStringArray = []
 	for line: Dictionary in hovered:
 		hover_lines.append(line["text"])
 	var card_lines: PackedStringArray = card.text().split("\n")
-	card_lines.remove_at(1)
-	check(card_lines == hover_lines, "less that sentence its lines are the hover card's: %s" % [hover_lines])
+	card_lines.remove_at(card_lines.size() - 1)
+	check(card_lines == hover_lines, "less that sentence, last (FEAT.437: identity and condition first), its lines are the hover card's: %s"
+		% [hover_lines])
 	check(card.buttons.size() == card.verbs.size() and card.button_of(&"examine").text == "Examine" and card.button_of(&"examine").tooltip_text.is_empty()
 		and KeyHints.hint_of(card.button_of(&"examine")) == "examine 2.orc" and KeyHints.hint_of(card.button_of(&"ask")) == "types: ask 2.orc"
 		and KeyHints.hint_of(card.button_of(&"mark.friend")) == SubjectVerbs.MARK_HINT and KeyHints.hint_of(card.button_of(&"mark.anger")).is_empty()
@@ -482,8 +485,10 @@ func in_the_game() -> void:
 	var rows: Array = []
 	for index: int in range(card.buttons.size()):
 		rows.append(roundi(card.buttons[index].get_global_rect().position.y))
-	check(rows[0] == rows[1] and rows[1] == rows[2] and rows[3] > rows[2] and rows[3] == rows[4] and rows[4] == rows[5],
-		"the verbs in one row, the marks in a second under it: %s" % [rows])
+	check(rows[1] > rows[0] and rows[1] == rows[2] and rows[3] > rows[2] and rows[3] == rows[4] and rows[4] == rows[5],
+		"Examine alone first, the other verbs in a row under it, the marks in a row under them: %s" % [rows])
+	check(card.lead_verb() == card.verbs.find(card.verbs.filter(func(one: Dictionary) -> bool: return one["id"] == &"examine")[0])
+		and card.button_of(&"examine").get_meta(HudStyle.ROLE, &"") == &"primary", "the card leads with one primary verb (FEAT.437)")
 	check(card.buttons[3].get_theme_color("font_color") == ThingCard.MARK_COLOUR and card.buttons[0].get_theme_color("font_color") == HudStyle.TEXT,
 		"and the marks' row is the dimmer")
 	var taken: Rect2 = card.card.get_global_rect()
@@ -543,7 +548,7 @@ func in_the_game() -> void:
 	# -- The lines follow the subject's state --
 	link.feed([[Protocol.ROOM_CHARS_UPDATE, {"id": ORC2, "position": "sleeping", "desc": "A big orc is sleeping here."}]])
 	card.step(ThingCard.REFRESH_SECONDS + 0.01)
-	check(card.up() and card.text().split("\n").slice(0, 3) == PackedStringArray(["A big orc", "A big orc is sleeping here.", "Sleeping"]),
+	check(card.up() and card.text().split("\n").slice(0, 2) == PackedStringArray(["A big orc", "Sleeping"]) and card.text().ends_with("A big orc is sleeping here."),
 		"the card's lines follow what the figure does: %s" % card.text().replace("\n", " / "))
 
 	# -- The verbs' presses --
