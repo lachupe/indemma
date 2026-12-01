@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-01 — The cave shell bakes about a third faster (goblin-town 277 to 172 s on one core), byte for byte the same.
+
+## 2026-12-01 — The cave shell has a byte-identity check (tools/cave_shell_identity.py) that proves a bake speed-up keeps every block, in minutes.
+
 ## 2026-12-01 — The login names which password MUME asks for (the account's or a character's), and Remember me says what it keeps.
 
 ## 2026-12-01 — The launcher starts the installed game within seconds when the update server cannot be reached
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-11-30 — The effects at the lower right are now icons, with the word beside the important troubles, and the row of effects under the portrait is gone; a click on an icon shows what it is, and casting a spell again from there now takes a double click instead of a click.
 
 ## 2026-11-30 — The effects at the lower right are now icons, with the word beside the important troubles, and the row of effects under the portrait is gone; a click on an icon shows what it is, and casting a spell again from there now takes a double click instead of a click.
-
-## 2026-11-30 — A way down's well shows its stone at the lip going down into the dark, and every opening's dark has a clearer, lighter rim.
-
-## 2026-11-30 — Exit openings (cave mouths, burrows, barrow doors, shafts, holes, recesses) are no longer flat black: each is a dark that fits its opening, lighter at the rim and deeper in the middle, and goes darker at night.
