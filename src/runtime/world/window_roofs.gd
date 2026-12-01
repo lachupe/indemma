@@ -351,9 +351,11 @@ const SHELL_HEAD: float = 2.0
 const SHELL_TALL: float = 8.0
 
 ## A prop that encloses its own room (a mountain carved over a guild's hall, FEAT.285: Zirakzigil, Barazinbar,
-## Bundushathur) is hidden while the character is in that room, and while the camera is inside it from a room beside:
+## Bundushathur) is opened while the character is in that room, and while the camera is inside it from a room beside:
 ## from inside, its mesh stood round the camera as dark slabs and tears in every direction and cut the view short (the
-## user, 2026-12-01).
+## user, 2026-12-01). Hidden whole, the mountain vanished ("I dont like that the mountains in BM fully disappear, when you
+## enter them"); so its lid goes and its walls stay, see-through (the user: "remove the \"lid\" and make walls semi
+## transparent"): everything of it over LID_OVER above the character's floor is cut, the rest drawn at SHELL_ALPHA.
 func update_shells(eye: Vector3) -> void:
 	var hidden: Array[Node3D] = []
 	var current: MapRoomView = window.view_of(window.current) if not window.current.is_empty() else null
@@ -369,10 +371,67 @@ func update_shells(eye: Vector3) -> void:
 						hidden.append(shell)
 	for shell: Node3D in hidden_shells:
 		if is_instance_valid(shell) and not shell in hidden:
-			shell.visible = true
+			open_shell(shell, false, 0.0)
+	var floor_y: float = current.global_position.y if current != null else eye.y
 	for shell: Node3D in hidden:
-		shell.visible = false
+		open_shell(shell, true, floor_y + LID_OVER)
 	hidden_shells = hidden
+
+## How far over the character's floor an opened shell is cut (its lid gone above): over a body's head and a hall's door.
+const LID_OVER: float = 3.4
+## How much of an opened shell's walls shows.
+const SHELL_ALPHA: float = 0.35
+## One shader for every opened shell, made once (a shader made and dropped as the camera moved made the game wait on its
+## compiling, Chamber.translucent_copy()).
+static var _shell_shader: Shader
+
+## Opens a shell (open: its own material swapped for a see-through one cut above `cut_y`, kept on each mesh as meta
+## "shell_open" and made once) or closes it again (its own materials back).
+static func open_shell(shell: Node3D, open: bool, cut_y: float) -> void:
+	for node: Node in shell.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		if not open:
+			if mesh.has_meta("shell_open"):
+				mesh.material_override = mesh.get_meta("shell_own") as Material
+			continue
+		if not mesh.has_meta("shell_open"):
+			mesh.set_meta("shell_own", mesh.material_override)
+			mesh.set_meta("shell_open", shell_material(mesh))
+		var cut := mesh.get_meta("shell_open") as ShaderMaterial
+		cut.set_shader_parameter("cut_y", cut_y)
+		mesh.material_override = cut
+
+## The see-through, lidless twin of a shell mesh's own look: its first surface's colour and picture.
+static func shell_material(mesh: MeshInstance3D) -> ShaderMaterial:
+	if _shell_shader == null:
+		_shell_shader = Shader.new()
+		_shell_shader.code = """shader_type spatial;
+render_mode blend_mix, depth_prepass_alpha, cull_disabled;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic;
+uniform vec4 albedo_color : source_color = vec4(1.0);
+uniform bool has_tex = false;
+uniform float cut_y = 0.0;
+uniform float alpha = 0.35;
+varying float world_y;
+void vertex() { world_y = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y; }
+void fragment() {
+	if (world_y > cut_y) { discard; }
+	vec4 colour = albedo_color * (has_tex ? texture(albedo_tex, UV) : vec4(1.0));
+	ALBEDO = colour.rgb;
+	ALPHA = alpha;
+	ROUGHNESS = 0.9;
+}
+"""
+	var cut := ShaderMaterial.new()
+	cut.shader = _shell_shader
+	cut.set_shader_parameter("alpha", SHELL_ALPHA)
+	var own := mesh.get_active_material(0) as BaseMaterial3D
+	if own != null:
+		cut.set_shader_parameter("albedo_color", own.albedo_color)
+		if own.albedo_texture != null:
+			cut.set_shader_parameter("albedo_tex", own.albedo_texture)
+			cut.set_shader_parameter("has_tex", true)
+	return cut
 
 ## The props of a room that enclose its middle from the floor to over a body's head and stand SHELL_TALL or more: the
 ## room is inside them. Found once a view (its meta "shells").
