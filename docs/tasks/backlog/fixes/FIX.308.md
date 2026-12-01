@@ -271,3 +271,9 @@ more round it (GemStand.terrace()); gem.bree's three north houses step toward th
 row north 1.1, the Bree row north-east 1.6. The gates, the road and the south houses keep the road level. Tests: the rise cases in
 tests/fixtures/gems_rows.json (both readers), the terrace in tests/gem_stand_smoke.gd. Pictures after the package's bake: gem.bree
 from the south-west and from the road east of the town.
+
+## Work 2026-12-01, round 11 (Cities Icons session, branch fix/bree-no-terrace-1201)
+The user, on the round 10 pictures: "Bree east gate looks trange with that chunky square piece the house stands on. Better without
+this thing then with ti." Asked whether to raise the land inside the pad (a bake change) or lower the houses, the user chose
+"Lower the houses". GemStand.terrace() is gone (no block under a part); the rises are 0.2 / 0.3 / 0.4 (timbered house, Bree row
+north, Bree row north-east), within the models' own base. Undo: the rises back to 0.6 / 1.1 / 1.6 brings the floating back; drop them.
