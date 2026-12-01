@@ -80,6 +80,8 @@ var automatic: bool = true
 ## What AVAILABLE offers: the release and its download size.
 var available_release: String = ""
 var available_bytes: int = 0
+## The running check installs because "Update automatically" is on (not because Update was clicked).
+var _automatic_run: bool = false
 
 
 func _init(install_root: String, run_platform: String = this_platform(), on_windows: bool = OS.has_feature("windows")) -> void:
@@ -100,12 +102,12 @@ static func this_platform() -> String:
 
 ## Reads the configuration, brings the install up to the remote release and says what comes next.
 func check() -> void:
-	await _check(automatic)
+	await _check(automatic, false)
 
 
 ## Downloads and installs the update AVAILABLE offered (the Update button).
 func update() -> void:
-	await _check(true)
+	await _check(true, true)
 
 
 ## Whether updates install at once, as saved beside the install (on when nothing is saved).
@@ -117,8 +119,12 @@ static func read_automatic(install_root: String) -> bool:
 
 
 ## Sets and saves "Update automatically".
+## Turned off while an automatic check downloads, it holds the update back at once: no further file, no switch;
+## AVAILABLE then (the user: "Automatic updating should be togglable. right away on start"; the 2026-12-01 review, F7).
+## An Update the player clicked goes on.
 func set_automatic(on: bool) -> void:
 	automatic = on
+	installer.hold_back = not on and _automatic_run
 	var settings := ConfigFile.new()
 	settings.load(root.path_join(SETTINGS))
 	settings.set_value("update", "automatic", on)
@@ -128,7 +134,9 @@ func set_automatic(on: bool) -> void:
 		push_warning("launcher: %s could not be saved (%s)" % [SETTINGS, error_string(err)])
 
 
-func _check(fetch_files: bool) -> void:
+func _check(fetch_files: bool, clicked: bool) -> void:
+	_automatic_run = fetch_files and not clicked
+	installer.hold_back = false
 	problem = ""
 	offline = false
 	fetch_index = 0

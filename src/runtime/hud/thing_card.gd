@@ -735,8 +735,10 @@ func lines() -> Array[Dictionary]:
 		var member: Dictionary = group.member_of(group.whose_figure(room, key)) if group != null else {}
 		said = HoverCard.describe(mob, entry, member, HoverCard.fighting_words(mob, room), written_shown(), HoverCard.developer_on(hud()))
 		var sentence: String = AnsiText.strip(str(mob["desc"])).strip_edges() if mob.get("desc") is String else ""
+		# FEAT.437 (the dialogs review, page 7: "identity, condition and one verb first"): MUME's sentence after what the
+		# figure is and how it stands, not between them.
 		if not sentence.is_empty():
-			said.insert(mini(2 if RoomChars.is_player(mob) else 1, said.size()), {"text": sentence, "size": HudStyle.SMALL_SIZE, "colour": HudStyle.DIM})
+			said.append({"text": sentence, "size": HudStyle.SMALL_SIZE, "colour": HudStyle.DIM})
 		said.append_array(keeper_lines(key))
 		return said
 	var object: Dictionary = object_at(key)
@@ -793,15 +795,19 @@ func fill() -> void:
 		KeyHints.set_hint(button, str(verb["hint"]))
 		button.pressed.connect(press.bind(index))
 		buttons.append(button)
-	# The verbs in rows no wider than the card: a keeper's role's in rows of their own, then the others, then the marks.
+	# The verbs in rows no wider than the card: the first one that may be pressed alone and primary (FEAT.437, "one verb
+	# first"), then a keeper's role's in rows of their own, then the others, then the marks.
 	var parts: Array = SubjectVerbs.rows(verbs)
+	var lead: int = lead_verb()
+	if lead >= 0:
+		HudStyle.set_role(buttons[lead], &"primary")
 	var at: int = 0
 	for part: Array in parts:
 		var row: HBoxContainer = null
 		var used: float = 0.0
 		for i: int in range(part.size()):
 			var wide: float = verb_width(buttons[at])
-			if row == null or used + VERB_GAP + wide > VERB_WIDTH:
+			if row == null or used + VERB_GAP + wide > VERB_WIDTH or at == lead or at == lead + 1:
 				row = HBoxContainer.new()
 				row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				row.add_theme_constant_override("separation", VERB_GAP)
@@ -816,6 +822,16 @@ func fill() -> void:
 			at += 1
 	if visible:
 		resize()
+
+## The verb the card leads with: the first of the first row that may be pressed now, as the rows order them; -1 for none.
+func lead_verb() -> int:
+	var ordered: Array = SubjectVerbs.rows(verbs)
+	if ordered.is_empty():
+		return -1
+	for one: Dictionary in ordered[0]:
+		if bool(one.get("enabled", false)) and one.get("kind") != SubjectVerbs.MARK:
+			return verbs.find(one)
+	return -1
 
 ## How wide a verb's button is: its word in the small type with the button's margins. Measured, since a button
 ## that is not in the tree yet does not know its size.

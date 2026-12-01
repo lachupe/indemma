@@ -1,0 +1,65 @@
+---
+id: "FIX.772"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.772 — UI review (Fable 2026-12-01): the high findings: confirm targets, login hint, hotkeys in service windows, guild count, log off and exit safety, character select keys
+## Goal and scope
+
+The user, 2026-12-01: "Launch a fable review on our UI & UX changes". Fable reviewed the FEAT.435-437 work from the
+code on main d7d62d8a6 and the branch feat/inplay-437-cards-examine (nothing run): <storage>/ui/ui-review-fable.md, 32
+findings with file:line, why and fix. This ticket holds the high ones; the medium and low ones stay in that file and are
+taken with the slice that next touches their window (FEAT.437, FEAT.438) or the start-up track (ADR 0209).
+
+High (each a reading of the code, to confirm in the test before fixing):
+- **P1 profile manager** (profile_screen.gd ask_delete/delete_selected): the "Move X aside?" confirmation acts on
+  whatever is selected when it is confirmed, not the profile it named; Enter still means Continue while it shows. Keep
+  the slug asked about; close the confirmation when the selection changes.
+- **L1 login** (login_dialog.gd:75, 88, 203): the pass phrase step says it is "not shown, kept or logged" while Remember
+  me with a separate MMapper keeps it (keychain), and the box is hidden on that step. The hint from the state.
+- **K1 service windows** (trade_windows.gd:43, 486-500): shop, guild, inn and Trophies take every A-Z hotkey while open,
+  also in a fight. Take keys only while a field is typed in; Trophies out of the set.
+- **G1 guild** (guild_window.gd:341, 390): picking a row sets the count to all sessions left, so the lit "Practise 11"
+  spends them at one click. Default 1; ask before N > 1; one way to practise once, not three.
+- **LO1 log off, elsewhere** (log_off_dialog.gd:22-26, 97-103): "Disconnect from MUME" does not say the character stays
+  in the game and can be attacked, and it stands where a primary does. Say the consequence; Cancel the default.
+- **X1 exit** (main_menu.gd:112, map_explorer.gd:1078): Exit client and the window's close quit without asking while a
+  character is in the game. Route them through Log off with "Exit anyway". (One live look first.)
+- **X2 the Play hold** (ADR 0209, not built): a way through for a character in danger or link-dead ("Play now anyway"),
+  and one gate for all four play paths (foot Play, double click, play_now(), auto-login). A design call for the user
+  before building.
+- **A1 character select** (account_screen.gd:555-580, 867-878): nothing preselected, no Enter or arrows (the offline and
+  profile lists have them). Preselect the last played or the only character; Enter plays.
+- **P3 profile editor** (profile_screen.gd, body.add_child(problem)): why Create is greyed stands at the bottom of the
+  scroll, out of sight under the 320x440 stage. Into the foot row.
+
+## Acceptance
+
+- Each fix as named, with a smoke check of the rule (the confirmation acts on the named profile; the service windows
+  pass hotkeys while no field is typed in; the guild's count starts at 1; Exit asks while a character is in the game).
+
+## Validation
+
+The touched windows' smokes; quick_gate. X1 and K1 want one live look (the user's character, announced before).
+
+## Decisions and evidence
+
+Fable's review, 2026-12-01, <storage>/ui/ui-review-fable.md. Kept as they are, per the review: the start window's two
+choices, the login's one field at a time, log off's outcome-named buttons, the character select's columns, the fixed
+race/sex/side with class editable, the larger stage with poses, the services' prices on the actions, room details'
+order. Proposed drops (the user to say): the guild's row Practise buttons and "Practise once", the MMapper picker on the
+start face, the Copy menu for players, the preview extras, a separate inn confirmation once the price is on the button.
+
+## Handoff / resume
+
+Updated: 2026-12-01 CET
+Commit: none (ticket only)
+Implemented: nothing
+Validation: none
+Next action: P1, P3, G1, K1, L1, A1, LO1 as one or two branches; X1 after a live look; X2 with the user
+Blockers / unverified: every finding read from code, none run
