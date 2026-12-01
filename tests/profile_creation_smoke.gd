@@ -231,6 +231,32 @@ func run() -> void:
 	plain = store.load_profile("plain")
 	check(DiscoveryOptions.enabled_in(plain) and bool(DiscoveryOptions.of(plain)["secrets_early"]), "and saves what is changed there: %s" % [plain.get("prefs")])
 
+	# -- The preview's poses and turn (FEAT.436 slice 7b) --
+	screen.visible = true
+	screen.show_creation()
+	check(screen.pose_row.get_child_count() == screen.POSES.size(), "a button for each of the preview's poses")
+	screen.pose_clicked("Sit")
+	check(screen.preview_pose == "Sit" and (screen.preview_body == null or screen.preview_body.target() == "sit"),
+		"the Sit button seats the preview figure")
+	screen.pose_clicked("Rest")
+	check(screen.preview_body == null or screen.preview_body.target() == "rest", "the Rest button rests it")
+	screen.pose_clicked("Stand")
+	check(screen.preview_body == null or screen.preview_body.target() == "idle", "the Stand button stands it up")
+	var turned: float = screen.preview_turn
+	var drag := InputEventMouseMotion.new()
+	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+	drag.relative = Vector2(40.0, 0.0)
+	screen.preview_input(drag)
+	check(not is_equal_approx(screen.preview_turn, turned)
+		and (screen.preview_body == null or is_equal_approx(screen.preview_body.rotation.y, screen.preview_turn)),
+		"a drag across the stage turns the figure")
+	var held: String = screen.preview_pose
+	screen.cycle_pose()
+	check(screen.preview_pose == held, "the slow cycle waits while the player has just touched the preview")
+	screen.touched_at = -1000.0
+	screen.cycle_pose()
+	check(screen.preview_body == null or screen.preview_pose == screen.CYCLE[screen.cycle_step], "and steps on once left alone")
+
 	screen.queue_free()
 	await process_frame
 	IoQueue.settle()

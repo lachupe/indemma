@@ -26,3 +26,5 @@ Allowed, each named by the user:
 Anything else (a new cut, stretch or reshape: `stretch_band.py`, `reproportion.py`, `widen_opening.py`, `cut_opening.py`) is the user's call per model: ask, naming the model and showing what changes.
 
 Check: `tools/blender/render_views.py --input OUT --output STEM --views front,quarter,back,top` (off screen) beside the same views of the input; say the triangle counts before and after. Then install (indemma-place-assets).
+
+**Textures (FEAT.148, PERF.47):** every picture a model brings imports VRAM-compressed with mipmaps, a normal map as a normal map, BC7 where `tools/texture_imports.py` names it (banners, foliage cards); lossless only under `assets/ui/` and a listed 2D folder, never a model picture (an orphan `<Model>_Image_N` beside a `.glb` counts as one). After the import run `python3 tools/texture_imports.py check` (`fix` repairs the `.import` files); `tools/store.sh push` refuses a pack that breaks it.
