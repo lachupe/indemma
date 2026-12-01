@@ -10,7 +10,8 @@ every file of the store by its path there, sha256 and size, and the store commit
                                              the Arda inputs and the packs (PACKS) where they are read, then check. In a
                                              worktree a pack's big files (not the world pack's) are hard links to
                                              the main checkout's copies where those are the pack's. What a pull
-                                             replaces is kept first, one dated set (storage/store-kept/). A release
+                                             replaces is kept first, one dated set (storage/store-kept/), and so is
+                                             a file a pack's new version dropped, which it takes away (FIX.769). A release
                                              checkout (the default) gets only the release set (data/release/,
                                              tools/release_set.py) and loses the library's other files; --library makes
                                              this checkout hold every file, --release makes it a release one again
@@ -727,6 +728,7 @@ def pack_report(root, repo, record):
     """(counts {pack: (named, missing, differing, extra)}, missing, differing, extra {pack: paths}, notes)."""
     packs, sums = record.get('packs', {}), Sums(root)
     counts, missing, differing, extra, notes = {}, [], [], {}, []
+    before, dropped = load_placed(root), []
     for name, e in sorted(packs.items()):
         if name not in PACK_NAMES:
             notes.append(f'data/store.json names a pack {name} this tool does not know'); continue
@@ -752,12 +754,17 @@ def pack_report(root, repo, record):
             if not present: m.append(row)
             elif os.path.getsize(file) != v['bytes']: d.append({**row, 'why': f'{os.path.getsize(file)} bytes'})
             elif sums.of(file) != v['sha256']: d.append({**row, 'why': 'sha256 differs'})
-        extra[name] = [c for p, c in sorted(here.items()) if p not in files]
+        t, _ = dropped_files(root, repo, name, files, sums, before.get(name))
+        dropped += t
+        extra[name] = [c for p, c in sorted(here.items()) if p not in files and c not in set(t)]
         counts[name] = (len(held), len(m), len(d), len(extra[name]))
         missing += m; differing += d
     for name in PACK_NAMES:
         if name not in packs and pack_files(root, name):
             extra[name] = sorted(pack_files(root, name).values()); counts[name] = (0, 0, 0, len(extra[name]))
+    if dropped:
+        notes.append(f'{len(dropped)} files the current packs dropped are still here, e.g. {dropped[0]} (tools/store.sh pull '
+                     f'takes them away into a kept set; FIX.769)')
     sums.save()
     return counts, missing, differing, extra, notes
 
@@ -833,20 +840,133 @@ def take_away_outside(root, outside, sums):
     return gone, left
 
 
+# --- what pull placed, and the files a pack's new version dropped (FIX.769) ------------------------------------------
+# A pull writes, per checkout, the version of each pack it placed: {pack: {sha256 (the manifest's), files: {path: sha256}}},
+# in the checkout's own git dir (a worktree's own: each holds its own files; outside git, like release_set's store-set,
+# and not in .godot, which the cleanup deletes). At the next pull a file under a pack's folder that this checkout got from
+# the store and that the pack's current version no longer names is taken away, after a copy into the dated kept set.
+PLACED_FILE = 'store-placed.json'
+
+
+def placed_file(root):
+    """<the checkout's own git dir>/store-placed.json; None where `root` is not the top of a git checkout (a folder
+    inside another repository must not write into that one's git dir)."""
+    top = git(root, 'rev-parse', '--show-toplevel', check=False).stdout.strip()
+    if not top or os.path.realpath(top) != os.path.realpath(root): return None
+    d = release_set.git_dir(root)
+    return os.path.join(d, PLACED_FILE) if d else None
+
+
+def load_placed(root):
+    """The packs' versions the last pull placed here ({pack: {sha256, files}}), {} where none is recorded."""
+    f = placed_file(root)
+    data = load_cache(f, {}) if f else {}
+    return data if isinstance(data, dict) else {}
+
+
+def save_placed(root, placed_packs):
+    f = placed_file(root)
+    if not f: return
+    part = part_name(f)
+    with open(part, 'w') as out: json.dump(placed_packs, out)
+    os.replace(part, f)
+
+
+_history = {}
+
+
+def store_history(repo, store):
+    """{path: set of sha256} over every version of the pack manifest `store` (packs/<name>) the store's history holds
+    (every branch): what a pull could ever have placed. Read once a process and history (all props versions: ~60 MB, well under a
+    second)."""
+    path = store + '.json'
+    commits = git(repo, 'log', '--all', '--format=%H', '--', path, check=False).stdout.split()
+    key = (repo, store, tuple(commits))
+    if key in _history: return _history[key]
+    out = {}
+    if commits:
+        listing = ''.join(f'{c}:{path}\n' for c in commits).encode()
+        r = subprocess.run(['git', '-C', repo, 'cat-file', '--batch'], input=listing, capture_output=True, check=False)
+        data, i = r.stdout, 0
+        while i < len(data):
+            nl = data.index(b'\n', i)
+            head = data[i:nl].split()
+            if len(head) < 3 or head[1] != b'blob':
+                i = nl + 1; continue
+            size = int(head[2]); body = data[nl + 1:nl + 1 + size]; i = nl + 1 + size + 1
+            try:
+                files = json.loads(body).get('files') or {}
+            except ValueError:
+                continue
+            for p, v in files.items():
+                if isinstance(v, dict) and v.get('sha256'): out.setdefault(p, set()).add(v['sha256'])
+    _history[key] = out
+    return out
+
+
+def git_tracked(root, folder):
+    """The checkout paths git tracks under `folder` (none outside git)."""
+    r = git(root, 'ls-files', '-z', '--', folder, check=False)
+    return set(p for p in r.stdout.split('\0') if p) if r.returncode == 0 else set()
+
+
+def dropped_files(root, repo, name, files, sums, before=None):
+    """The files of pack `name` here that its current manifest `files` no longer names: (taken, left), checkout paths.
+    taken: not git-tracked and with the bytes pull placed (`before`, this checkout's record of the pack) or any version
+    the store's history has for that path: pull takes them away. left: the rest that differ from every version the
+    store had for that path (this machine's own work, named). A file the store never had at that path is new here
+    (check lists it as extra), in neither list. The world pack: never (its own coherent keep)."""
+    if name == 'world': return [], []
+    folder = pack_spec(name)[1]
+    here = {p: c for p, c in pack_files(root, name).items() if p not in files}
+    if not here: return [], []
+    tracked = git_tracked(root, folder)
+    before = (before or {}).get('files') or {}
+    taken, left = [], []
+    for p, c in sorted(here.items()):
+        if c in tracked: continue
+        s = sums.of(os.path.join(root, c))
+        if before.get(p) == s:
+            taken.append(c); continue
+        known = store_history(repo, PACKS_DIR + name).get(p) if repo else None
+        if not known and p not in before: continue
+        (taken if s in (known or ()) else left).append(c)
+    return taken, left
+
+
+def remove_empty_dirs(root, paths, stops):
+    """rmdir the folders the removed `paths` leave empty, up to (not including) the pack folders `stops`."""
+    stops = {os.path.normpath(os.path.join(root, s)) for s in stops}
+    for c in sorted(paths, key=lambda x: -x.count('/')):
+        d = os.path.dirname(os.path.join(root, c))
+        while os.path.normpath(d) not in stops and os.path.normpath(d).startswith(os.path.normpath(root) + os.sep):
+            try: os.rmdir(d)
+            except OSError: break
+            d = os.path.dirname(d)
+
+
 def pull_packs(root, repo, record, link_from=None):
     """Put each pack's version the record names here: its big files hard links to `link_from`'s (the main checkout)
     where those are the pack's (not the world pack's), else copies of the store checkout's, else from the store's
-    history; the world pack from its commit on the world branch. Files of the folder the manifest lacks are left (check
-    lists them). Before a file is replaced, the previous copies are kept (keep_previous()): the whole world pack as it
+    history; the world pack from its commit on the world branch. A file of the folder the manifest lacks that this
+    checkout got from the store (its record of what pull placed, else the store's history of the pack) is taken away,
+    kept first (FIX.769, dropped_files()); one that differs is left and named; one the store never had is new here
+    (check lists it). Before a file is replaced, the previous copies are kept (keep_previous()): the whole world pack as it
     was where any of its files changes, so that `restore` puts a coherent bake back; of the other packs a file newer
     than the store's copy (this machine's own work). Returns the paths not found."""
     packs, sums = record.get('packs', {}), Sums(root)
     unlink_pack_links(root, [e['folder'] for e in packs.values()])
     how, lost, writes, keep, outside = {}, [], [], [], {}
+    before, after, dropped, dropped_left = load_placed(root), {}, [], []
     for name, e in sorted(packs.items()):
         files = manifest_of(repo, e)
         if files is None:
-            lost.append(e['store'] + '.json'); continue
+            lost.append(e['store'] + '.json')
+            if name in before: after[name] = before[name]
+            continue
+        if name != 'world':
+            t, l = dropped_files(root, repo, name, files, sums, before.get(name))
+            dropped += t; dropped_left += l
         rev = world_rev(repo, e) if e.get('branch') else None
         changed = []
         held = release_set.allowed(root, name, files)
@@ -864,8 +984,14 @@ def pull_packs(root, repo, record, link_from=None):
             keep += [f'{e["folder"]}/{p}' for p in pack_files(root, name)]
         for p, v, file, sp, src_tree in changed:
             writes.append((name, e, p, v, file, sp, src_tree, rev))
-    if keep:
-        keep_previous(root, keep, 'before-pull')
+        if name != 'world':
+            after[name] = {'sha256': e['sha256'], 'files': {p: v['sha256'] for p, v in files.items() if p in held}}
+    kept_in = None
+    if keep or dropped:
+        kept_in = keep_previous(root, keep + dropped, 'before-pull')
+    for c in dropped:
+        os.remove(os.path.join(root, c))
+    remove_empty_dirs(root, dropped, [e['folder'] for e in packs.values()])
     for name, e, p, v, file, sp, src_tree, rev in writes:
         done = None
         if rev:
@@ -889,6 +1015,18 @@ def pull_packs(root, repo, record, link_from=None):
         how[done] = how.get(done, 0) + 1
     gone, kept_here = take_away_outside(root, outside, sums)
     sums.save()
+    lost_files = set(lost)
+    for name, rec in after.items():
+        if 'files' in rec and name in packs:
+            folder = packs[name]['folder']
+            rec['files'] = {p: s for p, s in rec['files'].items() if f'{folder}/{p}' not in lost_files}
+    save_placed(root, after)
+    if dropped:
+        print(f'took away {len(dropped)} files the packs\' new versions dropped (kept in '
+              f'{os.path.basename(kept_in) if kept_in else "?"}: tools/store.sh restore puts them back; FIX.769)')
+    for c in dropped_left[:10]:
+        print(f'left     {c}: its pack\'s new version dropped it, and it is not the store\'s copy (this machine\'s own work)')
+    if len(dropped_left) > 10: print(f'... and {len(dropped_left) - 10} more left')
     for k, n in sorted(how.items()): print(f'wrote    {n} files of the packs ({k})')
     if gone: print(f'took away {gone} files of the library that are not in the release set (a release checkout, FEAT.440; '
                    f'tools/store.sh pull --library holds them all)')

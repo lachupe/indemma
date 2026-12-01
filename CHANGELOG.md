@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-01 — tools/store.sh pull now takes away pack files a new pack version dropped (kept first; restore brings them back)
+
 ## 2026-12-01 — The game is called Indemma everywhere: menus, the loading screen, the launcher and the release files; settings and profiles move over once at the first start.
 
 ## 2026-12-01 — The ground fixture test's frozen inputs follow FIX.662 (input 9ab8bbd8 -> 07b2d865 with the paths off, 09ea25cb -> e9364bcc with the paths on; the base's bytes unchanged), and the memorial test checks the petrified troll by its look and hand scale.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-11-30 — Losing a protection such as shield or sanctuary is now said once, beside the character's frame, instead of in the lower right too; in a fight the effect notices join into one line per effect; hunger and thirst coming and going are noticed again.
 
 ## 2026-11-30 — Losing a protection such as shield or sanctuary is now said once, beside the character's frame, instead of in the lower right too; in a fight the effect notices join into one line per effect; hunger and thirst coming and going are noticed again.
-
-## 2026-11-30 — A catalogue of the game's messages about the character and one table of where each is shown are written down; the client follows it in a later step.
