@@ -381,57 +381,35 @@ func update_shells(eye: Vector3) -> void:
 const LID_OVER: float = 3.4
 ## How much of an opened shell's walls shows.
 const SHELL_ALPHA: float = 0.35
-## One shader for every opened shell, made once (a shader made and dropped as the camera moved made the game wait on its
-## compiling, Chamber.translucent_copy()).
-static var _shell_shader: Shader
+const SHELL_SHADER: Shader = preload("res://src/runtime/world/shaders/shell_open.gdshader")
 
-## Opens a shell (open: its own material swapped for a see-through one cut above `cut_y`, kept on each mesh as meta
-## "shell_open" and made once) or closes it again (its own materials back).
+## Opens a shell (open: its own material swapped for a see-through one, MaterialLibrary's and shared by every mesh of the
+## same look, cut above `cut_y` by its instance uniform) or closes it again (its own materials back, kept as meta
+## "shell_own").
 static func open_shell(shell: Node3D, open: bool, cut_y: float) -> void:
 	for node: Node in shell.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
 		if not open:
 			if mesh.has_meta("shell_open"):
 				mesh.material_override = mesh.get_meta("shell_own") as Material
+				mesh.remove_meta("shell_open")
 			continue
 		if not mesh.has_meta("shell_open"):
 			mesh.set_meta("shell_own", mesh.material_override)
-			mesh.set_meta("shell_open", shell_material(mesh))
-		var cut := mesh.get_meta("shell_open") as ShaderMaterial
-		cut.set_shader_parameter("cut_y", cut_y)
-		mesh.material_override = cut
+			mesh.set_meta("shell_open", true)
+			mesh.material_override = shell_material(mesh)
+		mesh.set_instance_shader_parameter(&"cut_y", cut_y)
 
 ## The see-through, lidless twin of a shell mesh's own look: its first surface's colour and picture.
 static func shell_material(mesh: MeshInstance3D) -> ShaderMaterial:
-	if _shell_shader == null:
-		_shell_shader = Shader.new()
-		_shell_shader.code = """shader_type spatial;
-render_mode blend_mix, depth_prepass_alpha, cull_disabled;
-uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic;
-uniform vec4 albedo_color : source_color = vec4(1.0);
-uniform bool has_tex = false;
-uniform float cut_y = 0.0;
-uniform float alpha = 0.35;
-varying float world_y;
-void vertex() { world_y = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y; }
-void fragment() {
-	if (world_y > cut_y) { discard; }
-	vec4 colour = albedo_color * (has_tex ? texture(albedo_tex, UV) : vec4(1.0));
-	ALBEDO = colour.rgb;
-	ALPHA = alpha;
-	ROUGHNESS = 0.9;
-}
-"""
-	var cut := ShaderMaterial.new()
-	cut.shader = _shell_shader
-	cut.set_shader_parameter("alpha", SHELL_ALPHA)
+	var values: Dictionary = {"alpha": SHELL_ALPHA}
 	var own := mesh.get_active_material(0) as BaseMaterial3D
 	if own != null:
-		cut.set_shader_parameter("albedo_color", own.albedo_color)
+		values["albedo_color"] = own.albedo_color
 		if own.albedo_texture != null:
-			cut.set_shader_parameter("albedo_tex", own.albedo_texture)
-			cut.set_shader_parameter("has_tex", true)
-	return cut
+			values["albedo_tex"] = own.albedo_texture
+			values["has_tex"] = true
+	return MaterialLibrary.shaded_with(SHELL_SHADER, values)
 
 ## The props of a room that enclose its middle from the floor to over a body's head and stand SHELL_TALL or more: the
 ## room is inside them. Found once a view (its meta "shells").

@@ -22,10 +22,10 @@ func run() -> void:
 	check(shell.visible, "an opened shell stays drawn")
 	for mesh: MeshInstance3D in meshes:
 		var cut := mesh.material_override as ShaderMaterial
-		check(cut != null and float(cut.get_shader_parameter("cut_y")) == 7.5, "each mesh of an opened shell is cut above the floor's lid height")
+		check(cut != null and float(mesh.get_instance_shader_parameter("cut_y")) == 7.5, "each mesh of an opened shell is cut above the floor's lid height")
 		check(cut != null and float(cut.get_shader_parameter("alpha")) < 1.0, "an opened shell's walls are see-through")
 	WindowRoofs.open_shell(shell, true, 11.0)
-	check(float((meshes[0].material_override as ShaderMaterial).get_shader_parameter("cut_y")) == 11.0, "the cut follows the character's floor")
+	check(float(meshes[0].get_instance_shader_parameter("cut_y")) == 11.0, "the cut follows the character's floor")
 	WindowRoofs.open_shell(shell, false, 0.0)
 	check(meshes[0].material_override == own and meshes[1].material_override == null, "a closed shell has its own materials back")
 	shell.free()
