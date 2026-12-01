@@ -60,3 +60,8 @@ Slice 3, examine (branch feat/inplay-437-examine): the name, then the condition 
   other verbs by the subject; the action column goes under the left one where the region is narrower than both
   (stack()). examine_popup_smoke's mark press had looked the button up as "mark.friend" (Godot names it "mark_friend")
   and so never ran: it runs now. Tests: examine_popup_smoke, examine_marks_smoke, lockpick_examine_smoke.
+Slice 7, skill picker (branch feat/inplay-437-picker): titled for its slot ("Slot 6: a skill, a spell or a command");
+  a search line keeps only the pictures and aliases whose name holds the words (search()); the guild sections and Your
+  aliases scroll alone, the Command line stands under them, and the foot is always on screen: Clear slot (was "Empty
+  this slot", in the head) at the left, apart, Cancel at the right. action_bar_smoke's alias check had expected only
+  "f" and failed since the default aliases came: it asks for "f" among them. Tests: action_bar_smoke, hud_round3_smoke.
