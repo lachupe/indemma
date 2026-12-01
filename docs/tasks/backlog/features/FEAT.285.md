@@ -241,3 +241,6 @@ The user on the gallery, 2026-12-01: "I liked this rough hewn ceiling on your se
   -> great halls: rough-hewn rock between carved stone ribs (the S4 concept), the ribs landing on wall pilasters ("side columns")
   at a steady spacing, generated in code (room_ceiling HEWN ribs + a pilaster piece), no Meshy; stone tree redone faceted
   (prop:bm-faceted-stone-tree); the 15 word archways get a dwarven arch (prop:bm-dwarven-archway), placed on their openings.
+The user, 2026-12-01: "Mist of the rendered images had higher ceiling btw" -> the great halls get height: a `ceiling_rise` hand
+  value per hall (the knob the statue halls use, 12 rooms at 20) where no room stands over it; under a storey the vault is held
+  down (room_ceiling STOREY_GAP), so those halls need a map look (storeys) first, room by room.
