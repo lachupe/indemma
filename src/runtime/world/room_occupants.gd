@@ -579,7 +579,7 @@ func stand_point(id: int, mob: Dictionary) -> Vector3:
 		# Only a newcomer being fitted in has no place yet, and one the floor had none for: in the rows.
 		var place: Vector3i = _overflow.get(id, Vector3i(0, 0, 1))
 		return grounded(ordered_point(place.x, place.y, place.z))
-	return grounded(anchor + slot_offset(int(slots.get(id, 0))) * room_scale)
+	return grounded(place_point(int(slots.get(id, 0)), 0))
 
 ## What a room line says of one walking about the place rather than keeping it (FIX.186): "A wealthy merchant is slowly
 ## strolling around here." is no shopkeeper, whatever his name's word.
@@ -968,7 +968,7 @@ static func row_of(place: int, total: int) -> Vector3i:
 ## Where the `place`-th of `total` places stands in the rings around the room's crowd spot a hand
 ## placed.
 func place_point(place: int, _total: int) -> Vector3:
-	return anchor + slot_offset(place) * room_scale
+	return RoomOccupantsFloor.out_of_wells(self, anchor + slot_offset(place) * room_scale)
 
 ## The places in the rings, of those the `count` living would take in order, that are left empty
 ## because a corpse lies there. Each one skipped moves the rest along a place and can bring another
@@ -1002,7 +1002,7 @@ func ordered_point(row: int, index: int, count: int) -> Vector3:
 	var step: float = 2.0 * ROW_SPREAD / float(capacity)
 	var angle: float = (float(index) - float(count - 1) * 0.5) * step
 	var distance: float = ROW_DISTANCE[mini(row, ROW_DISTANCE.size() - 1)] * room_scale
-	return inside(viewer + viewer_facing * (cos(angle) * distance) + right * (sin(angle) * distance))
+	return RoomOccupantsFloor.out_of_wells(self, inside(viewer + viewer_facing * (cos(angle) * distance) + right * (sin(angle) * distance)))
 
 # -- For the fight: finding figures, and picking them ----------------------------------
 

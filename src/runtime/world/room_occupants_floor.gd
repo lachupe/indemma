@@ -287,10 +287,28 @@ static func clear_floor(occ: RoomOccupants, point: Vector3) -> bool:
 		var spot: Variant = occ.role_spots[role]
 		if spot is Vector3 and RoomOccupants.flat_distance(point, spot) < RoomOccupants.ROLE_CLEARANCE * s:
 			return false
-	# Nor in the well of a way up or down, nor on a space's footprint inside the room, which the room's props keep off
-	# already (RoomExits.in_stairwell()); the crowd stood in one at the Nen-i-Sul bridge (docs/current/props-and-figures.md, "The room's people").
+	return not in_well(occ, point)
+
+## Whether `point` is in the well of a way up or down, or on a space's footprint inside the room, which the room's props
+## keep off already (RoomExits.in_stairwell()); the crowd stood in one at the Nen-i-Sul bridge
+## (docs/current/props-and-figures.md, "The room's people"). False with no room built (a test's floor).
+static func in_well(occ: RoomOccupants, point: Vector3) -> bool:
 	var view: MapRoomView = occ.ground_view
-	if view != null and is_instance_valid(view) and view.is_inside_tree() \
-			and RoomExits.in_stairwell(view, view.to_local(point), RoomOccupants.STAIRWELL_CLEARANCE * s):
-		return false
-	return true
+	return view != null and is_instance_valid(view) and view.is_inside_tree() \
+			and RoomExits.in_stairwell(view, view.to_local(point), RoomOccupants.STAIRWELL_CLEARANCE * occ.room_scale)
+
+## `point`, or where it falls in a well (in_well()) the nearest place of the floor's lattice out of every well. Every
+## place a figure is given outside the floor's free places (the rows ahead, the rings round a hand's spot) goes through
+## here: on Dangerous Climb (8264) the ladder's route keeps most of the floor clear, the crowd ran out of free places and
+## the rows stood an elf on the route.
+static func out_of_wells(occ: RoomOccupants, point: Vector3) -> Vector3:
+	if not in_well(occ, point):
+		return point
+	var best: Vector3 = point
+	var best_distance: float = INF
+	for spot: Vector3 in floor_lattice(occ):
+		var distance: float = RoomOccupants.flat_distance(spot, point)
+		if distance < best_distance and not in_well(occ, spot):
+			best_distance = distance
+			best = Vector3(spot.x, point.y, spot.z)
+	return best
