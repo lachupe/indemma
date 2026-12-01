@@ -2,6 +2,8 @@
 # line, relative to assets/mountain/. Their .import and the folders' READMEs and licences go with them.
 # Add, reserve or retire through tools/assets.py; `# reserved: purpose` keeps a file for a named use not yet
 # drawn. tools/asset_census.py check fails on a used file missing here.
+cave_stones_albedo_height.png
+cave_stones_normals.png
 hewn_albedo_height.png
 hewn_normals.png
 ice_albedo_height.png
