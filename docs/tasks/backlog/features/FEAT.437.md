@@ -50,3 +50,7 @@ Implemented: slice 1, room details (room_details_window.gd): opens on the descri
 Validation: developer_words_smoke (order, fold, Copy menu), room_card_smoke, room_window_interaction_smoke, window_fit_smoke; quick_gate
 Next action: slice 2, thing and hover cards (storage/ui/feat436-438-plan.md)
 Blockers / unverified: no capture taken
+Slice 5, find room and prompts (branch feat/inplay-437-find): a visible × on the prompt field (as Escape); hits ranked
+  exact name, then begins with, then holds (MainMenu.search_rank()); each room with its zone, places marked "(place)",
+  the map's number only with the Developer menu on; Go renamed Show, and the line says the view goes and the character
+  stays (request_room() sends nothing to MUME). Tests: menu_smoke (Cancel, Show, the rank rule).
