@@ -9,8 +9,8 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "1440-1444"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): main commit d9b974eb9: Records: FIX.110, 111, 76, 133 (needs-verification), FIX.117, 135 (nee"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.94 An angular shard at the elven gate's right jamb
@@ -68,3 +68,13 @@ gate's end (2.2) rather than 2.0. Next: a picture of 1607 eyes east when the use
 Legacy import; needs one look at a picture of the place before closing; pictures are not allowed at present. Status unchanged.
 
 Capture rooms: 1607
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> The elven gate on 1607's east side still stands proud of the wall on the room side, its white jamb ends overlapping the half walls with a stepped sliver at the north jamb; the note says only a diagnosis was made, no fix.
+
+Look at: room 1607, a close view of the east gate's two jambs where they meet the half walls
+
+Pictures:

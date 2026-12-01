@@ -6,8 +6,8 @@ priority: "P2"
 area: "props/tests"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (medium): handoff says landed/fixed and names main commit 50010e35f"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.332 — props_smoke counts shelves and benches the reread no longer places (1765, 38115)
@@ -39,3 +39,13 @@ Next action: reproduce on main's map tier, then fix at the source
 Blockers / unverified: none
 
 Capture rooms: 1765, 38115
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: a props_smoke count ticket; the 1765 shot shows a small walled room with a few props along the back wall but shelves cannot be counted, 38115 (benches) was not captured, and the note says nothing is implemented.
+
+Look at: Run props_smoke on main; check shelf count in 1765 and bench count in 38115.
+
+Pictures:
