@@ -63,3 +63,7 @@ Implemented: nothing
 Validation: none
 Next action: P1, P3, G1, K1, L1, A1, LO1 as one or two branches; X1 after a live look; X2 with the user
 Blockers / unverified: every finding read from code, none run
+G1 (branch fix/772-guild-count): picking a row sets Practise [N] to one (was all that was left, so one click spent
+  every session); more than one session asks first on the button itself ("Spend N sessions? Press again"), a changed
+  count drops the question; the separate Practise once button is gone (Practise [N] at one is it). The per-row
+  Practise buttons stay as the row's quick once. Tests: trade_windows_smoke (count 1, the ask, once at one press).
