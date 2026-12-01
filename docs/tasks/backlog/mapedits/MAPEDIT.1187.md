@@ -8,9 +8,9 @@ renamed_from: []
 owner: "unassigned"
 request_id: "77ffd837f579f31b0ea8f166ed1ad9af"
 requested_at: "2026-11-25T22:35:20Z"
-stage: "shots"
+stage: "fixing"
 branch: "mapedit/land-300-1201"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1187 — and west exit hier may as well be covered by the chapel side. Chapel should be on a hill! similar to
@@ -85,3 +85,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): summit LH.67 (data/overlays/land_hand.json): one hill under the temple's front model in the free cell 325,-74, joined with Among the Ruins 5705's (325,-75), 10 high, a cell and a tenth across, so the chapel stands on the hill and its side covers On the Ridge of Hills 5718's closed west side. Rooms keep their floors. Needs a bake.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Not done, still the same rock. Actually its a building with a tower to the west, not a chapel

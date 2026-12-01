@@ -8,9 +8,9 @@ renamed_from: []
 owner: "unassigned"
 request_id: "33e2862a2c446348af3bce4e478a6e7b"
 requested_at: "2026-11-28T01:07:12Z"
-stage: "shots"
+stage: "fixing"
 branch: "mapedit/misty-west-1129@219116b24"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1290 — this room in the room w s w is strange. why do we have it?
@@ -125,3 +125,9 @@ Outcome / batch / undo / visual acceptance: pending.
 Branch mapedit/misty-west-1129, spec tools/place_by_hand/mapedit_1129_misty_west.json (applied; one spec for the batch). No bake: shows after the coordinator's landing bake. Done. The room inside a room was the rules' house of Worn Stairs 13408 (west, south, west of 13404), a little building drawn in the cave; the house space:worn-stairs is rejected, 13408 is a plain hall room. Undo: drop the space:worn-stairs line. Visual acceptance: pending.
 
 Handoff (2026-11-29): mapedit/misty-west-1129@219116b24, spec tools/place_by_hand/mapedit_1129_misty_west.json (+ HS.781-783, sides line mapedit-1278-shadowy-lake-west); space_dump --against shows only the batch rooms and spaces; tests/test_specs_apply.py OK; waits for the coordinator's landing bake.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> THis exact room is not a cave, its a noldor indoors

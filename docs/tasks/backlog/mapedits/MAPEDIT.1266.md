@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1266"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "cf9f35a20e6285f438aaa0a6df96bfc3"
 requested_at: "2026-11-28T00:34:36Z"
-stage: "user"
-branch: "mapedit/troll-caves-1129@f8cf87f2d"
-stage_note: "verified by shots 2026-11-30: Crawlspace 118929 and its two rooms now stand 2 south inside one wide cavern."
 ---
 
 # MAPEDIT.1266 — move this 3 rooms (this, 1n and 1ne) exactly 2s

@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e065f6f37416b6b1e08d8a6bff9b06a9"
 requested_at: "2026-11-28T00:27:12Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1261 — opening or tearing in cave lid - by design?
@@ -129,3 +129,9 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Filed another ticket

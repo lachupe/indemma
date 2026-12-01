@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1284"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "0ff81f2b058654e1b68e879ec9bdbfde"
 requested_at: "2026-11-28T01:01:16Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1284 — the entrance to the east (on the screen) should be lower, and smaller. Its lower border also does no

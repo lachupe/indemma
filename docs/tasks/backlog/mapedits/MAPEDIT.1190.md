@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1190"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "f5e652427adb6e5b1fdac42cc7ae1277"
 requested_at: "2026-11-25T22:40:01Z"
-stage: "shots"
-branch: "mapedit/ridges-hills-1130@ab28598c4"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1190 — terrain on both sides is rugged! north and south. I see plains, how comes?

@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f0131961e051011bfa6686939a353aa4"
 requested_at: "2026-11-27T23:13:42Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1250 — east is broken. No wall, ground missing
@@ -140,3 +140,9 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Filed 2026-11-28 (68d930301); verified 2026-11-28 failed (4d5089725): east now a wooden wall with door and clock, but ground still missing behind it (flat blue-grey hole). Owner: cities (Bree, Prancing Pony). Table: docs/tasks/triage-stale-1130.md.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Still totally broken.

@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "82624f475b260ee246d5564f1a67db38"
 requested_at: "2026-11-27T23:25:30Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1251 — in dungeons when looking far, the remove objects are enlightnerd. as if there would be sun coming in
@@ -121,3 +121,9 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Partially fixed. added new ticket with new screenshot. No ceiling missing kind of light, but some light still comes in in the far distance

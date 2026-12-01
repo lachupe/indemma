@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1170"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "742ee42ea5f38b42368d33a6f8a98400"
 requested_at: "2026-11-25T22:17:43Z"
-stage: "shots"
-branch: "mapedit/land-300-1201"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1170 — well, it turns out there is not much place for the castle to the east. It's icon has to be down scal

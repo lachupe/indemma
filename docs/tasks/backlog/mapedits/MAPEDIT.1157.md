@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1157"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "c69e6798c15fa5781e182e33ec223a63"
 requested_at: "2026-11-22T22:53:07Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1157 — this room, has way too many stands with weapons or weapon racks.

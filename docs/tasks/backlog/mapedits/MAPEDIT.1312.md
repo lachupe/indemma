@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1312"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "b5a415b29c72b094ed4a5ec58273579a"
 requested_at: "2026-11-28T12:14:21Z"
-stage: "shots"
-branch: "mapedit/crack-valley-1128"
-stage_note: "landed 2026-11-29; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1312 — Ok, try to do the rest of the tickets first, then look for better layout for the under the bridge.

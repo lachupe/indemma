@@ -1,13 +1,11 @@
 ---
 id: "MAPEDIT.1146"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1146 — Redhorn Pass 15248 crevice and 15267 cleft by hand: dip from the path, not under the lane behind the wall

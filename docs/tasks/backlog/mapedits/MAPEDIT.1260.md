@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "82f51062428b39d06825566ceb6afed8"
 requested_at: "2026-11-28T00:26:14Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1260 — the arrow down disappeared below the rock, most of the time, because the exit from D did not reach o
@@ -124,3 +124,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Not staged (2026-11-29 laptop batch): the down arrow of Above a Dark Pit 118893 sits in the rock of the pit to Dark Pit 118896, which is already stacked straight under it; no hand line moves an arrow or the shaft's top, so it needs a code fix to how a stacked cave way and its arrow are drawn, and a bake to check. Left open.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Still exactly the same is happening

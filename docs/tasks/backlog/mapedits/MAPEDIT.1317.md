@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "791b4334e6da4df0e44b3a0161687d1b"
 requested_at: "2026-11-29T12:10:46Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1317 — why are this walls used in thie internals of this city?
@@ -119,3 +119,9 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> same
