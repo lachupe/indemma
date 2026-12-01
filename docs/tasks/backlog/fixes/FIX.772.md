@@ -63,3 +63,6 @@ Implemented: nothing
 Validation: none
 Next action: P1, P3, G1, K1, L1, A1, LO1 as one or two branches; X1 after a live look; X2 with the user
 Blockers / unverified: every finding read from code, none run
+P1 (branch fix/772-profile-delete): "Move X aside?" keeps the profile it named (asked_slug) and moves that one aside,
+  whatever is selected by then; selecting another profile closes the question; while it asks the keyboard is on Keep it,
+  so Enter keeps the profile instead of Continuing. Tests: profiles_smoke (move_aside_checks).
