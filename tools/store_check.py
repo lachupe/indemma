@@ -15,7 +15,7 @@ every file of the store by its path there, sha256 and size, and the store commit
                                              checkout (the default) gets only the release set (data/release/,
                                              tools/release_set.py) and loses the library's other files; --library makes
                                              this checkout hold every file, --release makes it a release one again
-    tools/store.sh push [--take-mine | --keep-store] [--big] [--only=PACK,..] [-m TEXT]
+    tools/store.sh push [--take-mine | --keep-store] [--prune] [--big] [--only=PACK,..] [-m TEXT]
                                              add this machine's new and changed files (a new map, the Arda inputs,
                                              the packs) to the store, commit, push (never forced, but for the world
                                              branch, which holds one bake; on a conflict it names the file and
@@ -1363,10 +1363,23 @@ def plan_packs(root, repo, only=None):
     return send, conflicts, notes
 
 
-def send_pack(root, repo, pk):
+def send_pack(root, repo, pk, prune=False):
     """The store's tree of the pack becomes this checkout's (changed and new files copied, files it lacks removed) and its
     manifest is written only when every file has there the digest it records, read from the bytes (FIX.346). Returns (copied, removed)."""
     base, copied, removed, bad = os.path.join(repo, pk.store), 0, 0, []
+    # A file the store holds and this checkout lacks leaves the store only by --prune (ADR 0196: no tool removes a library
+    # file). A checkout that is not whole (a pull that stopped, the mode set by hand) must not shrink the library
+    # (FEAT.440 review, finding 4): refuse BEFORE anything is copied.
+    gone = []
+    if os.path.isdir(base) and not prune:
+        for d, _dirs, files in os.walk(base):
+            gone += [r for r in (os.path.relpath(os.path.join(d, f), base).replace(os.sep, '/') for f in files)
+                     if r not in pk.files]
+    if gone:
+        raise Stop(f'pack {pk.name}: {len(gone)} files in the store are not in this checkout ({", ".join(sorted(gone)[:3])}'
+                   f'{" ..." if len(gone) > 3 else ""}); this push would remove them from the store and from its manifest. A '
+                   f'checkout that is not whole does this (a pull that stopped, a mode set by hand): run tools/store.sh pull '
+                   f'(--library for a library checkout), or push --prune where removing them is meant. Nothing was sent.')
     for p, (s, b) in sorted(pk.files.items()):
         target = os.path.join(base, p)
         if os.path.isfile(target) and os.path.getsize(target) == b and digest(target) == s: continue
@@ -1398,7 +1411,7 @@ KEEP_RULE = ('meshy, images, tripo and the run-data folders (readings-runs, read
 
 
 def push(root=ROOT, take_mine=False, keep_store=False, big=False, message=None, only=None, add_maps=None,
-         everything=False):
+         everything=False, prune=False):
     """`only`: of the packs, send these (a first push of a gigabyte goes in parts); the map, grid and Arda inputs are
     looked at each time. `everything` (--all) and a source folder in `only` are refused (KEEP_RULE)."""
     repo = need_repo()
@@ -1426,7 +1439,7 @@ def push(root=ROOT, take_mine=False, keep_store=False, big=False, message=None, 
     sent = {}
     for pk in packs:
         if pk.name == 'world': continue
-        c, r = send_pack(root, repo, pk)
+        c, r = send_pack(root, repo, pk, prune)
         sent[pk.name] = pk.entry()
         print(f'pack     {pk.name} -> {pk.store}: {len(pk.files)} files, {c} copied in, {r} removed')
     for src, path in copies:
@@ -1730,6 +1743,7 @@ def main(argv=None):
         ap.add_argument('--json', action='store_true'); ap.add_argument('--full', action='store_true')
     elif command == 'push':
         ap.add_argument('--take-mine', action='store_true'); ap.add_argument('--keep-store', action='store_true')
+        ap.add_argument('--prune', action='store_true')
         ap.add_argument('--big', action='store_true'); ap.add_argument('-m', '--message')
         ap.add_argument('--all', '--force-all', dest='everything', action='store_true', help=argparse.SUPPRESS)  # refused: keep/
         ap.add_argument('--only', help=f'of the packs, send these ({",".join(PACK_NAMES)})')
@@ -1760,7 +1774,7 @@ def main(argv=None):
             if command == 'pull': return pull(fetch=not a.local, kind=a.kind)
             if command == 'push': return push(take_mine=a.take_mine, keep_store=a.keep_store, big=a.big, message=a.message,
                                              everything=a.everything, only=a.only.split(',') if a.only else None,
-                                             add_maps=a.add_map)
+                                             add_maps=a.add_map, prune=a.prune)
             if command == 'record': write_record(); return 0
             if command == 'world-ready':
                 line = world_ready()
