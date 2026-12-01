@@ -80,7 +80,7 @@ Implemented:
 Validation: tests/test_cave_shell.py (surfaces, overlays, tint, packing, earth rule by the rooms' sentences, troll size, burrow, halls);
 tests/cave_shell_file_smoke.gd; shader_compile_smoke headless and Forward+. Dry run of the Warrens frame (storage/caves/dry453b): hollow
 area median 1.23x main's, 6858 0.94x (it fills its cell round its way; ceiling 4.3 -> 7.4 m), 0 file faults.
-Next action: step 6 (stains and dirt) on this branch while PERF.48 C0 waits to land, so the first pictures show it; then B2, the dressing (dress_room(): roots, fungus, shoring, rubble, webs by the words; hand items exact and never displaced,
+Next action: step 6 (stains and dirt) on a follow-up branch right after this hand-over; then B2, the dressing (dress_room(): roots, fungus, shoring, rubble, webs by the words; hand items exact and never displaced,
 FEAT.p-exact-hand-items); then step 3 (granite, marble, basalt, columnar).
 Follow-up for the user (a MAPEDIT question, not now; the Coordinator, 2026-12-01): 6858 Lair of the Earth Trolls fills its whole 16 m cell
 round its way already; more floor for the trolls' hall needs a map edit (a bigger cell or a joined room).
