@@ -63,3 +63,7 @@ Implemented: nothing
 Validation: none
 Next action: P1, P3, G1, K1, L1, A1, LO1 as one or two branches; X1 after a live look; X2 with the user
 Blockers / unverified: every finding read from code, none run
+K1 (branch fix/772-service-keys): an open shop, guild, inn or Trophies window no longer takes the letters: they keep
+  their play keys (in a fight too); only while one of the windows' search fields is typed in (typing()) do they stay
+  with it. Escape still closes the window opened last. The let-through list of a few letters' actions is gone with the
+  rule it patched. Tests: trade_windows_smoke (a letter goes on to its play key with the inn open).
