@@ -80,7 +80,10 @@ cells, figures and system strip. The palette (`HudPalette`, presets "Charcoal, p
 "Classic (cool grey)") is [HUD v1 §3](../specs/hud-v1.md#3-visual-system); components ask it for semantic tokens.
 MUME's prompt flags (ride, climb, swim, sneak, hidden) are `ModeLetters`, drawn in the command row left of `>`
 (`ConsolePanel.set_prompt_flags()`). The Log has two modes, compact and the full reader (Ctrl+T); its channel tabs
-exist internally but are hidden ([HUD v1 §7](../specs/hud-v1.md#7-log-full-transcript-and-prompt-input)).
+exist internally but are hidden ([HUD v1 §7](../specs/hud-v1.md#7-log-full-transcript-and-prompt-input)). While the
+reader is open or the lines are read back, a reading bar stands over them (FEAT.437): "Transcript · Main" (the shown
+tab), "Live" or "N lines behind", and Return to live (as Escape: the split closes at the newest line); the compact
+three lines keep no header. The command row stays at the bottom in both modes.
 
 ## Menus and the menu registry
 

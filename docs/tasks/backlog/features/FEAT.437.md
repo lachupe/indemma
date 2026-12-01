@@ -60,3 +60,8 @@ Slice 3, examine (branch feat/inplay-437-examine): the name, then the condition 
   other verbs by the subject; the action column goes under the left one where the region is narrower than both
   (stack()). examine_popup_smoke's mark press had looked the button up as "mark.friend" (Godot names it "mark_friend")
   and so never ran: it runs now. Tests: examine_popup_smoke, examine_marks_smoke, lockpick_examine_smoke.
+Slice 6, full transcript (branch feat/inplay-437-transcript): a reading bar over the lines while the reader is open
+  (Ctrl+T) or the lines are read back: "Transcript · <tab>", "Live" or "N lines behind" (lines_behind(), counted in line
+  heights), and Return to live (return_to_live(): the split closes at the newest line, as Escape). The compact three
+  lines keep no header (HUD v1 round 3, the user: the header line is not drawn); the command row stays at the bottom;
+  monospace kept. Tests: log_settings_smoke (split_scrollback: the bar, its count, Return to live).
