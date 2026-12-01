@@ -49,7 +49,7 @@ tools/quick_gate.sh with the side-kit bake tests and door tests the change touch
 
 ## Decisions and evidence
 
-- Probe: <storage>/tmp/door600_probe_nodes.gd (MapRoomView of 3773 alone: DoorLeaf + four one_sided=1 timber pieces built).
+- Probe: <storage>/cities-icons/door600/door600_probe_nodes.gd (MapRoomView of 3773 alone: DoorLeaf + four one_sided=1 timber pieces built).
 - Pictures: <storage>/cities-icons/after-s1201l/out600, out600off.
 - D4 (the user, 2026-11-08) stays for two-sided secrets.
 
