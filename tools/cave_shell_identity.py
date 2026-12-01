@@ -2,8 +2,9 @@
 """The cave shell's byte-identity harness (PERF.48 H0): proves a change to the cave shell's code keeps every block it writes, in
 minutes rather than a release bake.
 
-    python3 tools/cave_shell_identity.py make  [--frames=SET] [--reference=FILE] [--seed=N] [--force]
-    python3 tools/cave_shell_identity.py check [--frames=SET] [--reference=FILE] [--seed=N]
+    python3 tools/cave_shell_identity.py make  [--frames=SET] [--reference=FILE] [--seed=N] [--jobs=N] [--together] [--force]
+    python3 tools/cave_shell_identity.py make  --from-bake=DIR [--reference=FILE] [--force]
+    python3 tools/cave_shell_identity.py check [--frames=SET] [--reference=FILE] [--seed=N] [--jobs=N] [--together]
     python3 tools/cave_shell_identity.py show  [--reference=FILE]
 
 `make` bakes each chosen frame alone (bake/cave_shell/step.py run(), one frame a run, one core) and keeps, per frame, the sha256 of
@@ -18,6 +19,12 @@ command, `make --force` (the old one is kept beside it as reference.json.old).
 SET: `default` (DEFAULT: goblin-town and moria, the two frames that are 61 % of the step, and small ones that cover a vast reach,
 hidden ways into shell rooms and out, built rooms), `quick` (DEFAULT without the two large frames), or a comma list of frame names. A
 check without --frames takes the reference's frames. The default reference: <storage>/cave-shell-identity/reference.json.
+
+`--jobs`: the cave shell's pool (bake/cave_shell/step.py run(); default 1, in turn on one core, so a frame's CPU seconds compare;
+0: BAKE_JOBS lowered by free memory, as the bake runs it). `--together`: all the frames in one run, the pool's whole schedule (its wall
+and CPU seconds, and the peak memory of the run and its pool, PSS); a frame's digests are the same as when it is baked alone. `--from-bake
+DIR`: a reference from a bake folder (a whole step's run, `python3 -m bake.cave_shell.step --out DIR`, on the same inputs); SET `all`:
+every frame of the waves.
 
 The run happens in a child process with PYTHONHASHSEED=--seed (default 0) and one thread for numpy's libraries; `check --seed=1`
 against a reference made with seed 0 proves the bytes do not follow the string hash seed. `--env KEY=VALUE` sets the run's
@@ -105,23 +112,88 @@ def digest_file(path):
     return out
 
 
+def zones_sha(standing, rooms):
+    """The sha256 of play_zones_cave.json as a bake of the frame whose shell rooms are `rooms` alone writes it (zones.write()): the same
+    whether the frame was baked alone or with others."""
+    mine = {k: v for k, v in standing.items() if k in rooms}
+    return sha((json.dumps({"rooms": mine}, separators=(",", ":")) + "\n").encode())
+
+
+def digest_bake(out):
+    """{frame: {"row", "blocks", "zones"}} of a bake folder's cave_shell.bin and play_zones_cave.json; the zones a frame's own."""
+    with open(os.path.join(out, "play_zones_cave.json"), encoding="utf-8") as handle:
+        standing = json.load(handle)["rooms"]
+    with open(os.path.join(out, "cave_shell.bin"), "rb") as handle:
+        data = handle.read(8)
+        header = json.loads(handle.read(struct.unpack("<I", data[4:8])[0]))
+    found = digest_file(os.path.join(out, "cave_shell.bin"))
+    claimed = set()
+    for frame, row in found.items():
+        rooms = set(header["frames"][frame].get("rooms", ()))
+        claimed |= rooms
+        row["zones"] = zones_sha(standing, rooms)
+    stray = sorted(set(standing) - claimed)
+    if stray:
+        raise ValueError("%s: zones of rooms no frame names: %s" % (out, ", ".join(stray[:5])))
+    return found
+
+
+class Peak:
+    """The highest memory (PSS, so shared pages count once) of a process and its children, sampled twice a second."""
+
+    def __init__(self, pid):
+        import threading
+        self.pid, self.gb, self.stop = pid, 0.0, threading.Event()
+        self.thread = threading.Thread(target=self.watch, daemon=True)
+        self.thread.start()
+
+    def watch(self):
+        import psutil
+        while not self.stop.wait(0.5):
+            try:
+                top = psutil.Process(self.pid)
+                total = 0
+                for proc in [top] + top.children(recursive=True):
+                    try:
+                        total += proc.memory_full_info().pss
+                    except (psutil.NoSuchProcess, psutil.AccessDenied):
+                        pass
+                self.gb = max(self.gb, total / 1073741824.0)
+            except psutil.NoSuchProcess:
+                return
+
+    def end(self):
+        self.stop.set()
+        self.thread.join()
+        return round(self.gb, 2)
+
+
 def child(args):
-    """In the child process: each frame baked alone, digested, timed; the result as JSON to args.result."""
+    """In the child process: the frames baked (each alone, or --together in one run), digested, timed; the result as JSON to args.result."""
+    import resource
     from bake.cave_shell import step
     frames = json.loads(args.frames_json)
     result = {}
+
+    def cpu_now():
+        mine, kids = resource.getrusage(resource.RUSAGE_SELF), resource.getrusage(resource.RUSAGE_CHILDREN)
+        return mine.ru_utime + mine.ru_stime + kids.ru_utime + kids.ru_stime
     with tempfile.TemporaryDirectory(prefix="cs-identity-", dir=args.scratch) as scratch:
-        for frame in frames:
-            out = os.path.join(scratch, frame.replace(":", "_"))
+        for group in ([frames] if args.together else [[frame] for frame in frames]):
+            out = os.path.join(scratch, "all" if args.together else group[0].replace(":", "_"))
             os.makedirs(out)
-            wall, cpu = time.perf_counter(), time.process_time()
-            line = step.run(out, [frame], args.edges, args.map)
-            wall, cpu = time.perf_counter() - wall, time.process_time() - cpu
-            row = digest_file(os.path.join(out, "cave_shell.bin"))[frame]
-            row.update({"zones": file_sha(os.path.join(out, "play_zones_cave.json")), "seconds": round(wall, 2), "cpu": round(cpu, 2),
-                        "line": line})
-            result[frame] = row
-            print("  %-40s %7.1f s (cpu %7.1f s)  %d blocks" % (frame, wall, cpu, len(row["blocks"])), flush=True)
+            wall, cpu = time.perf_counter(), cpu_now()
+            line = step.run(out, group, args.edges, args.map, args.jobs)
+            wall, cpu = time.perf_counter() - wall, cpu_now() - cpu
+            found = digest_bake(out)
+            for frame in group:
+                result[frame] = dict(found[frame], seconds=round(wall, 2) if not args.together else None,
+                                     cpu=round(cpu, 2) if not args.together else None, line=line)
+                if not args.together:
+                    print("  %-40s %7.1f s (cpu %7.1f s)  %d blocks" % (frame, wall, cpu, len(found[frame]["blocks"])), flush=True)
+            if args.together:
+                result["_run"] = {"seconds": round(wall, 2), "cpu": round(cpu, 2), "line": line}
+                print("  %d frames together: %.1f s (cpu %.1f s); %s" % (len(group), wall, cpu, line), flush=True)
     with open(args.result, "w") as handle:
         json.dump(result, handle)
 
@@ -141,26 +213,36 @@ def git_head():
     return run.stdout.strip() + ("+dirty" if dirty.strip() else "")
 
 
-def bake_frames(frames, edges, map_path, seed, extra=()):
-    """{frame: digest row} of `frames` baked on this tree in a child process; `extra` ["KEY=VALUE"] set in its environment (a kernel
-    switched on or off, BAKE_JOBS), so that one reference proves a swap of the code that computes the bytes."""
+def bake_frames(frames, edges, map_path, seed, extra=(), jobs=1, together=False):
+    """({frame: digest row}, the run's peak memory in GB) of `frames` baked on this tree in a child process; `extra` ["KEY=VALUE"] set in
+    its environment (a kernel switched on or off), so that one reference proves a swap of the code that computes the bytes. `jobs`: the
+    cave shell's pool (step.run()); `together`: one run of all the frames (their seconds in the result's "_run")."""
     scratch = paths.scratch()
     env = dict(os.environ, PYTHONHASHSEED=str(seed), OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
     env.update(dict(item.split("=", 1) for item in extra))
     with tempfile.NamedTemporaryFile(suffix=".json", dir=scratch, delete=False) as handle:
         result = handle.name
     try:
-        subprocess.run([sys.executable, os.path.abspath(__file__), "_child", "--frames-json", json.dumps(frames), "--edges", edges,
-                        "--map", map_path, "--result", result, "--scratch", scratch], env=env, cwd=ROOT, check=True)
+        proc = subprocess.Popen([sys.executable, os.path.abspath(__file__), "_child", "--frames-json", json.dumps(frames), "--edges", edges,
+                                 "--map", map_path, "--result", result, "--scratch", scratch, "--jobs", str(jobs)]
+                                + (["--together"] if together else []), env=env, cwd=ROOT)
+        peak = Peak(proc.pid)
+        code = proc.wait()
+        gb = peak.end()
+        if code != 0:
+            raise SystemExit("the bake's child failed (exit %d)" % code)
         with open(result) as handle:
-            return json.load(handle)
+            return json.load(handle), gb
     finally:
         os.unlink(result)
 
 
-def frames_of(text, reference=None):
+def frames_of(text, reference=None, edges=None, map_path=None):
     if not text:
-        return list(reference["frames"]) if reference else DEFAULT
+        return [f for f in reference["frames"]] if reference else DEFAULT
+    if text == "all":
+        from bake.cave_shell import rooms as room_data, step
+        return step.wave_frames(table=room_data.sources(edges, map_path)[0])
     return SETS.get(text) or [f.strip() for f in text.split(",") if f.strip()]
 
 
@@ -193,7 +275,7 @@ def timing_table(want, got):
     lines = ["  %-40s %9s %9s %7s" % ("frame", "ref cpu s", "now cpu s", "ratio")]
     tr = tn = 0.0
     for frame in want:
-        if frame in got:
+        if frame in got and want[frame].get("cpu") is not None and got[frame].get("cpu") is not None:
             a, b = want[frame]["cpu"], got[frame]["cpu"]
             tr, tn = tr + a, tn + b
             lines.append("  %-40s %9.1f %9.1f %7.2f" % (frame, a, b, b / max(a, 1e-9)))
@@ -201,10 +283,23 @@ def timing_table(want, got):
     return "\n".join(lines)
 
 
+def run_line(ref, got, gb):
+    """The whole runs' seconds, the reference's and this one's, and this run's peak memory."""
+    a, b = ref.get("_run"), got.get("_run")
+    words = []
+    if a:
+        words.append("reference run %.1f s wall, %.1f s cpu" % (a["seconds"] or 0, a["cpu"] or 0))
+    if b:
+        words.append("this run %.1f s wall, %.1f s cpu" % (b["seconds"], b["cpu"]))
+    else:
+        words.append("this run %.1f s wall summed over the frames" % sum(r["seconds"] for r in got.values() if r.get("seconds")))
+    return "; ".join(words) + "; peak memory %.2f GB (PSS, the run and its pool)" % gb
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("command", choices=["make", "check", "show", "_child"])
-    ap.add_argument("--frames", help="default | quick | big | a comma list of frames (check: the reference's)")
+    ap.add_argument("--frames", help="default | quick | big | all (every frame of the waves) | a comma list of frames (check: the reference's)")
     ap.add_argument("--reference", help="the reference file (default <storage>/cave-shell-identity/reference.json)")
     ap.add_argument("--seed", type=int, default=0, help="PYTHONHASHSEED of the run (default 0)")
     ap.add_argument("--edges", default=os.path.join(ROOT, "data", "world", "edges.json.gz"))
@@ -212,11 +307,17 @@ def main():
     ap.add_argument("--force", action="store_true", help="make: overwrite a reference")
     ap.add_argument("--env", action="append", default=[], metavar="KEY=VALUE",
                     help="set in the run's environment (repeatable): e.g. MUME_BAKE_NATIVE=0 for the reference, =1 for the check")
+    ap.add_argument("--jobs", type=int, default=1, help="the cave shell's pool (step.run(); default 1: in turn, one core; 0: BAKE_JOBS "
+                                                         "lowered by free memory)")
+    ap.add_argument("--together", action="store_true", help="bake the frames in one run (the pool's whole schedule), not each alone")
+    ap.add_argument("--from-bake", metavar="DIR", help="make: the reference from a bake folder's cave_shell.bin and play_zones_cave.json "
+                                                        "(made with this harness's inputs), not from a run here")
     ap.add_argument("--frames-json", help=argparse.SUPPRESS)
     ap.add_argument("--result", help=argparse.SUPPRESS)
     ap.add_argument("--scratch", help=argparse.SUPPRESS)
     args = ap.parse_args()
     if args.command == "_child":
+        args.jobs = args.jobs or None
         child(args)
         return 0
     from bake.mapxml import default_map
@@ -227,24 +328,35 @@ def main():
             ref = json.load(handle)
         print("reference %s: made %s at %s, seed %s, %s" % (path, ref["made"], ref["head"], ref["seed"], ref["stamp"]))
         for frame, row in ref["frames"].items():
-            print("  %-40s %7.1f s cpu  %4d blocks" % (frame, row["cpu"], len(row["blocks"])))
+            if not frame.startswith("_"):
+                print("  %-40s %s  %4d blocks" % (frame, "%7.1f s cpu" % row["cpu"] if row.get("cpu") is not None else "  (together)",
+                                                   len(row["blocks"])))
+        if "_run" in ref["frames"]:
+            print("  run: %s" % ref["frames"]["_run"])
         return 0
     if args.command == "make":
         if os.path.exists(path) and not args.force:
             print("%s exists: --force to overwrite" % path)
             return 2
-        frames = frames_of(args.frames)
-        print("cave shell identity: baking %d frames for the reference (seed %d)" % (len(frames), args.seed), flush=True)
-        got = bake_frames(frames, args.edges, map_path, args.seed, args.env)
+        if args.from_bake:
+            got, gb = digest_bake(args.from_bake), 0.0
+            head = "bake folder %s" % os.path.basename(os.path.normpath(args.from_bake))
+        else:
+            frames = frames_of(args.frames, edges=args.edges, map_path=map_path)
+            print("cave shell identity: baking %d frames for the reference (seed %d, jobs %d%s)" % (
+                len(frames), args.seed, args.jobs, ", together" if args.together else ""), flush=True)
+            got, gb = bake_frames(frames, args.edges, map_path, args.seed, args.env, args.jobs, args.together)
+            head = git_head()
         os.makedirs(os.path.dirname(path), exist_ok=True)
         if os.path.exists(path):
             os.replace(path, path + ".old")
-        ref = {"version": VERSION, "made": time.strftime("%Y-%m-%d %H:%M:%S"), "head": git_head(), "seed": args.seed, "env": args.env, "stamp": stamp(),
-               "inputs": inputs(args.edges, map_path), "frames": got}
+        ref = {"version": VERSION, "made": time.strftime("%Y-%m-%d %H:%M:%S"), "head": head, "seed": args.seed, "env": args.env,
+               "jobs": args.jobs, "together": args.together, "peak_gb": gb, "stamp": stamp(), "inputs": inputs(args.edges, map_path), "frames": got}
         with open(path + ".tmp", "w") as handle:
             json.dump(ref, handle, indent=1)
         os.replace(path + ".tmp", path)
-        print("reference written: %s (%d frames, %d blocks)" % (path, len(got), sum(len(r["blocks"]) for r in got.values())))
+        frames = [f for f in got if not f.startswith("_")]
+        print("reference written: %s (%d frames, %d blocks)" % (path, len(frames), sum(len(got[f]["blocks"]) for f in frames)))
         return 0
     with open(path) as handle:
         ref = json.load(handle)
@@ -255,16 +367,17 @@ def main():
         return 2
     if stamp() != ref["stamp"]:
         print("note: the toolchain differs from the reference's (%s against %s): a difference may be the toolchain's" % (stamp(), ref["stamp"]))
-    frames = frames_of(args.frames, ref)
+    frames = [f for f in frames_of(args.frames, ref, args.edges, map_path) if not f.startswith("_")]
     missing = [f for f in frames if f not in ref["frames"]]
     if missing:
         print("not in the reference: %s" % ", ".join(missing))
         return 2
-    print("cave shell identity: checking %d frames against %s (seed %d, reference made at %s)" % (len(frames), path, args.seed, ref["head"]),
-          flush=True)
-    got = bake_frames(frames, args.edges, map_path, args.seed, args.env)
+    print("cave shell identity: checking %d frames against %s (seed %d, jobs %d%s, reference made at %s)" % (
+        len(frames), path, args.seed, args.jobs, ", together" if args.together else "", ref["head"]), flush=True)
+    got, gb = bake_frames(frames, args.edges, map_path, args.seed, args.env, args.jobs, args.together)
     want = {f: ref["frames"][f] for f in frames}
     print(timing_table(want, got))
+    print("  " + run_line(ref["frames"], got, gb))
     differs = first_differences(want, got)
     for frame, words in differs:
         print("DIFFERS %s: %s" % (frame, words))
