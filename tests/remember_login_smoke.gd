@@ -61,8 +61,13 @@ func run() -> void:
 	link.packages.clear()
 	await prompt("name", {"rememberedAccount": null})
 	check(dialog.remember_box.visible and not dialog.remember_box.button_pressed, "the box, unticked while MMapper remembers no login")
-	check(dialog.remember_box.text == "Remember me" and dialog.remember_words.visible and dialog.remember_words.text.contains("until MMapper closes"),
+	check(dialog.remember_box.text == "Remember me" and dialog.remember_words.visible and dialog.remember_words.text.contains("its own auto-login"),
 		"beside the box, how long it lasts (FEAT.436): %s" % dialog.remember_words.text)
+	dialog.built_in = func() -> bool: return true
+	dialog.refresh_remember()
+	check(dialog.remember_words.text.contains("nothing is written to disk"), "the built-in MMapper keeps it only while the game runs: %s" % dialog.remember_words.text)
+	dialog.built_in = Callable()
+	dialog.refresh_remember()
 	dialog.name_field.text = "dmitry"
 	dialog.login_button.pressed.emit()
 	await settle()

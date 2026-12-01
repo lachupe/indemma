@@ -330,7 +330,9 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
    answer is sent only on Continue (the name) or Log in (the pass phrase), or Enter, one field at a time in a
    vertical form (FEAT.436), through `SessionController.send_login()` with `secret`, which bypasses the
    transcript, history and capture; the field and its undo history are wiped. "Remember me" sends
-   `MMapper.Session.RememberLogin`; MMapper keeps the login, the client keeps nothing. Escape or "Use the terminal"
+   `MMapper.Session.RememberLogin`; MMapper keeps the login, the client keeps nothing (the built-in core for this run only,
+   a separate MMapper as its auto-login in its settings and the keychain; the line beside the box says which, FEAT.436).
+   The pass phrase field is labelled from MUME's prompt: "Account pass phrase" or "Character password". Escape or "Use the terminal"
    leaves it to the command line.
 3. `AccountScreen` is MUME's account menu while `game` is `menu`, `rented` or `quit`: rows from `MMapper.Account.Chars`,
    Play (`play <name>`), Info, sorts, Create character; it answers MUME's pager itself. Each row names the stored

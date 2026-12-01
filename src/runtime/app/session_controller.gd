@@ -377,6 +377,8 @@ func setup_link() -> void:
 	# "Remember me" (TODO 11.10): the flag only; MMapper keeps what it relays, in memory while it runs (ADR 0170).
 	ports.ui.login_dialog().remember = func(on: bool) -> void:
 		sink.send_package(Protocol.MMAPPER_SESSION_REMEMBER_LOGIN, {"remember": on})
+	ports.ui.login_dialog().built_in = func() -> bool:
+		return LinkChoice.kind_of(ports.session.link_now().current_transport()) == "embedded"
 	hud.add_popup(ports.ui.login_dialog())
 	lifecycle.on_session_state(SessionLifecycle.Stage.LOGIN, on_login_state)
 	# The character select (TODO 11.9): before on_session_state, so that the `list` it asks for at the
