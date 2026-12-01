@@ -13,7 +13,8 @@ Only compress/mode, mipmaps/generate and (normal maps) compress/normal_map chang
 dest_files) is written whole, as Godot's own import writes it: every other line, the uid included, is kept. A .import
 without its remap does not load although .godot/imported holds the texture; the store's packs carry .import files, so
 such a copy pushed once comes back with every pull (Fornost's parts drew as nothing, 2026-11-25..28). Not touched:
-pictures under assets/ui/, a picture not beside a .glb, an .import with detect_3d/compress_to=0 (someone chose that), and
+pictures under assets/ui/, a picture not beside a .glb (one beside it that its .glb no longer names follows the
+rule as a colour picture, PERF.47), an .import with detect_3d/compress_to=0 (someone chose that), and
 the picture bytes themselves (in a worktree they are hard links: only .import files are written).
 """
 import argparse
@@ -170,6 +171,11 @@ def scan(root, only=None):
         except (OSError, ValueError, KeyError, struct.error):
             continue
         strays += extra
+        # A picture beside the model that its .glb no longer names (an orphan of an earlier export) follows the same
+        # rule as colour: 144 such Rustic_*_Image_1 files stayed lossless (PERF.47). Never a normal map.
+        # Only Godot's own extraction names (`Image_<n>`): `Crate_Other_Image_2` beside Crate.glb is another model's.
+        orphans = [pic for pic in extra if re.fullmatch(r"Image_\d+", pic.stem[len(model.stem) + 1:])]
+        pictures = {**{picture: False for picture in orphans}, **pictures}
         for picture, is_normal in pictures.items():
             settings = picture.with_name(picture.name + ".import")
             if not settings.exists():
@@ -216,7 +222,7 @@ def main():
     only = (ROOT / args.only).resolve() if args.only else None
     findings, strays, missing = scan(root, only)
     for picture in strays:
-        print("warning: not named by its .glb: %s" % picture, file=sys.stderr)
+        print("note: not named by its .glb (follows the rule as colour): %s" % picture, file=sys.stderr)
     for picture in missing:
         print("warning: no .import yet (import once first): %s" % picture, file=sys.stderr)
     if args.command == "fix":

@@ -42,6 +42,7 @@ class Rule(unittest.TestCase):
         glb(self.root / "ui/Button.glb", {"images": [{"name": "Image_0"}]})  # even beside one: 2D pictures stay lossless
         glb(self.root / "props/Chosen.glb", {"images": [{"name": "Image_0"}]})
         self.make("props/Chosen_Image_0.jpg", 4, 0)    # compress_to=0: someone chose that
+        self.make("props/Crate_Image_1.jpg", 8, 1)     # the .glb names no Image_1: an orphan of an earlier export, still a model picture
         self.make("props/Lonely_Image_0.jpg", 5, 1)    # no .glb
         self.make("props/Crate_Other_Image_0.jpg", 6, 1)  # another model's picture, the glob finds it
 
@@ -56,9 +57,10 @@ class Rule(unittest.TestCase):
 
     def test_check_lists_exactly_the_model_pictures(self):
         findings, strays, _ = rule.scan(self.root)
-        self.assertEqual(sorted(p.name for p, _, _ in findings), ["Crate_Image_0.jpg", "Crate_Image_2.jpg"])
-        self.assertEqual(sorted(p.name for p in strays), ["Crate_Other_Image_0.jpg"])
-        self.assertEqual({p.name: n for p, _, n in findings}, {"Crate_Image_0.jpg": False, "Crate_Image_2.jpg": True})
+        self.assertEqual(sorted(p.name for p, _, _ in findings), ["Crate_Image_0.jpg", "Crate_Image_1.jpg", "Crate_Image_2.jpg"])
+        self.assertEqual(sorted(p.name for p in strays), ["Crate_Image_1.jpg", "Crate_Other_Image_0.jpg"])
+        self.assertEqual({p.name: n for p, _, n in findings},
+                         {"Crate_Image_0.jpg": False, "Crate_Image_1.jpg": False, "Crate_Image_2.jpg": True})
 
     @staticmethod
     def without_remap(text):
