@@ -6,6 +6,9 @@ priority: "P1"
 area: "caves"
 renamed_from: []
 owner: "unassigned"
+stage: "shots"
+branch: "feat/cave-surfaces-453"
+stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.453 — Cave and tunnel surfaces from the game's words: mixed surfaces in one hollow, earth and burrows, granite, marble, basalt and the rest
@@ -29,6 +32,13 @@ Order (the proposal's, the user's go):
 3. Granite (99), marble (60), basalt (42; columnar shape).
 4. The rest: limestone / chalk / sandstone (one layered set, tinted), slate / shale, obsidian, crystal / quartz (an overlay).
 5. Overlays by the words: wet sheen, roots, webs, fungus, moss, ore veins, slime; new shapes water-worn and collapsed.
+6. Stains and dirt (the user, 2026-12-01: "Do you plan to add moss, fungus etc, may be some stain and dirt on the floors?"):
+   - the overlay slots CSH6 already carries but nothing fills or draws yet: organic (fungus, mould, slime, guano, refuse, lair
+     filth by the words) and mineral (crystal, salt, ore, flowstone crusts and streaks);
+   - every floor, with or without words: grime and dirt gathered in hollows and along the wall feet, a lighter trodden path
+     between the exits, seep stains under wet walls; lairs (troll holds) darker and filthier;
+   - moss and fungus sit where it is damp, low and dark (cracks, hollows, wall feet), never spread evenly like paint;
+   - mushrooms as models belong to B2, the dressing.
 
 Textures: CC0 sets like Ice001 and Rock050 (ambientCG); no Meshy spend. Sand and gravel are floors; masonry and brick are the kits.
 
@@ -55,10 +65,24 @@ mixed hollow (the Troll Warrens 6858/6860, an ABR ice-and-rock run, a Moria hewn
 ## Handoff / resume
 
 Updated: 2026-12-01 CET
-Commit: none yet
+Commit: feat/cave-surfaces-453 (A and B1; plan: storage caves/feat453-plan.md)
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: nothing yet
-Validation: none
-Next action: Caves: step 1, the per-point surface weight and the shader's texture array
-Blockers / unverified: none
+Implemented:
+- A (step 1, the engine): each room's walls and floor take their own surface, per point in the shell's tiles (CSH6: the two layers that
+  weigh most, the first's share, four overlay amounts; bake/cave_shell/tone.py layers_at()); the game reads them into CUSTOM0/CUSTOM1 and
+  cave_shell_top.gdshader draws the two heaviest of twelve layers from texture arrays (CaveShellDraw.stone_arrays(), from RockMass.STONE_MAPS),
+  met by their heights; wet and moss from the words over any surface. One material per rock colour (the frame's stone left the look key).
+- B1 (step 2, surfaces and shape): earth and mud from the rooms' words (tone.ground_of_text(): 345 cave rooms, 180 earth walls, 88 mud,
+  76 a floor alone), ambientCG Ground103 and Ground051 (keep/downloads/cc0-cave-earth-2026-12-01); the burrow form (Room.form, field.FINISHES
+  "burrow": rounded, lumpy, a low sagging roof; no dripstone in earth); troll holds sized for trolls (the user, 2026-12-01: "Note, that
+  warrens has to host huge almost 3m big trolls. It seems quite small at the moment."): rooms.FOLK_SIZE by the area's or the room's name,
+  big rooms as halls (big_of()).
+Validation: tests/test_cave_shell.py (surfaces, overlays, tint, packing, earth rule by the rooms' sentences, troll size, burrow, halls);
+tests/cave_shell_file_smoke.gd; shader_compile_smoke headless and Forward+. Dry run of the Warrens frame (storage/caves/dry453b): hollow
+area median 1.23x main's, 6858 0.94x (it fills its cell round its way; ceiling 4.3 -> 7.4 m), 0 file faults.
+Next action: step 6 (stains and dirt) on a follow-up branch right after this hand-over; then B2, the dressing (dress_room(): roots, fungus, shoring, rubble, webs by the words; hand items exact and never displaced,
+FEAT.p-exact-hand-items); then step 3 (granite, marble, basalt, columnar).
+Follow-up for the user (a MAPEDIT question, not now; the Coordinator, 2026-12-01): 6858 Lair of the Earth Trolls fills its whole 16 m cell
+round its way already; more floor for the trolls' hall needs a map edit (a bigger cell or a joined room).
+Blockers / unverified: no picture yet (after the package's bake: 6858/6860 with Trix in frame, an ABR ice run, a Moria hewn hall).

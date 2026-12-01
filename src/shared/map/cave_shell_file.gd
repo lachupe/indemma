@@ -10,7 +10,16 @@ extends RefCounted
 
 const NAME: String = "cave_shell.bin"
 const HEADER: int = 8
-const MAGIC: String = "CSH5"
+const MAGIC: String = "CSH6"
+## The file before FEAT.453: its points carry no surfaces (POINT_BYTES_OLD), so the shell draws the land's rock everywhere until rebaked.
+const MAGIC_OLD: String = "CSH5"
+## Bytes a point (bake/cave_shell/packing.py POINT_BYTES): position 6, normal 2, tone 3, surfaces LAYER_BYTES.
+const POINT_BYTES: int = 18
+const POINT_BYTES_OLD: int = 11
+const LAYER_BYTES: int = 7
+## A batch's surfaces, in its mesh's CUSTOM0 (the layer that weighs most, the next, how much of the first shows, wet) and CUSTOM1 (moss,
+## organic, mineral, 0): four bytes each, which the shell's shader reads as 0..1 (cave_shell_top.gdshader).
+const LAYER_FORMAT: int = (Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
 const TONE_STEPS: float = 128.0
 const QUANTUM: float = 64.0
 
@@ -31,6 +40,10 @@ var _fields_lock := Mutex.new()
 var rock_of: Dictionary[String, String] = {}
 ## The names of the formations a room's pieces number (CaveFormations).
 var formation_kinds: Array = []
+## The surfaces' names in the order of the points' layer bytes (bake/cave_shell/tone.py LAYERS; "" the land's rock), from the header.
+var layers: Array = [""]
+## Bytes a point in this file's tiles: POINT_BYTES, or POINT_BYTES_OLD for a file before FEAT.453.
+var point_bytes: int = POINT_BYTES
 ## The file the header was read from, kept open: sections come from it, whatever is renamed over `path` later. Seek and read under the lock.
 var opened: FileAccess = null
 var _read_lock := Mutex.new()
@@ -53,9 +66,11 @@ static func read(named: String = "") -> CaveShellFile:
 	if not FileAccess.file_exists(named):
 		return file
 	var handle: FileAccess = FileAccess.open(named, FileAccess.READ)
-	if handle == null or handle.get_length() < HEADER or handle.get_buffer(4).get_string_from_ascii() != MAGIC:
+	var magic: String = handle.get_buffer(4).get_string_from_ascii() if handle != null and handle.get_length() >= HEADER else ""
+	if magic != MAGIC and magic != MAGIC_OLD:
 		push_warning("CaveShellFile: %s is not a shell file" % named)
 		return file
+	file.point_bytes = POINT_BYTES if magic == MAGIC else POINT_BYTES_OLD
 	var length: int = handle.get_32()
 	var header: Variant = JSON.parse_string(handle.get_buffer(length).get_string_from_utf8())
 	if not header is Dictionary:
@@ -63,6 +78,7 @@ static func read(named: String = "") -> CaveShellFile:
 	file.frames = (header as Dictionary).get("frames", {})
 	file.tile = float((header as Dictionary).get("tile", 128.0))
 	file.formation_kinds = (header as Dictionary).get("formations", [])
+	file.layers = (header as Dictionary).get("layers", [""])
 	file.path = named
 	file.start = HEADER + length
 	file.opened = handle
@@ -76,12 +92,10 @@ static func read(named: String = "") -> CaveShellFile:
 			file.ways[str(room)] = (file.frames[frame]["ways"] as Dictionary)[room]
 	return file
 
-## What frame `frame`'s rock is drawn as: its colour, and "|" and its stone where it has one ("ice", "hewn": bake/cave_shell/tone.py
-## stone_of(), B9), the key CaveShellDraw makes its materials by.
+## What frame `frame`'s rock is drawn as: its colour, the key CaveShellDraw makes its materials by. Each point's surface (ice, hewn...)
+## is in its tile's layer bytes (FEAT.453), its colour against the frame's in its tone.
 func look_of(frame: String) -> String:
-	var row: Dictionary = frames.get(frame, {}) as Dictionary
-	var stone: String = str(row.get("stone", ""))
-	return str(row.get("rock", "6a6058")) + ("|" + stone if not stone.is_empty() else "")
+	return str((frames.get(frame, {}) as Dictionary).get("rock", "6a6058"))
 
 ## The heart of vast place `place` in `frame`: {x, y (plan units), up (over the floor), range, veils}, {} for none.
 func hall_of(frame: String, place: String) -> Dictionary:
@@ -204,13 +218,18 @@ func section(row: Array) -> PackedByteArray:
 func batches_of(row: Array) -> Array:
 	return decode_tile(section(row), self)
 
+## Adds a decoded batch's arrays to `mesh` as a surface, its surfaces' bytes (CUSTOM0, CUSTOM1) in LAYER_FORMAT where it has them.
+static func add_batch(mesh: ArrayMesh, arrays: Array) -> void:
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, LAYER_FORMAT if arrays[Mesh.ARRAY_CUSTOM0] != null else 0)
+
 ## A tile's raw bytes (bake/cave_shell/packing.py pack_tile()) as [[batch, mesh arrays]...]: the batches that lie whole in `raw` and index
-## only their own points; the first that does not ends the tile, and `file` (if any) says why.
+## only their own points; the first that does not ends the tile, and `file` (if any) says why. A file before FEAT.453 has no surfaces.
 static func decode_tile(raw: PackedByteArray, file: CaveShellFile = null) -> Array:
 	var out: Array = []
 	var at: int = 0
+	var size: int = file.point_bytes if file != null else POINT_BYTES
 	while at < raw.size():
-		var why: String = batch_fault(raw, at)
+		var why: String = batch_fault(raw, at, size)
 		if not why.is_empty():
 			if file != null:
 				file.fault(why)
@@ -222,25 +241,29 @@ static func decode_tile(raw: PackedByteArray, file: CaveShellFile = null) -> Arr
 		arrays[Mesh.ARRAY_VERTEX] = positions(raw, at + 21, points, Vector3i(raw.decode_s32(at + 9), raw.decode_s32(at + 13), raw.decode_s32(at + 17)))
 		arrays[Mesh.ARRAY_NORMAL] = normals(raw, at + 21 + points * 6, points)
 		arrays[Mesh.ARRAY_COLOR] = tones(raw, at + 21 + points * 8, points)
-		var index: PackedInt32Array = indices(raw, at + 21 + points * 11, count, points)
+		if size == POINT_BYTES:
+			var surfaces: Array[PackedByteArray] = layer_bytes(raw, at + 21 + points * 11, points)
+			arrays[Mesh.ARRAY_CUSTOM0] = surfaces[0]
+			arrays[Mesh.ARRAY_CUSTOM1] = surfaces[1]
+		var index: PackedInt32Array = indices(raw, at + 21 + points * size, count, points)
 		if index.size() != count:
 			if file != null:
 				file.fault("a batch's triangles name points it does not have")
 			break
 		arrays[Mesh.ARRAY_INDEX] = index
 		out.append([raw[at], arrays])
-		at += 21 + points * 11 + count * 2
+		at += 21 + points * size + count * 2
 	return out
 
-## Why the batch at `at` of a tile's bytes cannot be read, "" when it lies whole in them.
-static func batch_fault(raw: PackedByteArray, at: int) -> String:
+## Why the batch at `at` of a tile's bytes (`size` bytes a point) cannot be read, "" when it lies whole in them.
+static func batch_fault(raw: PackedByteArray, at: int, size: int = POINT_BYTES) -> String:
 	if at + 21 > raw.size():
 		return "a batch's head runs past its tile's end"
 	var points: int = raw.decode_u32(at + 1)
 	var count: int = raw.decode_u32(at + 5)
 	if points <= 0 or points > 0xFFFF or count % 3 != 0:
 		return "a batch with no points, too many, or a broken triangle"
-	if at + 21 + points * 11 + count * 2 > raw.size():
+	if at + 21 + points * size + count * 2 > raw.size():
 		return "a batch's points or triangles run past its tile's end"
 	return ""
 
@@ -290,6 +313,26 @@ static func tones(raw: PackedByteArray, at: int, points: int) -> PackedColorArra
 		b = (b + raw[at + points * 2 + k]) & 0xFF
 		out[k] = Color(r / TONE_STEPS, g / TONE_STEPS, b / TONE_STEPS)
 	return out
+
+## The surfaces of a batch's points: LAYER_BYTES planes, each steps from the point before, as [CUSTOM0, CUSTOM1] of four bytes a point.
+static func layer_bytes(raw: PackedByteArray, at: int, points: int) -> Array[PackedByteArray]:
+	var first := PackedByteArray()
+	var second := PackedByteArray()
+	first.resize(points * 4)
+	second.resize(points * 4)
+	var run: PackedInt32Array = PackedInt32Array()
+	run.resize(LAYER_BYTES)
+	for k: int in range(points):
+		for c: int in range(LAYER_BYTES):
+			run[c] = (run[c] + raw[at + points * c + k]) & 0xFF
+		first[k * 4] = run[0]
+		first[k * 4 + 1] = run[1]
+		first[k * 4 + 2] = run[2]
+		first[k * 4 + 3] = run[3]
+		second[k * 4] = run[4]
+		second[k * 4 + 1] = run[5]
+		second[k * 4 + 2] = run[6]
+	return [first, second]
 
 ## The indices of a batch: low bytes then high bytes, steps from the index before. Empty where one names a point past `points`.
 static func indices(raw: PackedByteArray, at: int, count: int, points: int) -> PackedInt32Array:

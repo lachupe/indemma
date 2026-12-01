@@ -358,7 +358,17 @@ func run() -> void:
 	check(ask != null, "Ask is among the buttons")
 	var say: Button = popup.actions.get_node_or_null("say") as Button
 	check(say != null and not say.disabled, "Say is a button")
-	var friend: Button = popup.actions.get_node_or_null("mark.friend") as Button
+	var friend: Button = popup.foot.get_node_or_null("mark_friend") as Button
+	check(friend != null and popup.actions.get_node_or_null("mark_friend") == null,
+		"the marks stand in the foot, not by the subject (FEAT.437): %s" % [popup.foot.get_children().map(func(n: Node) -> String: return str(n.name))])
+	check(popup.condition_line.get_index() < popup.stats_box.get_index() and popup.stats_box.get_index() < popup.short_line.get_index()
+		and popup.short_line.get_index() < popup.description_line.get_index(),
+		"name, condition and facts first, then the prose (FEAT.437)")
+	popup.stack(true)
+	check(popup.stacked and popup.actions.get_parent() == popup.column and popup.actions.get_index() < popup.foot.get_index(),
+		"narrow, the action column stands under the left one, over the foot")
+	popup.stack(false)
+	check(not popup.stacked and popup.actions.get_parent() == popup.body, "and beside it again where there is room")
 	if friend != null:
 		friend.pressed.emit()
 		check(app.thing_card.friends.mark_of("a big orc") == FriendRules.FRIEND, "a mark button does what the menu item did")
