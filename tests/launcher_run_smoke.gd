@@ -4,11 +4,15 @@ extends "res://tests/test_support.gd"
 # The launcher's window and steps (FEAT.424) against release folders on disk (no network, no window, no process: the
 # start of a program is stubbed). A fresh install from a launcher-only folder fetches every file, says file N of M with
 # the bytes, and restarts the new launcher (its engine and launcher came new); the restarted one finds nothing to fetch
-# and offers Play, which starts the installed engine with the installed code pack and quits. With the remote out of
-# reach and an install there, Offline start is offered and starts the game; with no install, only Retry. A download with
-# the wrong sha256 fails with Retry, and Retry once the release is right installs it. A game that does not start is a
-# failure, not a quit. An unreachable remote is tried once more by itself (RETRYING), then waits for a click. A program
-# starts in the install folder. The configuration is launcher.cfg in the install root; plain http there is refused.
+# and offers Play, which starts the installed engine with the installed code pack and quits. With no update server at
+# all (a closed port on 127.0.0.1, never an outside host) and a whole install there, the launcher is READY within a few
+# seconds, no retry, saying "Update server not reachable - playing r1" with a Check again link, and Play starts the
+# game (the user, 2026-12-01: "the launcher should start without updates server being available!"); the same with
+# "Update automatically" off; with the base up but its delta down, READY on the installed release and nothing fetched
+# although the base holds a newer one. With no install, an unreachable remote is tried once more by itself (RETRYING),
+# then only Retry. A download that breaks mid-way is tried once more by itself, then Retry and Offline start. A download
+# with the wrong sha256 fails with Retry, and Retry once the release is right installs it. A game that does not start
+# is a failure, not a quit. A program starts in the install folder. The configuration is launcher.cfg in the install root; plain http there is refused.
 # The releases are signed with a key made for the test. "Update automatically" (on by default) installs at once; off,
 # a check offers the signed update (AVAILABLE: Update and Play) and downloads nothing until Update; the choice is
 # saved beside the install.
@@ -40,6 +44,7 @@ func run() -> void:
 	check_eq(LauncherRun.runner_of("", "launcher.pck"), "", "none without an engine")
 	await fresh_install(install)
 	await offline(install, releases)
+	await broken_download(install, base, releases)
 	await failure_then_retry(install, base, releases)
 	await updates_on_a_click(install, base, releases)
 	refuses_plain_http(releases)
@@ -108,27 +113,94 @@ func fresh_install(install: String) -> void:
 
 
 func offline(install: String, releases: String) -> void:
-	write_config(install, releases.path_join("unreachable"), "")
+	OS.set_environment(LauncherConfig.LOOPBACK_ENV, "1")
+	var nowhere: String = "http://127.0.0.1:%d/release" % closed_port()
+	write_config(install, nowhere, nowhere + "/delta")
+	var shown: LauncherWindow = window(install)
+	shown.run.retry_after_s = 30.0
+	var steps: Array[LauncherRun.Step] = []
+	shown.run.changed.connect(func() -> void: steps.append(shown.run.step))
+	var since: int = Time.get_ticks_msec()
+	await shown.run.check()
+	var took: int = Time.get_ticks_msec() - since
+	check(shown.run.step == LauncherRun.Step.READY and shown.run.offline,
+		"no update server and a whole install: READY (%s)" % shown.run.problem)
+	check(took < 3000, "within a few seconds (%d ms)" % took)
+	check_eq(steps.count(LauncherRun.Step.RETRYING), 0, "no automatic retry")
+	check_eq(steps.count(LauncherRun.Step.FAILED), 0, "no failure screen")
+	check_eq(shown.step_text(), "Update server not reachable - playing r1", "a quiet line naming the installed release")
+	check(shown.play_button.visible and shown.check_again_button.visible and not shown.retry_button.visible
+		and not shown.offline_button.visible, "Play and Check again, no Retry or Offline start")
+	var checks_before: int = steps.count(LauncherRun.Step.CHECKING)
+	shown.check_again_button.pressed.emit()
+	await await_until(settled.bind(shown.run), 10.0, "check again")
+	check_eq(steps.count(LauncherRun.Step.CHECKING), checks_before + 1, "Check again checks once")
+	check(shown.run.step == LauncherRun.Step.READY and shown.run.offline, "and settles READY again, no loop")
+	shown.play_button.pressed.emit()
+	check_eq(shown.run.step, LauncherRun.Step.STARTING, "Play starts the installed game")
+	check_eq(starts.back(), PackedStringArray([install.path_join("indemma.x86_64")]), "the installed engine")
+	shown.queue_free()
+
+	var manual: LauncherWindow = window(install)
+	manual.run.set_automatic(false)
+	await manual.run.check()
+	check(manual.run.step == LauncherRun.Step.READY and manual.run.offline,
+		"the same with Update automatically off")
+	manual.run.set_automatic(true)
+	manual.queue_free()
+
+	var newer: String = releases.path_join("r9")
+	write_release(newer, "r9", "", {"engine": "engine one", "launcher": "launcher one", "code": "code nine",
+		"props": "props nine"})
+	write_config(install, newer, releases.path_join("unreachable"))
+	var half: LauncherWindow = window(install)
+	await half.run.check()
+	check(half.run.step == LauncherRun.Step.READY and half.run.offline,
+		"the base up but its delta down: READY on the installed release (%s)" % half.run.problem)
+	check_eq(half.run.release, "r1", "naming the installed release")
+	check_eq(FileAccess.get_file_as_string(install.path_join("indemma.pck")), "code one",
+		"nothing fetched or switched although the base holds a newer release")
+	check_eq(ReleaseManifest.read(install).release, "r1", "the install stays")
+	half.queue_free()
+
+	var empty: String = test_path("launcher-run-empty")
+	write_config(empty, nowhere, "")
+	var nothing: LauncherWindow = window(empty)
+	var tries: Array[LauncherRun.Step] = []
+	nothing.run.changed.connect(func() -> void: tries.append(nothing.run.step))
+	await nothing.run.check()
+	check(nothing.run.step == LauncherRun.Step.FAILED and nothing.run.offline,
+		"no install and no update server: FAILED")
+	check_eq(tries.count(LauncherRun.Step.RETRYING), 1, "after one try more by itself, no more")
+	check(nothing.retry_button.visible and not nothing.offline_button.visible and not nothing.play_button.visible,
+		"with only Retry: nothing to start")
+	nothing.queue_free()
+	OS.unset_environment(LauncherConfig.LOOPBACK_ENV)
+
+
+## A download that breaks mid-way (the release names more bytes than come) is the player's update: one try more by
+## itself, then Retry and Offline start on the install that stays.
+func broken_download(install: String, base: String, releases: String) -> void:
+	var delta: String = releases.path_join("d-short")
+	write_release(delta, "r5", "r1", {"props": "props five"}, "", "props")
+	write_config(install, base, delta)
 	var shown: LauncherWindow = window(install)
 	var steps: Array[LauncherRun.Step] = []
 	shown.run.changed.connect(func() -> void: steps.append(shown.run.step))
 	await shown.run.check()
-	check(shown.run.step == LauncherRun.Step.FAILED and shown.run.offline, "an unreachable remote is said")
-	check_eq(steps.count(LauncherRun.Step.RETRYING), 1, "after one try more by itself, no more")
-	check(shown.offline_button.visible and shown.retry_button.visible and not shown.play_button.visible,
-		"Offline start and Retry are offered when an install is there")
-	shown.offline_button.pressed.emit()
-	check_eq(shown.run.step, LauncherRun.Step.STARTING, "Offline start starts the installed game")
-	check_eq(starts.back(), PackedStringArray([install.path_join("indemma.x86_64")]), "the same command as Play")
+	check_eq(steps.count(LauncherRun.Step.RETRYING), 1, "a broken download is tried once more by itself")
+	check(shown.run.step == LauncherRun.Step.FAILED and not shown.run.offline, "then fails: %s" % shown.run.problem)
+	check(shown.retry_button.visible and shown.offline_button.visible, "with Retry and Offline start")
 	shown.queue_free()
 
-	var empty: String = test_path("launcher-run-empty")
-	write_config(empty, releases.path_join("unreachable"), "")
-	var nothing: LauncherWindow = window(empty)
-	await nothing.run.check()
-	check(nothing.run.offline and nothing.retry_button.visible and not nothing.offline_button.visible,
-		"with no install only Retry is offered")
-	nothing.queue_free()
+
+## A port on 127.0.0.1 nothing listens on: taken, then let go.
+func closed_port() -> int:
+	var probe := TCPServer.new()
+	probe.listen(0, "127.0.0.1")
+	var port: int = probe.get_local_port()
+	probe.stop()
+	return port
 
 
 func failure_then_retry(install: String, base: String, releases: String) -> void:
@@ -210,7 +282,9 @@ func write_config(install: String, base: String, delta: String) -> void:
 ## A release folder: the files flat and the manifest; "engine" is this platform's executable and the launcher's copy
 ## of it, "launcher" the launcher's pack, "code" the code pack. `lie_about` names a pack whose file does not match its
 ## sha256.
-func write_release(folder: String, release: String, base: String, files: Dictionary, lie_about: String = "") -> void:
+## `short_of` names a pack whose file is shorter than its manifest says (a download that breaks mid-way).
+func write_release(folder: String, release: String, base: String, files: Dictionary, lie_about: String = "",
+		short_of: String = "") -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	var packs: Array[Dictionary] = []
 	for name: String in files:
@@ -218,6 +292,8 @@ func write_release(folder: String, release: String, base: String, files: Diction
 		var file: String = {"engine": "indemma.x86_64", "launcher": "launcher.pck", "code": "indemma.pck"}.get(name,
 			"packs/%s.pck" % name)
 		var parts: Array[Dictionary] = [write_file(folder, file, body, name == lie_about)]
+		if name == short_of:
+			write_file(folder, file, body.left(body.length() / 2), false)
 		if name == "engine":
 			parts.append(write_file(folder, "launcher.x86_64", body, false))
 		packs.append({"name": "engine-" + PLATFORM if name == "engine" else name, "version": "%s-%s" % [name, release],

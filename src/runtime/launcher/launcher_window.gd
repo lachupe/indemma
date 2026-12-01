@@ -3,8 +3,10 @@ extends Control
 
 # The launcher's window (FEAT.424), the main scene of launcher.pck (launcher.tscn): one line saying what it does
 # (checking, downloading N of M with the bytes, installing, starting), a progress bar, the last log lines, and the
-# buttons the step allows: Play once installed, Retry after a failure, Offline start when the remote cannot be reached
-# (or a download broke) but a whole install is there, Go back to <release> while the release before the last update
+# buttons the step allows: Play once installed, Retry after a failure, Offline start when a download broke but a whole
+# install is there. When the update server cannot be reached and a whole install is there the window is READY at once:
+# Play, the quiet line "Update server not reachable - playing <release>" and a "Check again" link (one click, no
+# automatic loop; the user, 2026-12-01: "the launcher should start without updates server being available!"). Go back to <release> while the release before the last update
 # is kept; Update and Play when "Update automatically" is off and an update is available. The checkbox "Update
 # automatically" shows from the first moment (the user, 2026-12-01: "Automatic updating should be togglable. right
 # away on start"). The steps are LauncherRun's; the look is the project's theme.
@@ -21,6 +23,8 @@ var bar: ProgressBar = null
 var details: Label = null
 var play_button: Button = null
 var retry_button: Button = null
+## "Check again" beside the READY line when the update server could not be reached.
+var check_again_button: LinkButton = null
 var offline_button: Button = null
 var back_button: Button = null
 var update_button: Button = null
@@ -64,6 +68,7 @@ func show_step() -> void:
 		or (run.step == LauncherRun.Step.AVAILABLE and run.can_start_offline())
 	update_button.visible = run.step == LauncherRun.Step.AVAILABLE
 	retry_button.visible = run.step == LauncherRun.Step.FAILED
+	check_again_button.visible = run.step == LauncherRun.Step.READY and run.offline
 	offline_button.visible = run.step == LauncherRun.Step.FAILED and run.can_start_offline()
 	var previous: String = run.installer.previous_release() \
 		if run.step in [LauncherRun.Step.READY, LauncherRun.Step.AVAILABLE, LauncherRun.Step.FAILED] else ""
@@ -88,6 +93,9 @@ func step_text() -> String:
 		LauncherRun.Step.AVAILABLE:
 			return "Update available: %s, %s." % [run.available_release, String.humanize_size(run.available_bytes)]
 		LauncherRun.Step.READY:
+			if run.offline:
+				return "Update server not reachable - playing %s" % (run.release if not run.release.is_empty()
+					else "the installed release")
 			return "Release %s is installed." % run.release if not run.release.is_empty() else "Installed."
 		LauncherRun.Step.RESTARTING:
 			return "The launcher was updated; starting it again…"
@@ -114,9 +122,16 @@ func _build() -> void:
 	title.text = "Indemma"
 	title.add_theme_font_size_override("font_size", 22)
 	column.add_child(title)
+	var line := HBoxContainer.new()
+	column.add_child(line)
 	status = Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(status)
+	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(status)
+	check_again_button = LinkButton.new()
+	check_again_button.text = "Check again"
+	check_again_button.pressed.connect(func() -> void: run.check())
+	line.add_child(check_again_button)
 	bar = ProgressBar.new()
 	bar.show_percentage = false
 	column.add_child(bar)

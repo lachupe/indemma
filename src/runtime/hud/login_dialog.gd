@@ -43,6 +43,8 @@ var send: Callable
 var may_send: Callable = func() -> bool: return true
 ## Tells MMapper to remember the login, or to stop, (on: bool) -> void; the session controller sends the package.
 var remember: Callable
+## Whether the MMapper in use is the core built into the game, () -> bool (the session controller's; unset: separate).
+var built_in: Callable
 
 ## What MMapper said of remembering: the account it logs in to by itself ("" for none), and why it cannot ("" when it can).
 var remembered_account: String = ""
@@ -66,7 +68,11 @@ var title := HudStyle.label("Log in to MUME", HudStyle.WINDOW_SIZE, HudStyle.TIT
 ## The field's label: what is asked at this step.
 var field_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
 ## What the remember box does and for how long: MMapper's memory, until it closes (ADR 0170).
-const REMEMBER_WORDS: String = "Kept only in MMapper's memory until MMapper closes (built into the game: until the game closes); nothing is written to disk."
+## What Remember me keeps, and for how long, by which MMapper is used (FEAT.436 slice 8, the user, 2026-12-01: the old line
+## said "nothing is written to disk", wrong for a separate MMapper): the built-in core keeps nothing past this run (ADR
+## 0170); a separate MMapper keeps an accepted login as its own auto-login (its settings and the system keychain).
+const REMEMBER_BUILT_IN: String = "Kept only in memory while the game runs; nothing is written to disk."
+const REMEMBER_SEPARATE: String = "MMapper keeps the login once MUME accepts it, as its own auto-login (its settings and the system keychain), until you untick this."
 ## The two steps' button words.
 const CONTINUE_WORD: String = "Continue"
 const LOG_IN_WORD: String = "Log in"
@@ -83,7 +89,7 @@ var hint := HudStyle.label("The pass phrase goes straight to MUME: it is not sho
 var remember_box := CheckBox.new()
 var remember_note := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
 ## How long a remembered login lasts, beside the box.
-var remember_words := HudStyle.text(REMEMBER_WORDS, HudStyle.TINY_SIZE, &"text_dim")
+var remember_words := HudStyle.text(REMEMBER_SEPARATE, HudStyle.TINY_SIZE, &"text_dim")
 
 func _init() -> void:
 	name = "LoginDialog"
@@ -180,7 +186,19 @@ func note_remember(state: Dictionary) -> void:
 		remember_box.set_pressed_no_signal(not remembered_account.is_empty())
 	refresh_remember()
 
+## The pass phrase field's label from MUME's own prompt (the user, 2026-12-01: "mume sometimes gas passoerd for account
+## and then additionally password for a char. They might be different"): MUME asks "Account pass phrase:" for the
+## account and "Character password:" for a character that has its own.
+static func password_label(said: String) -> String:
+	var words: String = said.to_lower()
+	if words.contains("character"):
+		return "Character password"
+	if words.contains("account"):
+		return "Account pass phrase"
+	return "Pass phrase"
+
 func refresh_remember() -> void:
+	remember_words.text = REMEMBER_BUILT_IN if built_in.is_valid() and bool(built_in.call()) else REMEMBER_SEPARATE
 	var can: bool = remember_unavailable.is_empty()
 	remember_box.visible = can and kind == KIND_NAME
 	remember_box.disabled = waiting
@@ -287,7 +305,7 @@ func refresh() -> void:
 	name_field.visible = not asks_password
 	password_field.visible = asks_password
 	hint.visible = asks_password
-	field_label.text = "Pass phrase" if asks_password else "Account or character name"
+	field_label.text = password_label(prompt_label.text) if asks_password else "Account or character name"
 	name_field.editable = asks_name and not waiting
 	password_field.editable = asks_password and not waiting and not echo
 	password_field.placeholder_text = "" if asks_password else "asked for after the name"

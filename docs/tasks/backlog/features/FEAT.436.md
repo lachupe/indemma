@@ -64,6 +64,11 @@ Validation: log_off_smoke, disconnect_start_smoke, start_screen_smoke, offline_s
   buttons went; a double click still plays); Create character… at the list's head opens its own step (the list hides);
   while playing, a line names the character in the game and says the list only shows. The window is a list (520 px,
   fitted), not 810.
-Next action: slice 5, offline profiles (offline_screen.gd: a shorter list of name, role and Discovery mode, Back and
-  Play together, Create profile in the list header or empty state); then the profile manager and editor, loading
+  Slice 8, the login's two passwords (branch fix/login-passwords-436; the user, 2026-12-01: "mume sometimes gas
+  passoerd for account and then additionally password for a char. They might be different"): the pass phrase field is
+  labelled from MUME's prompt ("Account pass phrase" / "Character password"); the line beside Remember me says what
+  happens with the MMapper in use (built-in: this run only; separate: its auto-login, settings and keychain). The
+  other half is in indemma-libs (LoginMemory keeps the last pass phrase sent, so a character password replaces the
+  account's): its own branch there.
+Next action: slice 5, offline profiles (storage/ui/feat436-438-plan.md)
 Blockers / unverified: no capture taken (arch's memory rules: one Godot at a time)
