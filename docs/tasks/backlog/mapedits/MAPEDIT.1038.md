@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1038"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "3acf42d41997936d83051acfb40e77b4"
 requested_at: "2026-11-19T00:01:55Z"
-stage: "shots"
-branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1119_beorn_lands.json; BUT stage_note: acceptance 2026-11-20: broken, see the recor"
 ---
 
 # MAPEDIT.1038 — instance, togehter with N, S, S D, E, E S, E S S

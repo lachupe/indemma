@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c7dcc51346310a04ab74f6370ef03dd2"
 requested_at: "2026-11-20T00:28:39Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1123 — rocks lie to the east and seem like they block the exit
@@ -86,3 +86,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Class
 
 Linked 2026-11-21 (coordinator): white rocks block an exit / do not read as one: the class is FIX.568; fixed with it.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Not solved. Asked to fable this. Fresh screenshot available.

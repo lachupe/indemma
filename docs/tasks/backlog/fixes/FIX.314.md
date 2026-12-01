@@ -6,8 +6,8 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.314"
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): main commit 6f56e5bcc: Intake: FIX.314, a closed side must read as closed from the camera (Va"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.314 — A closed side must read as closed from the camera: Valley Side's south line disappears
@@ -54,3 +54,13 @@ Blockers / unverified: <explicit, or none>
 Proposed TODO / changelog text: <outcome, reason and remaining check>
 
 Capture rooms: 97453
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: the play-south shot is a high overhead view; the player stands by a rock outcrop with the north tree line and cliffs drawn, but no barrier along the south side can be picked out, and it is unclear whether the south band still fades toward the camera.
+
+Look at: Room 97453 Valley Side from a low play camera south of the room looking north: is a closed south line (barrier, bank or edge) clearly drawn near the camera, not faded or dithered?
+
+Pictures:

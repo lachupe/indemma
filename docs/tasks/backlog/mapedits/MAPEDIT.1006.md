@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1006"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "2e5607fe32e100baa1a1d94aa4a05fbb"
 requested_at: "2026-11-18T22:46:37Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1006 — this place needs reading - what is it outside?

@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1292"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "a4b179d0a7535f261a8f21039c350d5c"
 requested_at: "2026-11-28T01:08:45Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1292 — west is a guard house, not dwarven stone tower

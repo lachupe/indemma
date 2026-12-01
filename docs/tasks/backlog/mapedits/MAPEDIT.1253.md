@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1253"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "ef3b1a80cf86554ce12dde4945271de1"
 requested_at: "2026-11-28T00:10:39Z"
-stage: "shots"
-branch: "mapedit/place-exits-1201"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1253 — there is not exit down, override, remove

@@ -6,8 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 62eaf95ce (2026-11-26) names it; nothing reopened it (ticket cleanup 2026-12-01)"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.659 — House models of FEAT.271 step 3 on water or in the air: Shelter 1152 and A Small Hut 973 on water, Hideout inside a Tree 109988 floats 0.7 (rules_build_smoke)
@@ -75,3 +75,13 @@ Validation: python3 -m unittest tests.test_building_fronts (35 OK, +2), related 
 Next action: land with a bake from the land stage (mouth_seats.json and the land under 109989 N and 972 W change); pictures of 109988,
 973 and 1151 after landing
 Blockers / unverified: no picture (captures not confirmed); the look of Shelter's way with no outside model is the user's to judge
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: the pictures of 1152 show only the Shelter's interior (planked walls, stone floor) in a void; the complaint is the outside house model standing on the river at 1151, the hut at 972/973 and the floating tree at 109988, none of which are pictured.
+
+Look at: Room 1151 east (no house model on the water), 972 west (A Small Hut not on wet points), 109989 north (Hideout tree on its ground, no 0.7 gap).
+
+Pictures:

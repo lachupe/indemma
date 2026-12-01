@@ -9,8 +9,8 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "1466-1473"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): main commit dc6cc6d13: Night run, ground records: FIX.104 and FIX.89 fixed, FIX.46 reviewed,"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.99 The Hidden Camp's rock cap is not seen from the room it is entered from
@@ -70,3 +70,13 @@ Proposed fix, **for the user to choose** (no new control needed):
 Option 1 by hand is a small map edit; option 1 as a rule changes every inside cave's seat and wants a census.
 
 Capture rooms: 15689
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> From Narrow Trail 15689 no rock cap is seen: south of the body there is only a faint grey see-through rectangle where the Hidden Camp should rise. The note says diagnosed, not changed; the user's choice of fix is still open.
+
+Look at: room 15689, the south half; the user still has to pick one of the three proposed fixes
+
+Pictures:

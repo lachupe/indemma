@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1058"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "73b750b2cc891dac1e16517ce9749908"
 requested_at: "2026-11-19T00:26:37Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1058 — well, i dont know. This whole place, currently in a miniature or miniatures. Everythins that is not 
@@ -82,3 +80,9 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Acceptance 2026-12-01: done
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Well, this is still

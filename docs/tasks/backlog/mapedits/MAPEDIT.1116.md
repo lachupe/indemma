@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4fdaec51358ddae6fba0a26d9bf13410"
 requested_at: "2026-11-20T00:19:14Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1116 — its a village not a cottage, replace the icon
@@ -86,3 +86,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Class
 
 Linked 2026-11-21 (coordinator): icon wrong kind or size (special objects): the class is FEAT.287; fixed with it.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Same issue. It is still a cottage

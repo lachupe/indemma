@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1156"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "27a352558f202cebbcddd84ebf993da6"
 requested_at: "2026-11-22T13:15:19Z"
-stage: "shots"
-stage_note: "already on main per MAPEDIT.1148 placement; pictures to confirm"
 ---
 
 # MAPEDIT.1156 — at least this piece may be placed next to norther room. If needed moved to its instance.

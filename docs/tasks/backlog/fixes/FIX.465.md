@@ -6,8 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): main commit bc2c2318d: FIX.465: a curated fixed line is never loot; a reading's quote from wi; BUT stage_note:"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.465 — A fixed object (well, street-lamp, fireplace) is drawn twice, its model does nothing and it is offered as ground loot (FEAT.189 live fail)
@@ -74,3 +74,13 @@ Pictures:
 - <storage>/ticket-shots/2026-11-22-b3b/FIX.465/3890-close.png
 
 Capture rooms: 3890
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: the top-down view of the Fornost square shows a well model near the player and a second well-like model a few cells north; a still picture cannot show whether one is a duplicate floor picture, nor the click and ground-loot behaviour. Failed once before.
+
+Look at: Live at Well 3890: is the well drawn once, does a click on the model act, and is the well (or street-lamp) no longer offered as ground loot with Grab all.
+
+Pictures:

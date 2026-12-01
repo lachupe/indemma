@@ -6,9 +6,9 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
+stage: "fixing"
 branch: "fix/595-portals@2fa5e46c1"
-stage_note: "likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit 54467107c; BUT stage_note: verification 2026-11-22: failed, se"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.595 — Verifier red: Portal and entrance models: three portals with no model, the tent floats 1.0, a cave front's empty frame, mouths with no pocket, smials not found
@@ -90,3 +90,13 @@ Pictures:
 - <storage>/ticket-shots/s1122i-c1/FIX.595/18170-close.png
 
 Capture rooms: 10332, 13935, 18170
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: mostly smoke-test lines; the 10332 pictures show open grassland and fields from above, the east side's field gate (course by the fence) is not recognisable, and none of the tent 101283, cave mouths or smials are pictured. Failed once before.
+
+Look at: entrances_smoke and rules_build_smoke after the landing bake; a close look at 10332 east and the tent 101283 north (model on the ground, not 1.0 up).
+
+Pictures:

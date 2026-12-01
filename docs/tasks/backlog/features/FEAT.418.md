@@ -96,3 +96,9 @@ failed). Validation: a full Linux export on arch, packed: 17 packs, 3.8 GB, 0 ou
 checkout), 0 missing, closed files 10 in creatures and 84 in emaceart; unit tests; quick gate. Unverified: the
 filter on a library checkout (unit-tested only). Open: licence texts (.txt) of CC-BY packs are in the release set but
 Godot never exports them, so no release carries them; an attribution file is owed before a public release.
+2026-12-01 22:00 R5b (the Release build session): a Windows build from build.sh (fix/launcher-leftovers 0e49b9910,
+signed manifest with serial and kind) starts under Wine headless with every pack and the three DLLs, and on a virtual
+screen draws the start screen and a room (Kizdin Crafts) on Mesa's software OpenGL; details and pictures in
+docs/current/plan-release-build-2026-11.md "R5b results". Next: the user's start on real Windows (the build folder
+~/mume/storage/tmp/release-win-1201/out, 3.9 GB, can be copied as it is); macOS needs a Mac or CI (FEAT.425).
+

@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1274"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "61702a84e290e1e9911cff9b5924fb69"
 requested_at: "2026-11-28T00:47:45Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1274 — this room does not quite look like edge of the forest.

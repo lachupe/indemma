@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1258"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "92a08bb1e0088e5fc9bddd2709fb97a4"
 requested_at: "2026-11-28T00:23:54Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1258 — why is there something like a slab to the east? the exit should be more or less free

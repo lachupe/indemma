@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5a79e596e628628723cea18395ce371f"
 requested_at: "2026-11-28T12:17:33Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1313 — why is only THIS room with the somehow flowing water and others are just bluish? Why is water like t
@@ -123,3 +123,9 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> same. FABLE LIST

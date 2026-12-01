@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1309"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "1ed3d08669b50bd1f6a4bd40573a1081"
 requested_at: "2026-11-28T12:00:09Z"
-stage: "shots"
-branch: "mapedit/crack-valley-1128"
-stage_note: "landed 2026-11-29; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1309 — oops, i did not notice this room. Lets squeeze it into the eastern part of the room, as a shelf. wes

@@ -1601,12 +1601,25 @@ static func one_sided_face(catalogue: MapCatalogue, id: String, side: int, overl
 		if concealed_exit(theirs) and id in theirs.get("outgoing", []) and visible_exit(mine) \
 				and neighbor in mine.get("outgoing", []) and not hidden_mine:
 			return 1
-	if overlay != null and catalogue.rooms.has(id):
-		if hand_one_sided(overlay.resolve(catalogue, id), side):
+	match hand_face_secret(catalogue, overlay, id, side):
+		1:
 			return 2
-		for neighbor: String in catalogue.layout.beside(id, side):
-			if catalogue.rooms.has(neighbor) and hand_one_sided(overlay.resolve(catalogue, neighbor), (side + 2) % 4):
-				return 1
+		-1:
+			return 1
+	return 0
+
+## What a hand's `one_sided_doors` (OverlaySchema; MAPEDIT.132, MAPEDIT.600) says of the door through room `id`'s side `side`: 1 it is
+## hidden from this face (this room's entry names the side), -1 it is an ordinary door from this face (the room across names its side
+## back), 0 the hand says nothing. The one reader of the hand's word, for one_sided_face() and EdgeWays.face_secret() (the edge bake's
+## `secret_a`/`secret_b`, so the bake lays the door on the face that sees it: FIX.775).
+static func hand_face_secret(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> int:
+	if overlay == null or not catalogue.rooms.has(id) or side < 0 or side > 3:
+		return 0
+	if hand_one_sided(overlay.resolve(catalogue, id), side):
+		return 1
+	for neighbor: String in catalogue.layout.beside(id, side):
+		if catalogue.rooms.has(neighbor) and hand_one_sided(overlay.resolve(catalogue, neighbor), (side + 2) % 4):
+			return -1
 	return 0
 
 ## Whether a resolved patch's `one_sided_doors` names a side (one_sided_face()).

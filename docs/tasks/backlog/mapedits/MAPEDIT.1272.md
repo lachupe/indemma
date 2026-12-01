@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "fded876464b04eeac4e76b116ac2e35e"
 requested_at: "2026-11-28T00:44:00Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1272 — now that there is a model to the north, the exit 1n. This room and room E N suggest the the building
@@ -120,3 +120,9 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Nope, still same building 1n 1w, just one room! We need a new long 2x room model.

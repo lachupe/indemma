@@ -6,9 +6,9 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
+stage: "fixing"
 branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1119_dunland_lodge.json; BUT stage_note: acceptance 2026-11-20: broken, see the rec"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # MAPEDIT.324 — Chieftain's lodge (13764): an instance, not a miniature; bridge over a stream; earth drips into the rooms
@@ -62,3 +62,13 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 > Both rooms are still a miniature
 
 Capture rooms: 13764
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: the lodge now stands as an instance (own space in fog) with a wooden bridge over a narrow blue stream, so 'still a miniature' looks fixed; but the room is an open, roofless stone box beside a pumpkin patch and no earth dripping into the rooms can be seen.
+
+Look at: room 13764 and its neighbour from inside: the dripping earth, and whether the lodge reads as a lodge rather than an open stone pen
+
+Pictures:
