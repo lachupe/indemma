@@ -16,7 +16,7 @@ extends PanelContainer
 # MMapper's) stands beside the field it belongs to, in the accent colour. Copy and JSON keep every row, source and
 # why; the prose is selectable.
 #
-#   A Dusty Trail                             Pin  Copy  JSON  ×
+#   A Dusty Trail                        Pin room  Copy ▾  ×      (Copy ▾: as text, as JSON for developers)
 #   ROOM                            WHERE
 #   Name  A Dusty Trail            MMapper cell  12, 34, 5  → 9, 34, 5
 #   Area  the Grey Havens          Drawn as      world
@@ -50,6 +50,17 @@ const LABEL_GAP: float = 8.0
 ## The sections whose rows are short fields, read down the columns in this order; everything else -- the exits, the
 ## prose, the overlay's own rows and the developer's long ones -- stands on the window's full width.
 const SHORT_SECTIONS: PackedStringArray = ["Room", "Nature", "Features & services", "Where", "Who is here", "Discovery"]
+## FEAT.437 (the dialogs review, page 7: "Room details lead with the name, a readable description and the exits, people
+## and services below, Pin easy to find, Copy formats grouped, Drawn/Missing and the developer data kept within reach"):
+## the sections that stand in columns right under the exits, before the rest of the short fields.
+const PEOPLE_SECTIONS: PackedStringArray = ["Who is here", "Features & services"]
+## The sections kept within reach but folded until opened (fold()): what the room draws and misses.
+const FOLDED_SECTIONS: PackedStringArray = ["Drawn here"]
+## The Copy menu's items, by id.
+const COPY_TEXT: int = 0
+const COPY_JSON: int = 1
+## The developer's part's fold, open to begin with.
+const DEVELOPER_FOLD: String = "for developers"
 const DEV_SHORT_SECTIONS: PackedStringArray = ["Where", "Placement", "Height", "Props", "Live"]
 ## FIX.454 (decided by Fable 2026-11-12, user asleep): with the Developer menu off the window shows no file name, id,
 ## package name or internal word: these general sections stand in the developer's part, these rows are left out, a row
@@ -140,8 +151,8 @@ class FieldRow extends Container:
 
 var title := HudStyle.label("Room details", HudStyle.WINDOW_SIZE, HudStyle.TITLE)
 var pin_button := Button.new()
-var copy_button := Button.new()
-var json_button := Button.new()
+## One Copy menu: as text, and as JSON with the Developer menu on (FEAT.437).
+var copy_button := MenuButton.new()
 var close_button := Button.new()
 var scroll := ScrollContainer.new()
 ## The dossier as the window draws it: the columns, the groups and the prose, one column down the scroll.
@@ -154,6 +165,9 @@ var grips: Array[DockGrip] = []
 var developer: bool = false
 ## Whether the window keeps its room while the card moves on.
 var pinned: bool = false
+## Which folded parts are open, by their title ("Drawn here", and DEVELOPER_FOLD, open to begin with), kept while the
+## window lives.
+var open_folds: Dictionary[String, bool] = {DEVELOPER_FOLD: true}
 ## The dossier shown (RoomDossier's shape), and the size the user dragged it to (zero for none yet).
 var dossier: Dictionary = {}
 var chosen_size := Vector2.ZERO
@@ -173,8 +187,7 @@ func _init() -> void:
 	# The window frame (FEAT.234): Pin, Copy and JSON as bare head actions at SMALL size in a HIT-high target
 	# (FIX.452, decided by Fable 2026-11-12), then the "×".
 	var actions: Array[Control] = []
-	for pair: Array in [[pin_button, "Pin", "Keep this room while you move on"], [copy_button, "Copy", "Copy all as text"],
-			[json_button, "JSON", "Copy all as JSON"]]:
+	for pair: Array in [[pin_button, "Pin room", "Keep this room while you move on"], [copy_button, "Copy ▾", "Copy all of it"]]:
 		var button: Button = pair[0]
 		HudStyle.bare_button(button, pair[1], HudStyle.SMALL_SIZE)
 		HudStyle.hit_floor(button)
@@ -187,11 +200,12 @@ func _init() -> void:
 	pin_button.name = "Pin"
 	pin_button.toggle_mode = true
 	pin_button.toggled.connect(set_pinned)
-	copy_button.name = "CopyText"
-	copy_button.pressed.connect(func() -> void: copy(false))
-	json_button.name = "CopyJson"
-	json_button.pressed.connect(func() -> void: copy(true))
-	json_button.visible = developer
+	copy_button.name = "Copy"
+	var formats: PopupMenu = copy_button.get_popup()
+	formats.add_item("Copy as text", COPY_TEXT)
+	formats.add_item("Copy as JSON", COPY_JSON)
+	formats.id_pressed.connect(func(id: int) -> void: copy(id == COPY_JSON))
+	show_formats()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	column.add_child(scroll)
@@ -239,9 +253,22 @@ func set_developer(on: bool) -> void:
 	if on == developer:
 		return
 	developer = on
-	json_button.visible = on
+	show_formats()
 	write()
 
+## The Copy menu's formats: JSON only with the Developer menu on (FIX.454 keeps the file words a developer's).
+func show_formats() -> void:
+	var formats: PopupMenu = copy_button.get_popup()
+	var at: int = formats.get_item_index(COPY_JSON)
+	if at >= 0:
+		formats.set_item_disabled(at, not developer)
+		formats.set_item_text(at, "Copy as JSON" if developer else "Copy as JSON (developers)")
+
+## Whether the Copy menu offers JSON now.
+func offers_json() -> bool:
+	var formats: PopupMenu = copy_button.get_popup()
+	var at: int = formats.get_item_index(COPY_JSON)
+	return at >= 0 and not formats.is_item_disabled(at)
 ## `value` without the map's number after a room's name: "→ A Dusty Trail (97017) · road" -> "→ A Dusty Trail · road".
 static func without_numbers(value: String) -> String:
 	var at: int = value.find(" (")
@@ -275,7 +302,8 @@ static func player_sections(sections: Array) -> Array:
 func set_pinned(on: bool) -> void:
 	pinned = on
 	pin_button.set_pressed_no_signal(on)
-	pin_button.add_theme_color_override("font_color", HudStyle.TITLE if on else HudStyle.DIM)
+	pin_button.text = "Pinned" if on else "Pin room"
+	pin_button.add_theme_color_override("font_color", HudStyle.TITLE if on else HudStyle.TEXT)
 	write_title()
 
 func write_title() -> void:
@@ -311,23 +339,41 @@ func write() -> void:
 			short.append(one)
 		else:
 			wide.append(one)
-	# The window opens on the description (FIX.454): it stands first, over the columns.
+	# The window opens on the description (FIX.454), then the exits; who is here and the services under them; then the
+	# rest of the short fields, the other prose, and what is drawn, folded (FEAT.437).
+	for title_now: String in ["Description", "Exits"]:
+		for section: Dictionary in wide:
+			if str(section.get("title", "")) == title_now:
+				groups.add_child(_exits_group(section, ways) if title_now == "Exits" else _prose_group(section))
+	var people: Array[Dictionary] = []
+	var rest: Array[Dictionary] = []
+	for section: Dictionary in short:
+		if str(section.get("title", "")) in PEOPLE_SECTIONS:
+			people.append(section)
+		else:
+			rest.append(section)
+	for part: Array[Dictionary] in [people, rest]:
+		var columns: Control = _columns(part, extras)
+		if columns != null:
+			groups.add_child(columns)
 	for section: Dictionary in wide:
-		if str(section.get("title", "")) == "Description":
-			groups.add_child(_prose_group(section))
-	var columns: Control = _columns(short, extras)
-	if columns != null:
-		groups.add_child(columns)
-	for section: Dictionary in wide:
-		if str(section.get("title", "")) == "Description":
+		var named: String = str(section.get("title", ""))
+		if named == "Description" or named == "Exits":
 			continue
-		if str(section.get("title", "")) == "Exits":
-			groups.add_child(_exits_group(section, ways))
+		if named in FOLDED_SECTIONS:
+			groups.add_child(fold(named, _prose_group(section), fold_words(section)))
 		else:
 			groups.add_child(_prose_group(section))
 	if not developer:
 		return
-	groups.add_child(_divider())
+	var developer_part := VBoxContainer.new()
+	developer_part.add_theme_constant_override("separation", 10)
+	developer_part.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	groups.add_child(fold(DEVELOPER_FOLD, developer_part, "", true))
+	_fill_developer(developer_part, sections, extras)
+
+## The developer's part, behind its fold (FEAT.437): its short sections in columns, then its long ones.
+func _fill_developer(into: VBoxContainer, sections: Array, extras: Dictionary) -> void:
 	var dev_short: Array[Dictionary] = []
 	var dev_wide: Array[Dictionary] = []
 	for section: Variant in sections:
@@ -342,9 +388,49 @@ func write() -> void:
 			dev_wide.append(one)
 	var dev_columns: Control = _columns(dev_short, extras, ["Our cell"])
 	if dev_columns != null:
-		groups.add_child(dev_columns)
+		into.add_child(dev_columns)
 	for section: Dictionary in dev_wide:
-		groups.add_child(_section(section))
+		into.add_child(_section(section))
+
+## A part kept within reach but folded (FEAT.437): a head button "▸ TITLE  words" that opens and shuts `content`, which
+## stays as the player left it while the window lives (open_folds). `rule` draws the head as the developer's divider.
+func fold(named: String, content: Control, words: String = "", rule: bool = false) -> Control:
+	var box := VBoxContainer.new()
+	box.name = "Fold " + named
+	box.add_theme_constant_override("separation", 3)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var head := Button.new()
+	head.name = "FoldHead"
+	head.toggle_mode = true
+	head.focus_mode = Control.FOCUS_NONE
+	head.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	HudStyle.bare_button(head, "", NOTE_SIZE if rule else HEADING_SIZE)
+	head.add_theme_color_override("font_color", DEV_COLOUR if rule else HudStyle.TITLE)
+	var label: String = ("── %s ──" % named) if rule else named.to_upper()
+	var open: bool = bool(open_folds.get(named, false))
+	head.text = fold_head(label, words, open)
+	head.set_pressed_no_signal(open)
+	content.visible = open
+	head.toggled.connect(func(on: bool) -> void:
+		open_folds[named] = on
+		content.visible = on
+		head.text = fold_head(label, words, on))
+	box.add_child(head)
+	box.add_child(content)
+	return box
+
+static func fold_head(label: String, words: String, open: bool) -> String:
+	return ("▾ " if open else "▸ ") + label + ("" if words.is_empty() else "   " + words)
+
+## What a folded section's head says: its rows' counts ("Drawn 3 · Missing 1").
+static func fold_words(section: Dictionary) -> String:
+	var said: PackedStringArray = []
+	for row: Variant in section.get("rows", []):
+		if row is Dictionary:
+			var value: String = str((row as Dictionary).get("value", ""))
+			if not value.is_empty():
+				said.append("%s %d" % [str((row as Dictionary).get("label", "")), value.split(" · ").size()])
+	return " · ".join(said)
 
 ## The short-field sections in columns, each section whole in one column (FEAT.27): the sections are read down each
 ## column in their order, and each goes into the emptiest column, so the columns come out even. `extras` gives words
@@ -565,17 +651,6 @@ func _inline_additions(sections: Array) -> Dictionary:
 			if row is Dictionary and str((row as Dictionary).get("label", "")) == "Our cell":
 				found["Where/MMapper cell"] = "→ " + str((row as Dictionary).get("value", ""))
 	return found
-
-## The narrow rule between the general part and the developer's.
-func _divider() -> Control:
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 4)
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.mouse_filter = Control.MOUSE_FILTER_PASS
-	var line := HudStyle.label("── for developers ──", NOTE_SIZE, DEV_COLOUR)
-	line.mouse_filter = Control.MOUSE_FILTER_PASS
-	box.add_child(line)
-	return box
 
 ## The window's words as plain text: what Copy gives, and the tests read.
 func text() -> String:

@@ -41,9 +41,12 @@ Review page 7. Drawn/Missing and the Log's automatic lines are wanted words: kee
 
 ## Handoff / resume
 
-Updated: 2026-11-30 CET
-Commit: none yet (ticket from the dialogs review)
-Implemented: nothing
-Validation: none
-Next action: build it in the order above
-Blockers / unverified: none
+Updated: 2026-12-01 CET
+Commit: branch feat/inplay-437-room
+Implemented: slice 1, room details (room_details_window.gd): opens on the description, then the exits, then who is here
+  and the features and services, the other short fields, the note and saved contents; "Drawn here" folded with its
+  counts on the head; the developer part under its own fold (open to begin with); Pin room / Pinned; one Copy menu (as
+  text; as JSON with the Developer menu on, greyed without).
+Validation: developer_words_smoke (order, fold, Copy menu), room_card_smoke, room_window_interaction_smoke, window_fit_smoke; quick_gate
+Next action: slice 2, thing and hover cards (storage/ui/feat436-438-plan.md)
+Blockers / unverified: no capture taken
