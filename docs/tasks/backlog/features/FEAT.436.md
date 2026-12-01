@@ -80,5 +80,8 @@ Validation: log_off_smoke, disconnect_start_smoke, start_screen_smoke, offline_s
   ProfileStore.EDITABLE_FIELDS no longer lists them (the user, 2026-12-01); class stays editable (not answered); identity
   and body first, Appearance (portraits) next, Discovery and copies last; the form a workspace's width (fit_room()).
 MMapper: https://github.com/lachupe/MMapper.git fix/login-memory-prompt e73f5f83b370603e1f2e0b21e66c50883d1a8d9c
-Next action: slice 7b, the profile editor's larger posing preview (storage/ui/feat436-438-plan.md)
+  Slice 7b, the preview (branch feat/session-436-preview): a 320x440 stage left of the fields (160x220 when narrow);
+  pose buttons Stand, Walk, Sit, Rest, Guard, Strike, Cast; a drag turns the figure; left alone 20 s, it steps through
+  the poses every 6 s. Optional later, the user to pick: face zoom, ring and name under the figure, day/night/torch light.
+Next action: the start-up track (ADR 0209: logo screen, Play hold, guide), then FEAT.437
 Blockers / unverified: no capture taken (arch's memory rules: one Godot at a time)

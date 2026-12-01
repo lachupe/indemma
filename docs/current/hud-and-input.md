@@ -352,7 +352,9 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
    offers Rent at an inn, else Disconnect from MUME or Quit and drop equipment (confirmed twice).
 
 `ProfileScreen` makes or edits a profile: name, MUME character name, sex, side, race and subrace
-(`data/races.json`), class, body with a turning preview, and the Discovery section; a new profile may copy groups
+(`data/races.json`), class, body, and the Discovery section. The body stands on a 320x440 stage left of the fields
+(160x220 where the room is narrow): a drag turns it, a row of buttons shows it standing, walking, sitting, resting, on
+guard, striking and casting, and left alone for 20 s it steps through those poses by itself every 6 s; a new profile may copy groups
 from My profile or another profile. Editing an existing profile shows its race, sex and side as fixed words, not
 pickers; the store's edit (`ProfileStore.EDITABLE_FIELDS`) never changes them (the user, 2026-12-01). The form puts
 identity and the body first, then Appearance (the HUD portrait, Use silhouette beside it), then Discovery and what a new

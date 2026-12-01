@@ -38,9 +38,25 @@ const CREATION_WIDTH: float = HudStyle.WORKSPACE_WIDTH.x
 ## What an existing profile's edit view says under its fixed race, sex and side (the user, 2026-12-01: "There should be
 ## not much selection for an existing char btw - race, sex, side are chosen").
 const FIXED_WORDS: String = "Race, sex and side stay as the profile was made. For another, make a new profile."
-const PREVIEW_SIZE := Vector2i(160, 220)
-## Render above the display size so the face and thin trim survive UI scaling.
-const PREVIEW_RENDER_SIZE := PREVIEW_SIZE * 4
+## The preview's size, left of the fields (the user, 2026-12-01: "Make the window bigger, model take some different poses
+## and do some more tricks"); the small one where the room is narrow (fit_width()).
+const PREVIEW_SIZE := Vector2i(320, 440)
+const PREVIEW_SMALL := Vector2i(160, 220)
+## Render above the display size so the face and thin trim survive UI scaling: four pixels a displayed one for the small
+## stage, two for the large (fewer pixels than the small stage at four, per displayed area).
+const RENDER_SCALE_SMALL: float = 4.0
+const RENDER_SCALE_LARGE: float = 2.0
+## The poses the preview's buttons show, in their order (show_pose()).
+const POSES: PackedStringArray = ["Stand", "Walk", "Sit", "Rest", "Guard", "Strike", "Cast"]
+## What the preview shows by itself while nobody clicks: one step every CYCLE_SECONDS, once IDLE_SECONDS have passed
+## since the last click or drag.
+const CYCLE: PackedStringArray = ["Stand", "Strike", "Stand", "Cast", "Stand", "Guard", "Strike", "Stand", "Sit", "Stand", "Walk"]
+const CYCLE_SECONDS: float = 6.0
+const IDLE_SECONDS: float = 20.0
+## How far a drag across the preview turns the figure, in radians a pixel.
+const DRAG_TURN: float = 0.012
+## How long a Cast holds the spell before it is let go.
+const CAST_HOLD: float = 1.6
 ## How much the preview figure is turned from facing the viewer straight on, so that it reads as
 ## a figure rather than a flat front.
 const PREVIEW_TURN: float = 0.35
@@ -134,6 +150,15 @@ var preview := TextureRect.new()
 var preview_viewport := SubViewport.new()
 var preview_camera := Camera3D.new()
 var preview_body: EntityView
+## The pose buttons under the preview (POSES), and the pose shown now.
+var pose_row := HFlowContainer.new()
+var preview_pose: String = "Stand"
+## The figure's turn: PREVIEW_TURN, then where a drag left it.
+var preview_turn: float = PREVIEW_TURN
+var _cycle_step: int = 0
+## When the player last clicked a pose or turned the figure, in seconds of the ticks clock.
+var _touched_at: float = -1000.0
+var _cycle := Timer.new()
 var side_ids: Array[String] = []
 var race_ids: Array[String] = []
 var subrace_ids: Array[String] = []
@@ -282,7 +307,12 @@ func build_creation() -> void:
 	body_row.add_child(body_next)
 	add_field(grid, "Body", body_row)
 	build_preview()
-	row.add_child(preview)
+	var stage := VBoxContainer.new()
+	stage.add_theme_constant_override("separation", 4)
+	stage.add_child(preview)
+	stage.add_child(pose_row)
+	row.add_child(stage)
+	row.move_child(stage, 0)
 	body.add_child(appearance_heading)
 	avatar_picker.selected.connect(follow_avatar_body)
 	body.add_child(avatar_picker)
@@ -348,14 +378,18 @@ func add_field(grid: GridContainer, text: String, control: Control) -> void:
 ## The small stage the chosen body stands on: a world of its own, so that nothing of the map is
 ## drawn into it and it costs one small figure, lit from the front.
 func build_preview() -> void:
+	preview.name = "Preview"
 	preview.custom_minimum_size = Vector2(PREVIEW_SIZE)
 	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	preview.stretch_mode = TextureRect.STRETCH_SCALE
 	preview.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# A drag across the stage turns the figure.
+	preview.mouse_filter = Control.MOUSE_FILTER_STOP
+	preview.mouse_default_cursor_shape = Control.CURSOR_DRAG
+	preview.gui_input.connect(preview_input)
 	# A SubViewportContainer resizes its viewport to the control's display size. Display its
 	# texture directly instead, keeping this stage supersampled even at a low world render scale.
-	preview_viewport.size = PREVIEW_RENDER_SIZE
+	preview_viewport.size = Vector2i(Vector2(PREVIEW_SIZE) * RENDER_SCALE_LARGE)
 	preview_viewport.scaling_3d_scale = 1.0
 	preview_viewport.msaa_3d = Viewport.MSAA_4X
 	preview_viewport.own_world_3d = true
@@ -379,10 +413,26 @@ func build_preview() -> void:
 	var world := WorldEnvironment.new()
 	world.environment = environment
 	preview_viewport.add_child(world)
+	pose_row.name = "Poses"
+	pose_row.add_theme_constant_override("h_separation", 4)
+	pose_row.add_theme_constant_override("v_separation", 4)
+	pose_row.alignment = FlowContainer.ALIGNMENT_CENTER
+	for word: String in POSES:
+		var button := Button.new()
+		button.name = word
+		HudStyle.window_button(button, word, &"", pose_clicked.bind(word))
+		button.add_theme_font_size_override("font_size", HudStyle.TINY_SIZE)
+		HudStyle.keep_keys_away(button)
+		pose_row.add_child(button)
+	_cycle.wait_time = CYCLE_SECONDS
+	_cycle.timeout.connect(cycle_pose)
+	add_child(_cycle)
 
 ## Match the stage's aspect and framing while drawing four pixels per displayed pixel.
 func resize_preview() -> void:
-	preview_viewport.size = Vector2i(preview.size.max(Vector2(PREVIEW_SIZE)) * 4.0)
+	var shown: Vector2 = preview.size.max(preview.custom_minimum_size)
+	var scale: float = RENDER_SCALE_LARGE if shown.x >= float(PREVIEW_SIZE.x) else RENDER_SCALE_SMALL
+	preview_viewport.size = Vector2i(shown * scale)
 
 ## Told the most room the window has before it is placed (WindowPlace, FIX.739): the list keeps a list's width, the
 ## creation and edit view a workspace's, each fitted to the room.
@@ -393,6 +443,8 @@ func fit_room(room: Vector2) -> void:
 func fit_width() -> void:
 	var preferred: float = CREATION_WIDTH if creation.visible else WIDTH
 	var wanted: float = HudStyle.fitted_width(preferred, _room.x, HudStyle.COMPACT_WIDTH.x) if _room.x > 0.0 else preferred
+	# Below a workspace's narrow width the stage shrinks to the small one, so the fields keep their room.
+	preview.custom_minimum_size = Vector2(PREVIEW_SMALL if wanted < HudStyle.NARROW_WIDTH else PREVIEW_SIZE)
 	if not is_equal_approx(custom_minimum_size.x, wanted):
 		custom_minimum_size.x = wanted
 		reset_size()
@@ -465,6 +517,8 @@ func show_creation() -> void:
 	for control: Control in _fixed_controls:
 		control.visible = false
 	settings_heading.text = "Discovery and settings"
+	preview_turn = PREVIEW_TURN
+	preview_pose = "Stand"
 	title.text = "New profile"
 	picker.visible = false
 	creation.visible = true
@@ -926,13 +980,73 @@ func update_preview() -> void:
 	preview_body.high_quality_preview = true
 	preview_viewport.add_child(preview_body)
 	preview_body.configure_creature({"model": path, "height": height, "tint": ring_tint}, "")
-	preview_body.rotation.y = PREVIEW_TURN
+	preview_body.rotation.y = preview_turn
+	show_pose(preview_pose)
+	if _cycle.is_inside_tree():
+		_cycle.start()
 	# Framed to the figure's own height, so that a hobbit and a troll both fill the stage.
 	var distance: float = height * 2.1
 	preview_camera.position = Vector3(0.0, height * 0.52, distance)
 	preview_camera.look_at(Vector3(0.0, height * 0.48, 0.0))
 
+## Shows one of POSES on the preview figure: standing, walking in place, sitting, resting, on guard, a blow, a spell
+## held and let go. A figure whose body has no clip for it keeps what it shows.
+func show_pose(word: String) -> void:
+	preview_pose = word
+	var figure: EntityView = preview_body
+	if figure == null:
+		return
+	figure.set_casting(false)
+	figure.set_engaged(word == "Guard" or word == "Strike")
+	match word:
+		"Sit": figure.set_pose("sitting")
+		"Rest": figure.set_pose("resting")
+		_: figure.set_pose("standing")
+	match word:
+		"Walk":
+			figure.actions.play("walk")
+		"Strike":
+			figure.actions.act("attack")
+		"Cast":
+			figure.set_casting(true)
+			Later.after(figure, CAST_HOLD, release_cast.bind(figure))
+
+## A Cast's spell let go, if the figure still shows Cast.
+func release_cast(figure: EntityView) -> void:
+	if preview_body == figure and preview_pose == "Cast":
+		figure.set_casting(false)
+		figure.actions.act("cast_release")
+
+func pose_clicked(word: String) -> void:
+	touch()
+	show_pose(word)
+
+## The next step of CYCLE, while nobody has clicked or dragged for IDLE_SECONDS.
+func cycle_pose() -> void:
+	if preview_body == null or not is_visible_in_tree():
+		return
+	if Time.get_ticks_msec() / 1000.0 - _touched_at < IDLE_SECONDS:
+		return
+	_cycle_step = (_cycle_step + 1) % CYCLE.size()
+	show_pose(CYCLE[_cycle_step])
+
+## A click or drag by the player: the slow cycle waits IDLE_SECONDS.
+func touch() -> void:
+	_touched_at = Time.get_ticks_msec() / 1000.0
+
+## A drag across the stage with the left button turns the figure.
+func preview_input(event: InputEvent) -> void:
+	var drag := event as InputEventMouseMotion
+	if drag == null or (drag.button_mask & MOUSE_BUTTON_MASK_LEFT) == 0:
+		return
+	touch()
+	preview_turn = wrapf(preview_turn + drag.relative.x * DRAG_TURN, -PI, PI)
+	if preview_body != null:
+		preview_body.rotation.y = preview_turn
+	accept_event()
+
 func clear_preview() -> void:
+	_cycle.stop()
 	if preview_body != null:
 		preview_body.queue_free()
 		preview_body = null
