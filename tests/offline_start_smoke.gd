@@ -58,7 +58,14 @@ func run() -> void:
 	check(list.row_panels.size() == 2 and list.row_panels.has("idwar") and list.row_panels.has("woland"), "one row each: %s" % [list.row_panels.keys()])
 	check(list.selected == "woland", "the one made (played) last is selected: '%s'" % list.selected)
 	var cells: Node = list.row_panels["idwar"].get_child(0)
-	check((cells.get_child(4) as Label).text == "7" and (cells.get_child(5) as Label).text == "Discovery", "a row has the level seen and the map mode")
+	# FEAT.436: name, role and Discovery in the row; race, class, level and last played on the selection's line.
+	check((cells.get_child(1) as Label).text.begins_with("plays ") and (cells.get_child(2) as Label).text == "On",
+		"a row has the role and Discovery: %s, %s" % [(cells.get_child(1) as Label).text, (cells.get_child(2) as Label).text])
+	list.select("idwar")
+	check(list.details.text.contains("level 7") and list.details.text.contains("last played"), "the selection's line has the level seen: %s" % list.details.text)
+	check(list.play_button.get_parent() == list.back_button.get_parent() and list.new_button.get_parent() != list.play_button.get_parent(),
+		"Back and Play together in the foot; Create profile… at the list's head")
+	list.select("woland")
 	check(app.profiles_controller.profile_open(), "the list takes the world's keys")
 
 	# -- Back --

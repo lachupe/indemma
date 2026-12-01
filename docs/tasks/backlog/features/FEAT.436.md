@@ -70,5 +70,8 @@ Validation: log_off_smoke, disconnect_start_smoke, start_screen_smoke, offline_s
   happens with the MMapper in use (built-in: this run only; separate: its auto-login, settings and keychain). The
   other half is in indemma-libs (LoginMemory keeps the last pass phrase sent, so a character password replaces the
   account's): its own branch there.
-Next action: slice 5, offline profiles (storage/ui/feat436-438-plan.md)
+  Slice 5, offline profiles (branch feat/session-436-offline): the rows hold name, role ("plays Idwar") and Discovery;
+  race, class, the level last seen and the last play on the selection's line; Create profile… at the list's head;
+  the foot [Back] [Play name]; 520 px, not 700.
+Next action: slice 6, the profile manager (storage/ui/feat436-438-plan.md)
 Blockers / unverified: no capture taken (arch's memory rules: one Godot at a time)
