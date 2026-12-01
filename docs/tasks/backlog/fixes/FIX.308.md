@@ -277,3 +277,13 @@ The user, on the round 10 pictures: "Bree east gate looks trange with that chunk
 this thing then with ti." Asked whether to raise the land inside the pad (a bake change) or lower the houses, the user chose
 "Lower the houses". GemStand.terrace() is gone (no block under a part); the rises are 0.2 / 0.3 / 0.4 (timbered house, Bree row
 north, Bree row north-east), within the models' own base. Undo: the rises back to 0.6 / 1.1 / 1.6 brings the floating back; drop them.
+
+## Work 2026-12-01, round 12
+
+The user, of the east side of Bree's icon (after-s1201l pictures): "Why doesn't east gate of bree have the dike or this brush
+wall?". They want the hedge and the dike running up to the gate and past it.
+- gem.bree's `enclosure.open` loses ["east", 2.0, 7.5]: the hedge now runs on both sides of the east road's opening. Only the
+  north span stays open, for the hill.
+- The dike does not show because it is a land cut finer than the land's grid: FIX.773.
+- Room 117063's south side already carries a hedge (readings_sides). Room 117097's words put its hedge only toward the icon,
+  so there is no outside side to add.
