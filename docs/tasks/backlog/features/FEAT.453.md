@@ -31,6 +31,13 @@ Order (the proposal's, the user's go):
 3. Granite (99), marble (60), basalt (42; columnar shape).
 4. The rest: limestone / chalk / sandstone (one layered set, tinted), slate / shale, obsidian, crystal / quartz (an overlay).
 5. Overlays by the words: wet sheen, roots, webs, fungus, moss, ore veins, slime; new shapes water-worn and collapsed.
+6. Stains and dirt (the user, 2026-12-01: "Do you plan to add moss, fungus etc, may be some stain and dirt on the floors?"):
+   - the overlay slots CSH6 already carries but nothing fills or draws yet: organic (fungus, mould, slime, guano, refuse, lair
+     filth by the words) and mineral (crystal, salt, ore, flowstone crusts and streaks);
+   - every floor, with or without words: grime and dirt gathered in hollows and along the wall feet, a lighter trodden path
+     between the exits, seep stains under wet walls; lairs (troll holds) darker and filthier;
+   - moss and fungus sit where it is damp, low and dark (cracks, hollows, wall feet), never spread evenly like paint;
+   - mushrooms as models belong to B2, the dressing.
 
 Textures: CC0 sets like Ice001 and Rock050 (ambientCG); no Meshy spend. Sand and gravel are floors; masonry and brick are the kits.
 
@@ -73,7 +80,7 @@ Implemented:
 Validation: tests/test_cave_shell.py (surfaces, overlays, tint, packing, earth rule by the rooms' sentences, troll size, burrow, halls);
 tests/cave_shell_file_smoke.gd; shader_compile_smoke headless and Forward+. Dry run of the Warrens frame (storage/caves/dry453b): hollow
 area median 1.23x main's, 6858 0.94x (it fills its cell round its way; ceiling 4.3 -> 7.4 m), 0 file faults.
-Next action: B2, the dressing (dress_room(): roots, fungus, shoring, rubble, webs by the words; hand items exact and never displaced,
+Next action: step 6 (stains and dirt) on this branch while PERF.48 C0 waits to land, so the first pictures show it; then B2, the dressing (dress_room(): roots, fungus, shoring, rubble, webs by the words; hand items exact and never displaced,
 FEAT.p-exact-hand-items); then step 3 (granite, marble, basalt, columnar).
 Follow-up for the user (a MAPEDIT question, not now; the Coordinator, 2026-12-01): 6858 Lair of the Earth Trolls fills its whole 16 m cell
 round its way already; more floor for the trolls' hall needs a map edit (a bigger cell or a joined room).
