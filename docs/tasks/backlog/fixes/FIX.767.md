@@ -58,3 +58,12 @@ Blockers / unverified: whether a red needs a bake to show its fix
   time to dump occ.ground_view, in_well, _spot_of/_fight_at/_party_at for the elf. Suspects left: the fight or party
   places (RoomOccupantsFight.fight_places, RoomOccupantsParty.party_places) and nearest_free()'s source list.
 
+
+2026-12-02 00:30, the Release build session, branch fix/map-reds-767:
+- figures_ground_smoke: green. Printed from the probe: the elf had no floor place (_spot_of, _fight_at, _party_at
+  empty) and stood in the overflow rows (row 0, 1 of 3). Dangerous Climb's ladder route keeps most of its floor clear
+  (14 kept-clear rectangles), the crowd of 31 ran out of free places, and ordered_point() laid the rows with no well
+  check; trial (4) above was wrong only because its push_warning() never showed. Fix at the source:
+  RoomOccupantsFloor.in_well() is the one well test (clear_floor() uses it), and out_of_wells() moves any place given
+  outside the floor's free places (the rows ahead, the rings round a hand's spot) to the nearest lattice place out of
+  every well; ordered_point() and place_point() go through it.
