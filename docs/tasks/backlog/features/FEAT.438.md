@@ -45,3 +45,8 @@ Implemented: nothing
 Validation: none
 Next action: build it in the order above
 Blockers / unverified: none
+Slice 4, developer dialogs (branch feat/dev-438-dialogs): the discard confirmation names the file and the action, on
+  its button too ("<file> has changes that are not saved. Discard them and quit?", [Discard and quit]); the recovery's
+  button is Restore changes (it already said when the changes are from, and Later keeps them); the props report has a
+  Copy button beside OK (the report to the clipboard, said with a flash). Standard file pickers kept. Checks added to
+  editor_smoke (parked tier: not run by the gate; the change is wording and one button).

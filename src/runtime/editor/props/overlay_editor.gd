@@ -113,7 +113,7 @@ func _ready() -> void:
 	discard_dialog.confirmed.connect(_on_discard_confirmed)
 	add_child(discard_dialog)
 	recovery_dialog.title = "Unsaved overlay changes were found"
-	recovery_dialog.ok_button_text = "Restore them"
+	recovery_dialog.ok_button_text = "Restore changes"
 	recovery_dialog.cancel_button_text = "Later"
 	recovery_dialog.add_button("Discard them", true, "discard")
 	recovery_dialog.confirmed.connect(func() -> void: restore_recovery())
@@ -1091,7 +1091,10 @@ func confirm_discard(action: Callable, what: String) -> void:
 		action.call()
 		return
 	_pending_discard = action
-	discard_dialog.dialog_text = "The overlay has changes that are not saved.\nDiscard them and %s?" % what
+	# FEAT.438 slice 4: the confirmation names the file and the action, on its button too.
+	var named: String = str(ctx.overlay_path()).get_file() if ctx != null and not str(ctx.overlay_path()).is_empty() else "The overlay"
+	discard_dialog.dialog_text = "%s has changes that are not saved.\nDiscard them and %s?" % [named, what]
+	discard_dialog.ok_button_text = "Discard and %s" % what
 	discard_dialog.popup_centered()
 
 func _on_discard_confirmed() -> void:
