@@ -376,6 +376,10 @@ func _ready() -> void:
 	# Which colour space the sky shader writes in (colour_space.gdshaderinc): its own on Compatibility, linear on
 	# Forward+ and Mobile. The spatial shaders ask the renderer themselves (OUTPUT_IS_SRGB).
 	RenderingServer.global_shader_parameter_set("linear_output", 0.0 if RenderPath.srgb_output() else 1.0)
+	# The real light of the fires near the character (FireLights' pool; FEAT.285).
+	fire_lights = FireLights.new()
+	fire_lights.name = "FireLights"
+	add_child(fire_lights)
 	var world := WorldEnvironment.new()
 	world.name = "WorldEnvironment"
 	dome.attach(environment)
@@ -843,8 +847,14 @@ func _process(delta: float) -> void:
 	process_frame_work(delta)
 	FrameBudget.end()
 
+## The pool of real lights at the fires nearest the character (FireLights).
+var fire_lights: FireLights
+
 func process_frame_work(delta: float) -> void:
 	advance(delta)
+	# Fires count fully under rock and at night, a third of that in full daylight.
+	if fire_lights != null:
+		fire_lights.update(delta, _bearer, maxf(_under, 1.0 - _daylight * 0.67))
 	warm_step(delta)
 
 # --- The warm-up ---------------------------------------------------------------------------------------------------

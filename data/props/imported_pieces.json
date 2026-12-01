@@ -11292,6 +11292,7 @@
 			"what": "a carved oak armchair spread with a fur (Durin's Hall: \"Comfortable chairs have been placed around the fireplace\")"
 		},
 		"bmh_gem_chandelier": {
+			"fire": {"kind": "candle", "width": 0.22, "height": 0.35, "at": 0.8},
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Gem_Chandelier.glb",
 			"width": 0.9556,
 			"depth": 0.8071,
@@ -11462,6 +11463,7 @@
 			"what": "a wall board hung with packs, rope, rods and a cloak (Althof's Trade Supply Shop: \"sacks and bags, fishing rods and tackles\")"
 		},
 		"bmh_wall_lantern": {
+			"fire": {"kind": "candle", "width": 0.3, "height": 0.45, "at": 0.45},
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Wall_Lantern.glb",
 			"width": 0.9214,
 			"depth": 0.4595,

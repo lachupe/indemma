@@ -76,6 +76,7 @@
 					]
 				}
 			],
+			"fire": {"kind": "candle", "width": 0.3, "height": 0.45, "at": 0.45},
 			"what": "an iron wall lantern on a bracket (4 Weavers: \"brightly lit by several wall-lanterns\")",
 			"source_file": {
 				"path": "bm-prop-wall-lantern/model.glb",
@@ -456,6 +457,7 @@
 					]
 				}
 			],
+			"fire": {"kind": "candle", "width": 0.22, "height": 0.35, "at": 0.8},
 			"what": "a wall-mounted ring chandelier set with gems and candles (A Hall Fit for Feasts: \"chandeliers of glimmering metals embedded with shining gemstones have been mounted on the walls\")",
 			"source_file": {
 				"path": "bm-prop-gem-chandelier/model.glb",

@@ -282,6 +282,7 @@ static func build_light(prop: Node3D, unit: float, params: Dictionary) -> void:
 	piece(prop, ShapeLibrary.make_cylinder(unit * 0.014, unit * 0.017, unit * 0.04, 8, 1), Vector3(0.0, unit * 0.17, 0.0), material(flame_tint, true))
 	var fire: FireView = FireView.make("torch", unit * 0.07, unit * 0.17)
 	fire.position = Vector3(0.0, unit * 0.175, 0.0)
+	fire.fixed = false
 	prop.add_child(fire)
 
 ## How wide a head is, from its skin at rest: half the lesser of its breadth and its depth, since

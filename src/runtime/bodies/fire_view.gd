@@ -52,6 +52,13 @@ static var _smoke_growth: Curve
 ## What kind of fire this is, one of KINDS, and the flame's size.
 var kind: String = "torch"
 var flame_size := Vector2.ONE
+## Whether it burns in place (a wall torch, a brazier, a hearth): such a fire may be lit by FireLights' pool of
+## real lights when it is near the character. A torch carried in the hand is not (the bearer's lantern lights it).
+var fixed: bool = true
+
+func _enter_tree() -> void:
+	if fixed:
+		add_to_group(FireLights.GROUP)
 
 ## A fire of `kind` whose flame is `width` across and `height` tall, its base at the node's origin.
 static func make(fire_kind: String, width: float, height: float) -> FireView:
