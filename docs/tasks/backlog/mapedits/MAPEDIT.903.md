@@ -129,3 +129,13 @@ past the Meeting of the Forks (6303) toward the Ford, so the fall and the rapids
 banks are never raised to meet it; the rims rise as land, not as banks of a reach. Next round (Cities Icons, after package s1130k
 and the elven models): split the depth between the two, fall a deadly height (study: valley 20-30 deep), new pictures from the same
 views (storage/cities-icons/rivendell/views-after-landing.txt). A white-water look on the rapids stays its own ticket.
+
+## The user's choice on the Ford, 2026-12-01 (Cities Icons)
+
+Water must fall downhill, and the Ford of Bruinen (6249, 7.5) sits only 0.7 under the Meeting of the Forks (6303, 8.2). So sinking the
+lower Bruinen only as far as the Ford would lower the river under the falls by about 1.5.
+- Asked: stop at the Ford, or carry the sinking on through it to the next fall below (Basin 15610, -0.37)?
+- The user chose "Sink through the Ford (Recommended)". The river from the rapids 6969 down to 15609 sinks by about 4 to 6. The
+  great fall at 7135 to 6969 becomes about 8 high. The Ford lies about 4 down between steep banks, as in the book: the road runs
+  down to the ford and climbs the far bank.
+- The rims and moors round the vale rise as land, tapering to nothing about six cells out.
