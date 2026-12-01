@@ -2,7 +2,8 @@
 and same size with other bytes), one only here, and the exit status; the sentence a tool prints for a missing file;
 and, on a temp "GitHub" (a bare repository) with two machines' checkouts, push, pull, a conflict, a differing old
 copy, the size limit; the world branch (one commit, overwritten by each release), the keeper of what a pull replaces and
-its restore, and a push that records only the packs it sent.
+its restore, a push that records only the packs it sent, and a pull taking away the files a pack's new version
+dropped (FIX.769).
 """
 # guards: tools/store_paths.py
 import contextlib
@@ -645,6 +646,100 @@ class Packs(StoreRepo):
         self.assertTrue(os.path.samefile(glb, main_glb))
         store_check.put(glb, data=b'new version')
         self.assertEqual(self.a.read('indemma/assets/props/kit/rock.glb'), b'G' * 300)
+
+    # --- FIX.769: a pull takes away the files a pack's new version dropped (kept first) ---------------------------------
+
+    def dropping(self, git_root=True, store_set='library'):
+        """Version 1 of the props pushed and pulled on a second machine (its checkout a git repository when `git_root`,
+        so the record of what pull placed is kept), then version 2 without kit/rock_Image_0.png pushed. Returns the
+        second machine, whose data/store.json names version 2 (not pulled yet)."""
+        self.pushed()
+        b = self.other()
+        b.store_set = store_set
+        if store_set == 'release': b.write('indemma/data/release/props.txt', b'kit/rock.glb\n')
+        if git_root: run('git', 'init', '-q', b.root)
+        code, stop, out = b.call(store_check.pull)
+        self.assertEqual((code, stop), (0, ''), out)
+        os.remove(os.path.join(self.a.root, 'assets/props/kit/rock_Image_0.png'))
+        self.pushed()
+        b.write('indemma/data/store.json', self.a.read('indemma/data/store.json'))
+        return b
+
+    def kept(self, m):
+        with m.here():
+            return store_check.kept_sets()
+
+    PNG = 'assets/props/kit/rock_Image_0.png'
+
+    def test_a_pull_takes_away_what_the_new_version_dropped_and_restore_puts_it_back(self):
+        b = self.dropping()
+        run('git', '-C', b.repo, 'pull', '-q')   # check reads the store checkout as it is
+        with b.here():
+            self.assertIn('props', store_check.load_placed(b.root), 'the first pull recorded what it placed')
+            rep = store_check.report(b.root)
+        self.assertTrue(any('dropped are still here' in n for n in rep['notes']), rep['notes'])
+        self.assertNotIn(self.PNG, rep['extra'].get('pack props', []), 'not "new here": push would send it back')
+        code, stop, out = b.call(store_check.pull)
+        self.assertEqual((code, stop), (0, ''), out)
+        self.assertIn('took away 1 files the packs\' new versions dropped', out)
+        self.assertFalse(os.path.exists(os.path.join(b.root, self.PNG)))
+        self.assertTrue(os.path.exists(os.path.join(b.root, 'assets/props/kit/rock.glb')))
+        kept = self.kept(b)
+        self.assertEqual([k['files'] for k in kept], [[self.PNG]])
+        self.assertNotIn(self.PNG, store_check.load_placed(b.root)['props']['files'])
+        with b.here():
+            store_check.restore(kept[0]['name'])
+        self.assertEqual(b.read('indemma/' + self.PNG), b'P' * 200)
+
+    def test_a_dropped_file_changed_here_is_left_and_named(self):
+        b = self.dropping()
+        b.write('indemma/' + self.PNG, b'my own work')
+        code, stop, out = b.call(store_check.pull)
+        self.assertEqual((code, stop), (0, ''), out)
+        self.assertEqual(b.read('indemma/' + self.PNG), b'my own work')
+        self.assertIn(f'left     {self.PNG}', out)
+        self.assertEqual(self.kept(b), [])
+
+    def test_a_dropped_file_git_tracks_is_untouched(self):
+        b = self.dropping()
+        run('git', '-C', b.root, 'add', '-f', self.PNG)
+        code, stop, out = b.call(store_check.pull)
+        self.assertEqual((code, stop), (0, ''), out)
+        self.assertEqual(b.read('indemma/' + self.PNG), b'P' * 200)
+        self.assertEqual(self.kept(b), [])
+
+    def test_without_a_record_the_store_history_decides(self):
+        b = self.dropping(git_root=False)
+        with b.here():
+            self.assertEqual(store_check.load_placed(b.root), {}, 'outside git: no record')
+        b.write('indemma/assets/props/kit/mine.glb', b'never in the store')
+        code, stop, out = b.call(store_check.pull)
+        self.assertEqual((code, stop), (0, ''), out)
+        self.assertFalse(os.path.exists(os.path.join(b.root, self.PNG)), out)
+        self.assertEqual([k['files'] for k in self.kept(b)], [[self.PNG]])
+        self.assertEqual(b.read('indemma/assets/props/kit/mine.glb'), b'never in the store', 'new here: stays')
+
+    def test_a_release_checkout_takes_a_dropped_file_away_once(self):
+        b = self.dropping(store_set='release')
+        self.assertFalse(os.path.exists(os.path.join(b.root, self.PNG)), 'outside the release set: never pulled')
+        b.write('indemma/' + self.PNG, b'P' * 200)   # the library's old copy, there anyway (an older checkout)
+        code, stop, out = b.call(store_check.pull)
+        self.assertEqual((code, stop), (0, ''), out)
+        self.assertFalse(os.path.exists(os.path.join(b.root, self.PNG)))
+        self.assertIn('took away 1 files the packs\' new versions dropped', out)
+        self.assertNotIn('not in the release set (a release checkout', out, 'not counted twice')
+        self.assertEqual([k['files'] for k in self.kept(b)], [[self.PNG]])
+
+    def test_the_world_pack_is_never_touched_by_the_rule(self):
+        self.pushed()
+        b = self.other()
+        run('git', 'init', '-q', b.root)
+        self.assertEqual(b.call(store_check.pull)[0], 0)
+        os.remove(os.path.join(self.a.root, 'data/world/heights.json'))
+        self.pushed()
+        b.write('indemma/data/store.json', self.a.read('indemma/data/store.json'))
+        b.call(store_check.pull)
+        self.assertEqual(b.read('indemma/data/world/heights.json'), b'{}')
 
     def test_gitignore_block_names_the_folders(self):
         block = store_check.gitignore_block()
