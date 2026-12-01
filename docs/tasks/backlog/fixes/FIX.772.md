@@ -63,3 +63,6 @@ Implemented: nothing
 Validation: none
 Next action: P1, P3, G1, K1, L1, A1, LO1 as one or two branches; X1 after a live look; X2 with the user
 Blockers / unverified: every finding read from code, none run
+P3 (branch fix/772-create-reason): why Create (or Save) is greyed now stands in the creation view's foot, right next to
+  Back and Create, always in sight, instead of at the bottom of the scroll under the 320x440 stage. Tests:
+  profiles_smoke (the line in the foot, left of the buttons), window_frame_smoke.
