@@ -1,14 +1,11 @@
 ---
 id: "FEAT.381"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "feat/381-captures"
-stage_note: "landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.381 — Captures at a fixed frame rate: repeatable pictures for before/after pixel comparison

@@ -1,13 +1,11 @@
 ---
 id: "FEAT.222"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "tools/bake"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 676089acf (2026-11-10) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.222 — One preview bake: bake into scratch, run one named test or capture, verify later on the same output

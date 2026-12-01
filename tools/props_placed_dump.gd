@@ -20,11 +20,18 @@ extends SceneTree
 # data/props/rules.json}, "room_ids": {key: MMapper id}, "rooms": {key: [{"id", "kind", "row", "asked", "placed", "top_m", "foot_m": [w, d], "scale",
 # "slot", "why_not"}]}}. `row` is the evidence the item quotes (props.json's `evidence`). `slot` is the side
 # (north|east|south|west), centre, corner, scatter (a copy among a scattered count), or none where nothing stood.
+# Schema 2 (ADR 0210, step 3, the freeze of hand lines into exact ones): each row also has "prop" (the item's kind[:look]),
+# "authored" and "drawn": one entry a laid copy, {"pieces": the catalogue keys it drew (NatureKit names; "built:<shape>" for
+# a built one), "at": [east, north] metres in the room's frame, "up": metres over the room's floor, "bearing": degrees, 0
+# north, clockwise, "height": metres from its lowest point to its top, "hung": hung on a wall, "wall": the side line it lies nearest,
+# {"side", "along": 0..1 from the wall's west end (north, south) or north end (east, west), "off": metres in from the cell's side
+# line}}. "off" is from the side line, not the built face: a cave's face is a field and a kit's has depth (agreed with the Blue
+# Mountains session; tools/props_freeze.py turns rows into exact lines and decides the anchor).
 
 const MapReportTool = preload("res://tools/map_report.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 
-const SCHEMA: int = 1
+const SCHEMA: int = 2
 const ROOMS_DIR: String = "res://src/runtime/rooms"
 const PLACED_DATA: Array[String] = ["res://data/props/rules.json", "res://data/props/registry.json"]
 const SIDE_NAMES: Array[String] = MapPresentation.SIDES   # the order of room.normals
@@ -149,7 +156,8 @@ static func rows_of(view: MapRoomView, items: Array[Dictionary]) -> Array[Dictio
 				why = "fewer than asked: no free place for the others"
 		rows.append({"id": id, "kind": RoomProps.kind_of(str(item["prop"])), "row": str(item.get("evidence", "")), "asked": asked,
 			"placed": holders.size(), "top_m": snappedf(top, 0.01), "foot_m": [snappedf(foot.x, 0.01), snappedf(foot.y, 0.01)],
-			"scale": snappedf(scale, 0.001), "slot": slot_of(holders, view), "why_not": why})
+			"scale": snappedf(scale, 0.001), "slot": slot_of(holders, view), "why_not": why,
+			"prop": str(item.get("prop", "")), "authored": bool(item.get("authored", false)), "drawn": drawn_of(holders)})
 	return rows
 
 ## Where the item stands: `scatter` for a count, `centre` near the middle, else the side of the room it lies toward
@@ -172,3 +180,43 @@ static func slot_of(holders: Array, view: MapRoomView) -> String:
 		if side != best:
 			second = maxf(second, near[side])
 	return "corner" if second > 0.6 * near[best] else SIDE_NAMES[best]
+
+## Each laid copy of an item as the freeze reads it (schema 2): its pieces, place, bearing, height and wall.
+static func drawn_of(holders: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for holder: Node3D in holders:
+		var extent: AABB = holder.get_meta("extent", AABB())
+		var size: float = holder.scale.x
+		var at: Vector3 = holder.position
+		out.append({"pieces": pieces_of(holder), "at": [snappedf(at.x, 0.01), snappedf(-at.z, 0.01)], "up": snappedf(at.y, 0.01),
+			"bearing": snappedf(Compass.bearing_of(holder.rotation.y), 0.1), "height": snappedf(extent.size.y * size, 0.01),
+			"hung": bool(holder.get_meta("hung", false)), "wall": wall_of(at)})
+	return out
+
+## The wall a copy stands against: the side its place lies nearest to, how far along it (0..1 from its west or north end),
+## and how far in from the cell's side line (Grid.SIZE / 2 from the middle).
+static func wall_of(at: Vector3) -> Dictionary:
+	var half: float = Grid.SIZE * 0.5
+	var north: float = -at.z
+	var reach: Dictionary = {"north": north, "south": -north, "east": at.x, "west": -at.x}
+	var side: String = "north"
+	for name: String in reach:
+		if float(reach[name]) > float(reach[side]):
+			side = name
+	var along: float = (at.x + half) / Grid.SIZE if side in ["north", "south"] else (half - north) / Grid.SIZE
+	return {"side": side, "along": snappedf(clampf(along, 0.0, 1.0), 0.001), "off": snappedf(half - float(reach[side]), 0.01)}
+
+## The catalogue keys a holder drew: each mesh found among NatureKit's loaded pieces by identity, a built shape by its kind.
+static func pieces_of(holder: Node) -> Array[String]:
+	var names: Dictionary = {}
+	for name: String in NatureKit._cache:
+		names[NatureKit._cache[name].get_instance_id()] = name
+	var out: Array[String] = []
+	for node: Node in holder.find_children("*", "", true, false):
+		if node is RoomObjectView:
+			out.append("built:%s" % str(node.get_meta("shape", holder.get_meta("kind", ""))))
+		elif node is MeshInstance3D and (node as MeshInstance3D).mesh != null and names.has((node as MeshInstance3D).mesh.get_instance_id()):
+			var key: String = names[(node as MeshInstance3D).mesh.get_instance_id()]
+			if not key in out:
+				out.append(key)
+	return out

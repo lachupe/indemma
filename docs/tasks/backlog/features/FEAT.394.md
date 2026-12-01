@@ -1,13 +1,11 @@
 ---
 id: "FEAT.394"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "gameplay/input"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed 2026-11-28; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.394 — Config layers: shipped core, personal include files, character file; review every alias

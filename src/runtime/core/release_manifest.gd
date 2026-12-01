@@ -49,6 +49,15 @@ var base: String = ""
 ## An installed manifest's: the release the player went back from (the launcher's Go back), not installed again until
 ## another release is published (FEAT.424 slice 3); "" otherwise.
 var held: String = ""
+## "base" or "delta" (signed with the manifest: a base never stands in for a delta or the other way); "" in an older
+## manifest or an installed one.
+var kind: String = ""
+## The release's serial: a whole number that only grows from one published release to the next, signed with the
+## manifest (tools/release/packer.py, merge.py). 0 when the manifest predates it.
+var serial: int = 0
+## An installed manifest's: the highest serial this install ever took. The launcher never installs a release below it,
+## so an older signed release served again (a replay) is not installed (FEAT.424 rollback protection). Go back keeps it.
+var newest: int = 0
 var entries: Array[Entry] = []
 var problems: PackedStringArray = []
 
@@ -75,6 +84,9 @@ static func parse(text: String, where: String = "manifest") -> ReleaseManifest:
 	manifest.platform = str(data.get("platform", ""))
 	manifest.base = str(data.get("base", ""))
 	manifest.held = str(data.get("held", ""))
+	manifest.kind = str(data.get("kind", ""))
+	manifest.serial = _whole(data.get("serial", 0))
+	manifest.newest = _whole(data.get("newest", 0))
 	var packs: Variant = data.get("packs", [])
 	if not packs is Array:
 		manifest.problems.append("%s: packs is not a list" % where)
@@ -137,3 +149,7 @@ func entry(name: String) -> Entry:
 		if each.name == name:
 			return each
 	return null
+
+
+static func _whole(value: Variant) -> int:
+	return TypedRead.int_val(value) if value is float or value is int else 0

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 stage: "gate"
 branch: "feat/cave-wood-453"
+stage_note: "step 6 (stains) landed 2026-12-01 at 7d56c9f70, its pictures asked of the laptop; step 7 (wood and web) in gate"
 ---
 
 # FEAT.453 — Cave and tunnel surfaces from the game's words: mixed surfaces in one hollow, earth and burrows, granite, marble, basalt and the rest

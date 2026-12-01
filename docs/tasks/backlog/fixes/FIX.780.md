@@ -6,8 +6,9 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+stage: "shots"
 branch: "fix/cave-way-shafts-779"
+stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.780 — Cave way-down openings drawn as flat dark straight-edged rectangles on the floor (Troll Warrens hall 6860)
