@@ -47,10 +47,12 @@ class Finish:
 FINISHES = {"natural": Finish(0.55, 1.10, 0.80, 0.68, 0.44, 1.00, 2.0, 1.00),
             "rough": Finish(0.12, 0.25, 0.30, 0.62, 0.40, 0.25, 0.7, 0.35),
             "finished": Finish(0.03, 0.06, 0.12, 0.70, 0.40, 0.05, 0.3, 0.10),
-            # FEAT.453 B: a burrow dug through earth (the user: "Hewn, dirt earth tunnel etc?"; "different forms of the tunnels"): round in plan,
+            # FEAT.453 B: a burrow dug through earth (the user: "Hewn, dirt earth tunnel etc?"; "different forms of the tunnels"): rounded in plan
+            # (not wholly: a room holding a way up or down fills its cell, and a round one lost a fifth of it, 6858),
             # lumpy, its roof low-domed and sagging, the earth slumped at its foot.
-            "burrow": Finish(0.30, 0.75, 1.00, 0.70, 0.46, 0.60, 1.6, 1.00, rise=0.2, lump=1.7)}
+            "burrow": Finish(0.30, 0.75, 0.55, 0.70, 0.46, 0.60, 1.6, 1.00, rise=0.2, lump=1.7)}
 ROUND_FORMS = ("natural", "burrow")     # forms whose ways are round tubes, not squared (way())
+PLAN_MOST = 0.95                # the most of its cell's half a hollow takes, whatever its folk: a rib stays beside it
 WAY_CHAMBERS = 4.0              # radius of a way between two natural chambers
 WAY_NARROW = 2.6                # radius of any other way
 MELT_WIDE = 3.5
@@ -336,7 +338,7 @@ class StoreyField:
         hx, hy = r.half
         f = FINISHES[r.form]
         s = self.seed
-        share = (f.chamber if r.chamber else f.passage) * r.size.plan
+        share = min((f.chamber if r.chamber else f.passage) * r.size.plan, PLAN_MOST)
         grow = 1.0 + f.jitter * 0.16 * (float(value_noise(np.array(cx / 3.7 + 1.3), np.array(cy / 3.7 + 2.9))) - 0.5) * 2
         ox = f.jitter * (float(value_noise(np.array(cx / 5.1 + s), np.array(cy / 5.1))) - 0.5) * 1.6
         oy = f.jitter * (float(value_noise(np.array(cx / 5.1), np.array(cy / 5.1 + s))) - 0.5) * 1.6

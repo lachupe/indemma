@@ -225,6 +225,21 @@ class Rules(unittest.TestCase):
         side = np.linspace(-3.0, 3.0, 25)
         self.assertTrue((f(np.repeat(mid, 25), a.centre[1] + side) < 0)[10:15].all(), "a troll way runs a body's width at least")
 
+    def test_a_big_room_of_a_troll_hold_is_a_hall(self):
+        """The rooms' own words (by id): a size word before what holds it, in the name or the first two sentences; a hall only in a hold."""
+        for name, desc in (("Lair of the Earth Trolls", "Worming your way down, you end up in a surprisingly large cavern. Crude supports hold it."),
+                           ("Troll Arena", "This immense circular arena serves as an important meeting place for the troll race."),
+                           ("Expansive, Bouldered Cavern", "Here, the digging activities of the trolls have run into a natural cavern.")):
+            self.assertTrue(R.big_of(name, desc), name)
+        for name, desc in (("Tunnel of Blood-red Dirt", "This dirt tunnel leads north, while a spacious cavern opens to the south."),
+                           ("Crumbling Passage", "A tunnel comes to an end here. A massive cave-in has blocked the southern part of the passageway."),
+                           ("Rubble-strewn Grotto", "A large amount of grey, broken rock has been strewn across the floor of this cavern.")):
+            self.assertFalse(R.big_of(name, desc), name)
+        hall, plain = room(1, 10, 10, big=True, folk="troll"), room(1, 10, 10, big=True)
+        self.assertGreater(mesh.own_height(place([hall]), hall), 7.0)
+        self.assertEqual(mesh.own_height(place([plain]), plain), mesh.HEIGHT["chamber"])
+        self.assertGreater(hall.size.plan, room(1, 10, 10, folk="troll").size.plan)
+
     def test_earth_walls_dig_a_burrow_round_with_a_low_lumpy_roof(self):
         """FEAT.453 B ("different forms of the tunnels"): earth or mud walls dug rough or left natural are a burrow; dug clean they stay finished."""
         self.assertEqual(room(1, 0, 0, ground=("earth", "earth")).form, "burrow")
