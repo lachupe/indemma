@@ -252,3 +252,7 @@ State 2026-12-01 evening (feat/torch-lights, before a compaction): gallery sent 
   BM rooms until prop:bm-dwarven-archway exists; (3) stone tree texture seams (dilate islands) or wait for the faceted tree;
   (4) brighter FireLights + pillar torches; (5) one picture round, perf before/after, gate, PLEASE LAND. Then the picture batch
   for the requested rows.
+The user, 2026-12-01: "I dont like that the mountains in BM fully disappear, when you enter them. :(" Asked (cut-open model /
+  see-through ghost / hole toward the camera), the user: "I'd say remove the \"lid\" and make walls semi transparent" -> while
+  the character is inside a mountain (WindowRoofs.update_shells), the mountain is not hidden: its part above the character's
+  storey ceiling is cut away and the rest drawn semi-transparent.
