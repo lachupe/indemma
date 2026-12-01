@@ -65,9 +65,38 @@ void crown_vertex(vec3 at, inout vec3 normal, inout vec3 tangent, inout vec3 bin
 }
 #endif
 
+#ifdef PALETTE_SURFACES
+// The cave shell's surfaces (FEAT.453): each point's weight of every layer of the shader's texture arrays (CUSTOM0: the layer that weighs
+// most, the next, how much of the first shows; CaveShellFile.layer_bytes()), as twelve weights that blend smoothly across a triangle whose
+// points name different layers; and its overlays (CUSTOM0.a wet, CUSTOM1 moss, organic, mineral).
+varying vec4 surface_weights_0;
+varying vec4 surface_weights_1;
+varying vec4 surface_weights_2;
+varying vec4 surface_overlays;
+// One of the three weight vectors: layer `a` weighs `share`, layer `b` the rest.
+vec4 surface_weight(int part, int a, int b, float share) {
+	vec4 w = vec4(0.0);
+	if (a / 4 == part) {
+		w[a % 4] += share;
+	}
+	if (b / 4 == part) {
+		w[b % 4] += 1.0 - share;
+	}
+	return w;
+}
+#endif
+
 void vertex() {
 	// MultiMesh passes a per-instance colour here; a plain mesh passes white.
 	instance_tint = COLOR;
+#ifdef PALETTE_SURFACES
+	int surface_a = clamp(int(round(CUSTOM0.r * 255.0)), 0, 11);
+	int surface_b = clamp(int(round(CUSTOM0.g * 255.0)), 0, 11);
+	surface_weights_0 = surface_weight(0, surface_a, surface_b, CUSTOM0.b);
+	surface_weights_1 = surface_weight(1, surface_a, surface_b, CUSTOM0.b);
+	surface_weights_2 = surface_weight(2, surface_a, surface_b, CUSTOM0.b);
+	surface_overlays = vec4(CUSTOM0.a, CUSTOM1.rgb);
+#endif
 	dial_class = INSTANCE_CUSTOM.g;
 	vec3 anchor = MODEL_MATRIX[3].xyz;
 	detail_point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - anchor
