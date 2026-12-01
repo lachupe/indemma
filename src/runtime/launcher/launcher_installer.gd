@@ -41,6 +41,10 @@ const PREVIOUS_RECORD: String = "previous.json"
 const STARTED: String = "started"
 ## .update/gone/: the files a Go back replaced, deleted at the next run's start.
 const GONE: String = "gone"
+## Written by PackLoader in the install root while the game runs: its process id and its executable's name. No switch
+## and no Go back runs under a running game (the 2026-12-01 review, F3: Godot reads a pack by path with the offsets of
+## its start, so a pack replaced under it gives broken resources or a crash).
+const GAME_MARK: String = ".game-running"
 const PART: String = ".part"
 const CHUNK: int = 1 << 20
 ## A hash yields a frame every this many chunks.
@@ -93,6 +97,16 @@ var went_back_restart: bool = false
 var _have: Dictionary[String, String] = {}
 var _broke: bool = false
 var _unreached: bool = false
+## The last signature asked for was not there (as opposed to present and wrong).
+var _unsigned: bool = false
+
+
+## "Update automatically" was turned off during this run (LauncherRun.set_automatic): no further file is fetched and
+## nothing is switched; the run ends as `pending` (the files already fetched wait in .update/ for the Update click).
+## The 2026-12-01 review, F7.
+var hold_back: bool = false
+## The launcher's executable name: a lock counts only while a process of this name holds it (a test sets another).
+var launcher_name: String = OS.get_executable_path().get_file()
 
 
 func _init(install_root: String) -> void:
@@ -112,6 +126,8 @@ static func install_root() -> String:
 func install(base: LauncherSource, delta: LauncherSource, platform: String,
 		windows: bool = OS.has_feature("windows"), fetch_files: bool = true, whole_install: bool = false) -> Result:
 	var busy: String = _lock()
+	if busy.is_empty():
+		busy = await _lock_settled()
 	if not busy.is_empty():
 		var refused := Result.new()
 		refused.refused.append(busy)
@@ -128,6 +144,7 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 	_have.clear()
 	_broke = false
 	_unreached = false
+	_unsigned = false
 	var pending: String = finish_switch()
 	if not pending.is_empty():
 		result.refused.append(pending)
@@ -146,12 +163,15 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 	var base_manifest: ReleaseManifest = null
 	if base_reply.found == LauncherSource.Found.MISSING:
 		problems.append("the release at %s has no %s" % [base.describe(), LauncherPlan.MANIFEST])
+		# Mid-publish (the manifest not up yet) is not a broken install: with a whole install, play it (F10).
+		_unreached = _unreached or whole_install
 	else:
 		var why: String = await _signature_problem(base, base_reply.body)
 		if why.is_empty():
 			base_manifest = ReleaseManifest.parse(base_reply.body.get_string_from_utf8(), base.describe())
 		else:
 			problems.append("the base release: " + why)
+			_unreached = _unreached or (whole_install and _unsigned)
 	var delta_manifest: ReleaseManifest = null
 	var delta_installed: bool = installed != null and not installed.base.is_empty() \
 		and installed.release != installed.base
@@ -200,7 +220,10 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 	await _adopt(plan, result)
 	_say("release %s: %d files to fetch (%d bytes), %d kept, %d in place" % [str(plan.manifest["release"]),
 		plan.fetches.size(), plan.download_bytes(), plan.kept.size(), result.adopted.size()])
-	if not fetch_files and not plan.fetches.is_empty():
+	if not _changes(plan, installed):
+		result.ok = true
+		return result
+	if not fetch_files or hold_back:
 		result.pending = true
 		_say("update available: release %s, %d files (%d bytes)" % [str(plan.manifest["release"]),
 			plan.fetches.size(), plan.download_bytes()])
@@ -211,6 +234,8 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 		_say(room)
 		return result
 	for index: int in plan.fetches.size():
+		if hold_back:
+			return _held_back(plan, result)
 		var fetch: LauncherPlan.Fetch = plan.fetches[index]
 		fetching.emit(index, fetch, root.path_join(staged(fetch)) + PART)
 		var source: LauncherSource = delta if fetch.source == LauncherPlan.DELTA else base
@@ -224,6 +249,13 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 	if not result.refused.is_empty():
 		_say("nothing switched: the install stays as it was")
 		return result
+	if hold_back:
+		return _held_back(plan, result)
+	var game: String = game_running()
+	if not game.is_empty():
+		result.refused.append(game)
+		_say(game)
+		return result
 	switching.emit()
 	var problem: String = _switch(plan, installed)
 	if not problem.is_empty():
@@ -233,6 +265,37 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 	return result
 
 
+## Whether the plan changes the install: a file to fetch or remove, another release, or a serial to record. An up to
+## date start writes nothing (the 2026-12-01 review, F9).
+static func _changes(plan: LauncherPlan, installed: ReleaseManifest) -> bool:
+	if installed == null or not plan.fetches.is_empty() or not plan.removed.is_empty():
+		return true
+	return installed.release != str(plan.manifest.get("release", "")) or not installed.held.is_empty() \
+		or installed.newest != TypedRead.int_val(plan.manifest.get("newest", 0)) \
+		or installed.serial != TypedRead.int_val(plan.manifest.get("serial", 0))
+
+
+func _held_back(plan: LauncherPlan, result: Result) -> Result:
+	result.pending = true
+	_say("update held back (\"Update automatically\" was turned off): release %s waits for Update" % str(
+		plan.manifest["release"]))
+	return result
+
+
+## Why a switch cannot run now: "" when no game runs from this install, else what to tell the player. A mark left by a
+## game that crashed (its process gone, or the number now another program's) does not count.
+func game_running() -> String:
+	var path: String = root.path_join(GAME_MARK)
+	if not FileAccess.file_exists(path):
+		return ""
+	var lines: PackedStringArray = FileAccess.get_file_as_string(path).strip_edges().split("\n")
+	var pid: int = lines[0].strip_edges().to_int()
+	var name: String = lines[1].strip_edges() if lines.size() > 1 else ""
+	if pid <= 0 or pid == OS.get_process_id() or not process_named(pid, name):
+		return ""
+	return "the game is running from this folder (process %d): close it, then Retry to install the update" % pid
+
+
 ## Why `body` (a manifest from `source`) is not to be trusted; "" when its signature is good.
 func _signature_problem(source: LauncherSource, body: PackedByteArray) -> String:
 	if keys.is_empty():
@@ -240,6 +303,7 @@ func _signature_problem(source: LauncherSource, body: PackedByteArray) -> String
 	var reply: LauncherSource.Reply = await source.read(LauncherPlan.MANIFEST + LauncherSignature.SUFFIX,
 		SIGNATURE_CAP)
 	if reply.found == LauncherSource.Found.MISSING:
+		_unsigned = true
 		return "%s is not signed (no %s%s): refused" % [source.describe(), LauncherPlan.MANIFEST, LauncherSignature.SUFFIX]
 	if reply.found == LauncherSource.Found.FAILED:
 		_broke = true
@@ -312,6 +376,11 @@ func finish_switch() -> String:
 		DirAccess.remove_absolute(journal_path)
 		return ""
 	var journal: Dictionary = read
+	var unusable: String = _journal_problem(journal)
+	if not unusable.is_empty():
+		_say("the switch's journal is unusable (%s); fetching again" % unusable)
+		DirAccess.remove_absolute(journal_path)
+		return ""
 	var moves: Array = journal.get("moves", []) if journal.get("moves") is Array else []
 	for item: Variant in moves:
 		if not item is Dictionary:
@@ -321,7 +390,9 @@ func finish_switch() -> String:
 		var to: String = root.path_join(str(move.get("to", "")))
 		var keep: String = str(move.get("keep", ""))
 		if not FileAccess.file_exists(from):
-			continue
+			if FileAccess.file_exists(to):
+				continue  # done by a run that broke off
+			return _undo(journal, journal_path, "%s is missing" % str(move.get("from", "")))
 		DirAccess.make_dir_recursive_absolute(to.get_base_dir())
 		if not keep.is_empty() and FileAccess.file_exists(to):
 			var problem: String = _move_aside(to, root.path_join(keep))
@@ -346,7 +417,11 @@ func finish_switch() -> String:
 			var problem: String = _move_aside(file, root.path_join(keep))
 			if not problem.is_empty():
 				return _undo(journal, journal_path, problem)
-	var manifest: Dictionary = journal.get("manifest", {}) if journal.get("manifest") is Dictionary else {}
+	var manifest: Dictionary = journal["manifest"]
+	if not moves.is_empty() and not OS.has_feature("windows"):
+		# The renamed files' data on the disk before the manifest names them (F5: a power cut after the switch must not
+		# leave a right-sized file of zeros the manifest calls installed). GDScript has no fsync; sync(1) is everywhere.
+		OS.execute("sync", [])
 	DirAccess.make_dir_recursive_absolute(root.path_join("packs"))
 	if JsonFile.write(root.path_join(ReleaseManifest.PATH), JsonFile.whole_numbers(manifest), JsonFile.Style.TAB_KEPT) != OK:
 		return _undo(journal, journal_path, "the manifest could not be written")
@@ -360,6 +435,36 @@ func finish_switch() -> String:
 	DirAccess.remove_absolute(journal_path)
 	_say("switched to release %s" % str(manifest.get("release", "")))
 	return ""
+
+
+## Why a journal cannot be trusted: a manifest without its release (it would be written over the installed one), or a
+## path that leaves the install root (F13). "" when it can be.
+static func _journal_problem(journal: Dictionary) -> String:
+	var manifest: Variant = journal.get("manifest")
+	if not manifest is Dictionary:
+		return "no manifest"
+	var named: Dictionary = manifest
+	if str(named.get("release", "")).is_empty():
+		return "no release in its manifest"
+	for list: String in ["moves", "remove"]:
+		if not journal.get(list, []) is Array:
+			return "%s is not a list" % list
+		for item: Variant in journal.get(list, []):
+			if not item is Dictionary:
+				return "a step that is not an object"
+			var step: Dictionary = item
+			for key: String in ["from", "to", "file", "keep"]:
+				var path: String = str(step.get(key, ""))
+				if not path.is_empty() and not _inside(path):
+					return "the path %s" % path
+	return ""
+
+
+## A relative path that stays inside the root (the launcher's own folders allowed: the journal moves through them).
+static func _inside(path: String) -> bool:
+	if path.is_absolute_path() or path.begins_with("/") or "\\" in path or ":" in path:
+		return false
+	return not path.split("/").has("..")
 
 
 func _move_aside(file: String, keep: String) -> String:
@@ -437,8 +542,6 @@ func _switch(plan: LauncherPlan, installed: ReleaseManifest) -> String:
 		if FileAccess.file_exists(root.path_join(file)):
 			kept.append(file)
 			removals.append({"file": file, "keep": PREVIOUS.path_join(file)})
-	if not moves.is_empty() or not removals.is_empty():
-		clear_previous()
 	var journal: Dictionary = {"moves": moves, "remove": removals, "manifest": plan.manifest}
 	var before: Variant = JsonFile.read(root.path_join(ReleaseManifest.PATH)) if installed != null else null
 	if before is Dictionary and not kept.is_empty():
@@ -450,6 +553,8 @@ func _switch(plan: LauncherPlan, installed: ReleaseManifest) -> String:
 	var err: Error = JsonFile.write(root.path_join(WORK).path_join(JOURNAL), journal, JsonFile.Style.TAB_KEPT)
 	if err != OK:
 		return "the switch's journal could not be written (%s)" % error_string(err)
+	if not moves.is_empty() or not removals.is_empty():
+		clear_previous()  # after the journal: a journal that cannot be written keeps the Go back point (F13)
 	return finish_switch()
 
 
@@ -479,6 +584,9 @@ func _go_back() -> String:
 	var pending: String = finish_switch()
 	if not pending.is_empty():
 		return pending
+	var game: String = game_running()
+	if not game.is_empty():
+		return game
 	var read: Variant = JsonFile.read(root.path_join(PREVIOUS).path_join(PREVIOUS_RECORD))
 	if not read is Dictionary:
 		return "there is no earlier release to go back to"
@@ -651,12 +759,41 @@ func _lock() -> String:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	if FileAccess.file_exists(path):
 		var holder: int = FileAccess.get_file_as_string(path).strip_edges().to_int()
-		if holder > 0 and holder != OS.get_process_id() and process_alive(holder):
+		if holder > 0 and holder != OS.get_process_id() and process_named(holder, launcher_name):
 			return "another launcher (process %d) is updating this folder; close it, then Retry" % holder
 	var err: Error = AtomicFile.write_text(path, str(OS.get_process_id()))
 	if err != OK:
 		return "the install folder cannot be written (%s)" % error_string(err)
 	return ""
+
+
+## Two launchers that wrote the lock at once: after a frame the lock names the one that wrote last, and the other gives
+## way (the 2026-12-01 review, F4). "" when this launcher holds it.
+func _lock_settled() -> String:
+	await LauncherSource.next_frame()
+	await LauncherSource.next_frame()
+	var holder: int = FileAccess.get_file_as_string(root.path_join(WORK).path_join(LOCK)).strip_edges().to_int()
+	if holder > 0 and holder != OS.get_process_id() and process_named(holder, launcher_name):
+		return "another launcher (process %d) is updating this folder; close it, then Retry" % holder
+	return ""
+
+
+## Whether process `pid` lives and runs the executable `name` (a lock or a game mark left by a process that ended, its
+## number since given to another program, does not count: the 2026-12-01 review, F4). With no name, or when the
+## system cannot say (no ps), whether it lives.
+static func process_named(pid: int, name: String) -> bool:
+	if not process_alive(pid):
+		return false
+	if name.is_empty():
+		return true
+	var output: Array = []
+	if OS.has_feature("windows"):
+		OS.execute("tasklist", ["/FI", "PID eq %d" % pid, "/NH", "/FO", "CSV"], output)
+		return output.is_empty() or str(output[0]).to_lower().contains("\"%s\"" % name.to_lower())
+	if OS.execute("ps", ["-o", "comm=", "-p", str(pid)], output) != 0 or output.is_empty():
+		return true
+	var comm: String = str(output[0]).strip_edges()
+	return comm.is_empty() or name.begins_with(comm) or comm.begins_with(name)
 
 
 ## Whether process `pid` lives (OS.is_process_running knows only this process's children): /proc off Windows, the

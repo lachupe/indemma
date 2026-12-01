@@ -38,6 +38,7 @@ func run() -> void:
 	await adopts_and_locks()
 	await goes_back()
 	await refuses_older_releases()
+	await guards_and_holds()
 	print("launcher_install_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
 
@@ -350,7 +351,7 @@ func stops_a_switch_that_cannot_finish(install: String, base: String, delta: Str
 	write(install.path_join(".update/packs/playdata.pck.new"), "playdata six")
 	DirAccess.make_dir_recursive_absolute(install.path_join("packs/blocked/held"))
 	write(install.path_join(".update/switch.json"), JSON.stringify({"moves": [{"from": ".update/packs/playdata.pck.new",
-		"to": "packs/blocked", "keep": ""}], "remove": [], "manifest": {}}))
+		"to": "packs/blocked", "keep": ""}], "remove": [], "manifest": {"release": "r-blocked"}}))
 	var stopped: LauncherInstaller.Result = await installer_of(install).install(LauncherFolderSource.new(base),
 		LauncherFolderSource.new(delta), PLATFORM, false)
 	check(not stopped.ok and stopped.fetched.is_empty() and "Close the game" in "; ".join(stopped.refused),
@@ -418,11 +419,18 @@ func adopts_and_locks() -> void:
 	check_eq(Array(result.fetched), ["packs/playdata.pck", "packs/props.pck"], "only the rest is fetched")
 	check(not result.plan.restart, "an engine in place restarts nothing")
 
-	write(install.path_join(".update/lock"), "1")
-	var locked: LauncherInstaller.Result = await installer_of(install).install(LauncherFolderSource.new(base), null,
-		PLATFORM, false)
+	var other: int = OS.create_process("sleep", ["120"])
+	write(install.path_join(".update/lock"), str(other))
+	var second: LauncherInstaller = installer_of(install)
+	second.launcher_name = "sleep"
+	var locked: LauncherInstaller.Result = await second.install(LauncherFolderSource.new(base), null, PLATFORM, false)
 	check(not locked.ok and "another launcher" in "; ".join(locked.refused), "a second launcher is refused: %s"
 		% "; ".join(locked.refused))
+	var not_a_launcher: LauncherInstaller.Result = await installer_of(install).install(LauncherFolderSource.new(base),
+		null, PLATFORM, false)
+	check(not_a_launcher.ok, "a lock whose number now belongs to another program is taken (F4): %s"
+		% "; ".join(not_a_launcher.refused))
+	OS.kill(other)
 	write(install.path_join(".update/lock"), "999999999")
 	var stale: LauncherInstaller.Result = await installer_of(install).install(LauncherFolderSource.new(base), null,
 		PLATFORM, false)
@@ -484,6 +492,74 @@ func refuses_older_releases() -> void:
 		LauncherFolderSource.new(old_delta), PLATFORM, false)
 	check(between.ok and between.fetched.is_empty() and ReleaseManifest.read(install).release == "s1",
 		"and after it a release below the newest is not installed either")
+
+
+## The 2026-12-01 review's mediums: an up-to-date start writes nothing (F9), a base without its manifest plays the install
+## (F10), an unusable journal is dropped (F13), a removal is not switched with automatic off (F8), unticking
+## "Update automatically" mid-download holds the update back (F7), no switch under a running game (F3).
+func guards_and_holds() -> void:
+	var base: String = releases.path_join("r1")
+	var install: String = test_path("launcher-mediums")
+	var installer: LauncherInstaller = installer_of(install)
+	check((await installer.install(LauncherFolderSource.new(base), null, PLATFORM, false)).ok, "r1 installs")
+	var data: Dictionary = JSON.parse_string(installed_text(install, ReleaseManifest.PATH))
+	data["marker"] = 1
+	write(install.path_join(ReleaseManifest.PATH), JSON.stringify(data))
+	var same: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(base), null, PLATFORM, false)
+	check(same.ok and "marker" in installed_text(install, ReleaseManifest.PATH),
+		"an up-to-date start writes no manifest (F9)")
+	check(not FileAccess.file_exists(install.path_join(".update/switch.json")), "nor a journal")
+
+	var empty: String = releases.path_join("m-empty")
+	DirAccess.make_dir_recursive_absolute(empty)
+	var mid_publish: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(empty), null, PLATFORM,
+		false, true, true)
+	check(not mid_publish.ok and mid_publish.unreachable, "a base without its manifest, a whole install there, is "
+		+ "'unreachable' (play the install, F10): %s" % "; ".join(mid_publish.refused))
+
+	write(install.path_join(".update/switch.json"), JSON.stringify({"moves": [], "remove": [], "manifest": {}}))
+	check_eq(installer.finish_switch(), "", "a journal without a release in its manifest is dropped (F13)")
+	check_eq(ReleaseManifest.read(install).release, "r1", "and nothing is written over the installed manifest")
+	write(install.path_join(".update/switch.json"), JSON.stringify({"moves": [{"from": "../x", "to": "packs/x.pck"}],
+		"remove": [], "manifest": {"release": "r9"}}))
+	check_eq(installer.finish_switch(), "", "a journal with a path out of the install is dropped")
+	check(not FileAccess.file_exists(install.path_join(".update/switch.json")), "its file gone")
+
+	var dropping: String = releases.path_join("m-drop")
+	write_release(dropping, "r1", "", {"engine": "engine one", "code": "code one", "playdata": "playdata one"})
+	var offered: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(dropping), null, PLATFORM,
+		false, false)
+	check(offered.pending and offered.plan.fetches.is_empty(), "with automatic off, a removal alone is offered (F8)")
+	check(FileAccess.file_exists(install.path_join("packs/props.pck")), "and nothing is switched")
+
+	var two: String = releases.path_join("m-two")
+	write_release(two, "r2", "", {"engine": "engine one", "code": "code one", "playdata": "playdata two",
+		"props": "props two"})
+	var untick: Callable = func(_index: int, _fetch: LauncherPlan.Fetch, _part: String) -> void: installer.hold_back = true
+	installer.fetching.connect(untick)
+	var held: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(two), null, PLATFORM, false)
+	installer.fetching.disconnect(untick)
+	check(held.pending and held.fetched.size() == 1, "unticked during the first download: that one finishes, no more "
+		+ "(F7): %d fetched" % held.fetched.size())
+	check_eq(ReleaseManifest.read(install).release, "r1", "and nothing is switched")
+	installer.hold_back = false
+
+	var game: int = OS.create_process("sleep", ["120"])
+	write(install.path_join(LauncherInstaller.GAME_MARK), "%d\nsleep\n" % game)
+	var under_game: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(two), null, PLATFORM,
+		false)
+	check(not under_game.ok and "game is running" in "; ".join(under_game.refused),
+		"no switch while the game runs (F3): %s" % "; ".join(under_game.refused))
+	check_eq(ReleaseManifest.read(install).release, "r1", "the install stays")
+	check("game is running" in installer.go_back() or installer.previous_release().is_empty(),
+		"nor a Go back")
+	write(install.path_join(LauncherInstaller.GAME_MARK), "%d\nindemma.x86_64\n" % game)
+	var crashed: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(two), null, PLATFORM, false)
+	check(crashed.ok and ReleaseManifest.read(install).release == "r2",
+		"a mark whose number is another program's (the game crashed) does not count: %s" % "; ".join(crashed.refused))
+	OS.kill(game)
+	check(LauncherInstaller.process_named(OS.get_process_id(), OS.get_executable_path().get_file()),
+		"this process is named as its executable")
 
 
 func goes_back() -> void:

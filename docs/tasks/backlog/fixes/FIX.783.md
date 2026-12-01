@@ -39,9 +39,9 @@ F6 changes what "started" means (ADR 0207): the moment proposed is the first rea
 
 ## Handoff / resume
 
-Updated: 2026-12-01 21:30 CET
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: F7 (the user's own words)
-Blockers / unverified: none
+Updated: 2026-12-01 23:30 CET
+Commit: branch fix/launcher-mediums (stacked on fix/launcher-hardening, FIX.781)
+Implemented: F6 (the started mark after 180 s of play, PackLoader.STARTED_AFTER_S), F7 (LauncherRun.set_automatic(false) during an automatic run sets installer.hold_back: no further fetch, no switch, AVAILABLE), F8 (automatic off: any change is offered, a removal alone included)
+Validation: launcher_install_smoke 143 checks, launcher_run_smoke 59, launcher_http_smoke 27, all passed; quick gate in the hand-over
+Next action: none: land, then a look from the user at the toggle
+Blockers / unverified: F6 by time, not by 'reached the world' (the game has no such signal yet); recorded in ADR 0207

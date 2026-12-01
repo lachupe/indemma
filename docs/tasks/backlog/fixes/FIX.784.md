@@ -41,12 +41,12 @@ none yet
 
 ## Handoff / resume
 
-Updated: 2026-12-01 21:30 CET
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: F10 and F11 (small); F15 waits on the answer
-Blockers / unverified: F12 needs a check of Godot 4.7.2's FileAccess
+Updated: 2026-12-01 23:30 CET
+Commit: branch fix/launcher-mediums (stacked on fix/launcher-hardening, FIX.781)
+Implemented: F10 (a base 404 or a missing signature with a whole install is unreachable: READY offline), F11 (one deadline per read, the body of a manifest included)
+Validation: launcher_install_smoke 143 checks, launcher_run_smoke 59, launcher_http_smoke 27, all passed; quick gate in the hand-over
+Next action: F12 (check Godot 4.7.2's FileAccess write errors), F15 waits on the user's answer
+Blockers / unverified: F12 unverified on the engine
 
 ## Question for the user
 
