@@ -226,3 +226,6 @@ Next action: on feat/bm-props2-285, import the round 4 models, push the props an
   blocks before editing, show the user the per-place list, fix the points above, take pictures, gate and hand over.
 Blockers / unverified: the causes of the black blocks and the tracery seams; whether suppress, flag sets and new looks show without a
   bake (pinned hand lines do); FEAT.430 was asked of the coordinator, no owner confirmed.
+Waits on model: module:bm-knotwork-frieze, module:bm-pillar-knot-band, module:bm-relief-panel (the user 2026-12-01, agreed: "A dwarven
+  set of the knotwork frieze, the pillar bands and recessed relief panels. This changes the most for the least work: every hall gets it
+  at once"), prop:bm-reflecting-pool, prop:bm-gem-tapestry, prop:bm-dwarven-shopfront, prop:bm-dwarven-lamp-post.
