@@ -6,8 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): main commit b0a6cad68: CHANGELOG: Developer tool: a hung probe's thread backtraces on a machi"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.557 — Forest 3162 never finishes building with the warm-up off
@@ -46,3 +46,13 @@ Next action: on the ThinkPad, `GDB_STOP_S=300 tools/godot_slot.sh tools/headless
 DIR/godot.log (which threads spin, in which library). `perf top -p PID` works there too (Yama does not block perf).
 
 Capture rooms: 3162
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: a thread hang with warm-up off can't be seen in pictures; forest 3162 is drawn here. The view also shows a translucent green box over the square pond and a long dark band across the ground.
+
+Look at: The gdb or perf backtrace run with --warm-up=off at 3162; the translucent box and dark band near 3162.
+
+Pictures:

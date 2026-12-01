@@ -6,9 +6,9 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "Caves track session"
-stage: "shots"
+stage: "fixing"
 branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1116_hythe.json; BUT stage_note: acceptance 2026-11-20: broken, see the record"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # MAPEDIT.840 — 21446 east: the miniature has no walls, make it an instance; its place is right
@@ -71,3 +71,13 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 > It is placed, but should be more central in the room. like eastern side, but more center of the eastern side
 
 Capture rooms: 21446
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: both pictures look from high above at a stream and the player stands in water; no miniature or instance with walls can be made out on 21446's east side, so its walls and its more central place cannot be judged.
+
+Look at: room 21446, east side: is the building an instance with walls, set at the middle of the eastern side
+
+Pictures:

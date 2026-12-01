@@ -9,8 +9,8 @@ owner: "Caves track session"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "804-879"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (medium): handoff says landed/fixed and names main commit af40641f; main commit dc6cc6d13: Night run, ground records: FI"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.121 Tall falls outdoors: a flat-topped table with sheer straight faces
@@ -131,3 +131,13 @@ natural face between rooms running a cell's side on its line (87 on main, 0 on t
 open land: this record's item 3; faces at water).
 
 Capture rooms: 1017, 15279, 8444
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> Room 1017 shows rolling grass with rounded mounds and a low pale ridge, no flat-topped table with sheer straight faces; 1017 also looks like a code line number from the note, and 15279 and 8444 were not captured.
+
+Look at: the tall falls at 15279 and 8444 (and Redhorn 15258/15263): a flat-topped table with sheer straight faces
+
+Pictures:

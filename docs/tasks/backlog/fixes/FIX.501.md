@@ -6,9 +6,9 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
+stage: "fixing"
 branch: "fix/501-hand-lines@7e2810a31"
-stage_note: "likely-fixed sweep 2026-11-27 (medium): handoff says landed/fixed and names main commit 7e2810a31"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.501 — hand_edits_hold_smoke red on main: clash 110704/110713 at 51,-87; hand positions lost for 48/18059 and 104816
@@ -47,3 +47,13 @@ Next action: rerun hand_edits_hold_smoke on main, then trace each of the three
 Blockers / unverified: none
 
 Capture rooms: 110704, 110713, 18059
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: a test-red ticket (hand_edits_hold_smoke clash and lost hand positions); the pictures of 110704 show the shoreline and a pier line on water but cannot show whether 110704/110713 still share 51,-87 or whether 18059 and 104816 hold their hand positions.
+
+Look at: hand_edits_hold_smoke result on main; pictures of 110713 beside 110704 (no overlap), the Blue Mountains stair 18059 and Rope Bridge 104816.
+
+Pictures:

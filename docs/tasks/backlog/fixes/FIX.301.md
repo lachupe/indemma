@@ -6,8 +6,8 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.301"
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): main commit 1931dc6f2: Land FIX.301: the land closes a side beside an obvious natural fall (s; BUT stage_note:"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.301 — Rock runs beside an obvious natural fall: the land closes the side
@@ -94,3 +94,13 @@ Pictures:
 - <storage>/ticket-shots/2026-11-22-b1/FIX.301/8175-close.png
 
 Capture rooms: 8175, 7649, 7436
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: the 8175 pictures show steep grey rock and boulders round a slope with a river beyond, but from this height I cannot tell which sides of 8175 carry a rock line and where the land plainly falls; the player is not clearly seen. Failed once before.
+
+Look at: 8175 A Steep Slope west side: no rock line where the land falls a storey (9.8 at 0.66), and 7649 east still keeps its barrier.
+
+Pictures:
